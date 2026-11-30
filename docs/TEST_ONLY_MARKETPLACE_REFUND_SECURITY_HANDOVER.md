@@ -1,7 +1,7 @@
 # TEST-Only Marketplace Refund Security Review — Handover
 
 **Last updated:** 2026-11-30 (environment interpretation corrected using the user's verified 26-Nov environment reference)  
-**Status:** IN PROGRESS — correct separate TEST Supabase project identified; controlled concurrency test still pending  
+**Status:** STAGE 5 CONTROLLED CONCURRENCY TEST PASSED — final evidence recorded in Section 10  
 **Repository:** `oyeleketemitope787-sys/temmy-smart-classroom-test`  
 **Branch:** `main`  
 **Database project:** `temmy-smart-classroom-test`, ref `askhdgmjqezvwavfhqzj`, region `ap-northeast-1`; separate from original `temmy-smart-classroom` project  
@@ -23,9 +23,9 @@
 
 This document is the continuity record for Stage 5 of the TEST marketplace refund security review. It records completed checks, exact test identifiers, environment setup, known limitations, and the next safe action so work can resume without repeating completed steps.
 
-The eventual objective remains to prove that two independently connected PostgreSQL sessions cannot both successfully persist refunds for the same marketplace purchase when they use different request IDs. This objective is BLOCKED until a positively identified isolated TEST database is available.
+The objective was to prove that two independently connected PostgreSQL sessions cannot both successfully persist refunds for the same marketplace purchase when they use different request IDs. The separate TEST project was positively identified, and the controlled test was completed; see Section 10.
 
-**Do not describe the concurrency test as passed until the controlled two-connection test has been completed and the committed database state has been verified.**
+**The controlled two-connection test and committed database state were verified on 30-Nov-2026; see Section 10 for observed evidence and limitations.**
 
 ## 2. Environment and safety boundary
 
@@ -274,4 +274,104 @@ Stage 5 concurrency review can be marked complete only when:
 - all point and purchase invariants are verified,
 - results are documented with clear distinction between observed facts and expected behavior.
 
-Environment identity is confirmed as the separate TEST project. Status remains **IN PROGRESS — controlled two-connection concurrency test pending**.
+Environment identity is confirmed as the separate TEST project. The earlier pending status in this section is superseded by the completed 30-Nov-2026 controlled test documented in Section 10.
+
+
+## 10. Controlled two-session concurrency test — completed 30-Nov-2026
+
+**Outcome: PASSED.** This is the authoritative completion record for the controlled two-session test. It supersedes the pending status and planned steps in Sections 5–7 and 9 where they conflict with the completed test below. All work was performed against the separate TEST project and TEST repository. Production was not used or modified.
+
+### 10.1 Fresh disposable purchase and baseline
+
+A fresh one-point purchase was created through the TEST website on 30-Nov-2026:
+
+| Field | Observed value |
+|---|---|
+| Purchase ID | `ec4dd879-ba92-4d20-a060-d73ac5213eae` |
+| Student ID | `0cf1c3fc-dbe9-48f6-ac1a-5c5b6888b9b4` |
+| Teacher ID | `cdcce98c-e392-4407-8bdd-92cb54de6946` |
+| Points spent | 1 |
+| Original debit transaction | `d4681202-c580-4999-97fb-cdfbd5dd59d7` |
+| Purchase time | `2026-11-30 08:37:39.583877+00` |
+| Baseline spendable points after purchase | 1 |
+| Baseline aggregate points | 212 |
+
+### 10.2 Independent sessions and timeout handling
+
+Two independent psql sessions were verified by distinct backend PIDs:
+
+| Session | Backend PID | Teacher subject | Statement timeout during test |
+|---|---:|---|---|
+| A | `2633273` | `cdcce98c-e392-4407-8bdd-92cb54de6946` | 2min |
+| B | `2635575` | `cdcce98c-e392-4407-8bdd-92cb54de6946` | 5min |
+
+Session B's timeout was changed with session-scoped `SET statement_timeout = '5min'`; the database-wide setting was not changed. After the test, Session B ran `RESET statement_timeout` and verified that its value returned to `2min`. The database-wide setting remained `2min`; `lock_timeout` remained `0`.
+
+### 10.3 Concurrent execution and observed outcomes
+
+1. Session A began a transaction and called `refund_marketplace_purchase` for purchase `ec4dd879-ba92-4d20-a060-d73ac5213eae`, using request ID `a3333333-3333-4333-8333-333333333333`.
+2. The function returned success with one point refunded and refund transaction ID `0c9fc397-fb72-4115-9c34-fb8497fa3917`. Session A's transaction was deliberately left open.
+3. Session B called the same function for the same purchase using different request ID `b4444444-4444-4444-8444-444444444444`. The call remained pending while Session A was uncommitted.
+4. Session A committed.
+5. Session B completed without statement timeout and returned the expected error:
+   `This purchase already has a refund request or cannot be processed.`
+6. Session B did not create a second refund request or reversal. The duplicate request was also re-issued once after completion and returned the same expected rejection; no additional write was observed.
+
+This is the successful controlled overlapping-transaction test. No exact lock-wait duration was recorded, so none is claimed.
+
+### 10.4 Persisted database verification
+
+**Refund request table:** Querying `marketplace_refund_requests` by the purchase ID returned exactly one row:
+
+- teacher ID: `cdcce98c-e392-4407-8bdd-92cb54de6946`
+- request ID: `a3333333-3333-4333-8333-333333333333`
+- purchase ID: `ec4dd879-ba92-4d20-a060-d73ac5213eae`
+
+The competing Session B request ID `b4444444-4444-4444-8444-444444444444` was not inserted.
+
+**Purchase record:** `public.purchases` showed:
+
+- original debit ID `d4681202-c580-4999-97fb-cdfbd5dd59d7`
+- `points_spent = 1`
+- populated `refunded_at = 2026-11-30 08:56:31.040901+00`
+- `refund_transaction_id = 0c9fc397-fb72-4115-9c34-fb8497fa3917`
+
+**Ledger:** Querying the original debit and rows whose `reverses_transaction_id` referenced it returned exactly two rows:
+
+| Transaction ID | Points | Action type | Link |
+|---|---:|---|---|
+| `d4681202-c580-4999-97fb-cdfbd5dd59d7` | -1 | `marketplace_purchase` | Original debit |
+| `0c9fc397-fb72-4115-9c34-fb8497fa3917` | +1 | `undo` | Reverses the original debit |
+
+**Student account:** `public.student_point_accounts` returned:
+
+- `spendable_points = 2` (baseline before refund was 1)
+- `aggregate_points = 212` (unchanged)
+
+These checks confirm one committed refund, one linked reversal, restoration of the one spendable point, and no aggregate-points increase.
+
+### 10.5 Earlier timeout attempt and interpretation
+
+An earlier controlled attempt on a different disposable purchase (`d21231f3-76f3-4db4-937b-33f6d1db51f3`) used the default two-minute statement timeout. Session B's overlapping request was cancelled by statement timeout while waiting on the unique-index conflict; after Session A committed, a retry was correctly rejected as already refunded. That first attempt was recorded as incomplete, not as a concurrency pass.
+
+The successful repeat used a fresh purchase and a five-minute timeout set only in Session B. Session B then completed normally after Session A committed and returned the expected duplicate rejection. The timeout was reset to its original two-minute session value afterward. This evidence supports the duplicate-refund concurrency protection; it does not establish that five minutes is a universal operational requirement or that every possible contention scenario has been tested.
+
+### 10.6 Stage 5 conclusion
+
+**Stage 5 controlled concurrency test: PASSED.**
+
+Evidence supports:
+- two independently connected sessions with distinct backend PIDs
+- Session B's competing request remained pending while Session A's refund transaction was uncommitted
+- Session A committed one refund
+- Session B then completed normally and was rejected as a duplicate
+- exactly one refund request persisted for the purchase
+- exactly one reversal ledger entry persisted and referenced the original debit
+- purchase refund fields point to the committed refund transaction
+- spendable balance was restored from 1 to 2
+- aggregate points remained 212
+- Session B's timeout was restored to 2min
+- no database-wide timeout changes were made
+- production repository, site, and database were not used or modified
+
+The initial two-minute timeout attempt remains documented as an incomplete attempt; the successful five-minute session-scoped repeat is the passing controlled test. The review may proceed to the next planned security-review stage, while retaining the TEST-only boundary.
