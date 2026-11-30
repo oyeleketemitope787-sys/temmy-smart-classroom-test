@@ -1,21 +1,23 @@
 # TEST-Only Marketplace Refund Security Review — Handover
 
-**Last updated:** 2026-11-30 (environment warning added after dashboard screenshot review)  
-**Status:** BLOCKED — database environment identity must be independently verified before any further SQL  
+**Last updated:** 2026-11-30 (environment interpretation corrected using the user's verified 26-Nov environment reference)  
+**Status:** IN PROGRESS — correct separate TEST Supabase project identified; controlled concurrency test still pending  
 **Repository:** `oyeleketemitope787-sys/temmy-smart-classroom-test`  
 **Branch:** `main`  
-**Database project:** NOT VERIFIED — ref `askhdgmjqezvwavfhqzj` was displayed in the Supabase dashboard with a `PRODUCTION` badge on 2026-11-30  
+**Database project:** `temmy-smart-classroom-test`, ref `askhdgmjqezvwavfhqzj`, region `ap-northeast-1`; separate from original `temmy-smart-classroom` project  
 **Application:** [TEST site](https://oyeleketemitope787-sys.github.io/temmy-smart-classroom-test/)  
 **Production boundary:** Do not modify the production repository, production site, or production database.
 
 ---
 
-> ## CRITICAL ENVIRONMENT SAFETY CORRECTION — READ FIRST
-> On 2026-11-30, the user supplied two screenshots of the Supabase SQL Editor. Both displayed project ref `askhdgmjqezvwavfhqzj`, branch `main`, and an explicit orange `PRODUCTION` environment badge. The project name shown was `temmy-smart-classroom-test`, but the environment badge said `PRODUCTION`. The badge is a material contradiction. **Do not run SQL, migrations, writes, test functions, or concurrency tests against this dashboard/project until the environment identity has been independently reconciled and the correct isolated TEST database is positively identified.** A project/repository name containing `test` is not proof that the connected database is a TEST environment. Treat the database target as PRODUCTION-labelled and unsafe for testing until proven otherwise.
+> ## ENVIRONMENT INTERPRETATION — VERIFIED CORRECTION
+> The user supplied the environment reference `Temmy_Smart_Classroom_Ubuntu_Supabase_TEST_REFERENCE_2026-11-26`, whose Section 11 records the 26-Nov dashboard comparison. It confirms two distinct Supabase projects: original `temmy-smart-classroom` in `ap-southeast-1` (paused at that time), and TEST `temmy-smart-classroom-test` in `ap-northeast-1`, project ref `askhdgmjqezvwavfhqzj`. Both projects show a `PRODUCTION` badge beside their own `main` branch. The badge identifies the primary branch within that individual project; it does not make the TEST project the original Temmy production project.
 >
-> The screenshot's `ROLLBACK;` returned `Success. No rows returned`. This is a no-row result and does not itself prove which psql sessions were rolled back. The second screenshot is another browser/incognito SQL Editor view, not evidence of two WSL psql connections. No further SQL should be run from either screenshot session.
+> Therefore the 30-Nov screenshot's `PRODUCTION` badge is **not by itself a reason to block TEST work**. The earlier handover warning that treated this badge as evidence that the target was the original production database was incorrect and is superseded by the user's verified environment reference.
 >
-> **Correction to the previous handover:** Earlier notes in this document described this project ref and pooler host as TEST. That classification is now disputed by direct dashboard evidence and must not be relied on. The previously recorded database observations and test results are historical notes, not authorization to continue using this target. Their actual environment provenance must be re-established before relying on them for a TEST-only release decision.
+> Continue to use only the separate TEST project `temmy-smart-classroom-test` (`askhdgmjqezvwavfhqzj`) and TEST repository. Before database operations, verify the dashboard project name and project ref match those values. Never switch to the original project or its repository. The TEST project's `main` branch is its primary branch; it is not a separate preview database branch. This project separation is established, but does not imply preview-branch isolation.
+>
+> The screenshot's `ROLLBACK;` returned `Success. No rows returned`. This confirms the statement ran in that SQL Editor session; it does not establish the cleanup status of the separate WSL psql sessions. The second screenshot is another browser/incognito SQL Editor view, not proof of two WSL database connections.
 
 ## 1. Purpose and current objective
 
@@ -44,7 +46,7 @@ The eventual objective remains to prove that two independently connected Postgre
 
 The database password was reset during connection troubleshooting for the project ref above; because the dashboard later showed `PRODUCTION`, do not assume that this was a TEST database credential. The user retained the generated password and successfully connected afterward. **Never record the password, full connection URI with credentials, or any other secret in this document, GitHub, screenshots, or chat.**
 
-The successful connection identity query returned database `postgres`, user `postgres`, server version `17.11`, and an IPv6 server address. The Session Pooler host and project-specific username were used. **The actual environment was not proven by that SQL identity query.** The later dashboard screenshot displayed `PRODUCTION`, so the previous statement that no production connection was used is withdrawn pending verification.
+The successful connection identity query returned database `postgres`, user `postgres`, server version `17.11`, and an IPv6 server address. The Session Pooler host and project-specific username were used. The SQL identity query alone does not prove environment identity. However, the user's 26-Nov dashboard comparison independently confirms that this project ref belongs to the separate TEST project, not the original Temmy project. The `PRODUCTION` badge is the primary branch label within the TEST project.
 
 ## 3. Deployed refund function and database protections
 
@@ -224,9 +226,9 @@ Both sessions have open transactions from preparation:
 
 These rollbacks only close the empty preparation transactions and clear transaction-local JWT settings. They do not alter the purchase, points account, or ledger.
 
-## 7. Next planned work — BLOCKED; do not run the former test procedure
+## 7. Next planned work — controlled TEST concurrency test pending
 
-Do not use the connection command or pooler host in this document again until the environment contradiction is resolved. First independently identify the intended isolated TEST Supabase project in the dashboard and verify its project reference and environment label. The correct project must be clearly TEST/non-production. If the only available dashboard target still shows `PRODUCTION`, stop and do not perform database testing. Once a genuinely isolated TEST database is identified, create two independent WSL terminal connections to that verified TEST target and write a new, environment-specific test plan before any refund call.
+The TEST target is the separate Supabase project `temmy-smart-classroom-test`, ref `askhdgmjqezvwavfhqzj`, region `ap-northeast-1`. The `PRODUCTION` badge on its `main` branch is the primary-branch label within that separate TEST project, not the original Temmy project. Before the next database operation, visually confirm the project name and ref in the dashboard. Then finish cleaning up the existing WSL psql sessions and establish two independent WSL terminal connections to this exact TEST project. Do not use the original `temmy-smart-classroom` project or repository.
 
 Before any refund call:
 1. Confirm both connections point to TEST and have distinct backend PIDs.
@@ -260,8 +262,8 @@ Before any refund call:
 - The Supabase REST URL (`https://...supabase.co/rest/v1/`) is not a PostgreSQL URI and cannot be passed to `psql`.
 - Use Session Pooler because the direct connection may require IPv6; do not switch to direct connection without a reason.
 - Never repeat the SQL Editor concurrency attempt as if it were a valid test.
-- The Supabase dashboard screenshots dated 2026-11-30 explicitly showed a `PRODUCTION` badge for project ref `askhdgmjqezvwavfhqzj`; treat this as production until proven otherwise.
-- Never change production. Do not assume the TEST repository name implies the connected Supabase project is TEST.
+- The 26-Nov environment reference confirms project ref `askhdgmjqezvwavfhqzj` is the separate `temmy-smart-classroom-test` Supabase project. Its `PRODUCTION` badge labels that project's own primary `main` branch.
+- Before database operations, verify both project name and ref in the dashboard. Never change the original `temmy-smart-classroom` project or repository.
 
 ## 9. Completion criteria for Stage 5
 
@@ -272,4 +274,4 @@ Stage 5 concurrency review can be marked complete only when:
 - all point and purchase invariants are verified,
 - results are documented with clear distinction between observed facts and expected behavior.
 
-Until a separate TEST database is positively identified, status remains **BLOCKED — environment identity conflict; no concurrency test permitted**.
+Environment identity is confirmed as the separate TEST project. Status remains **IN PROGRESS — controlled two-connection concurrency test pending**.
