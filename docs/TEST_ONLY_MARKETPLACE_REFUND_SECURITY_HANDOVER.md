@@ -1,20 +1,27 @@
 # TEST-Only Marketplace Refund Security Review — Handover
 
-**Last updated:** 2026-11-30  
-**Status:** In progress — controlled two-connection concurrency test prepared but not yet executed  
+**Last updated:** 2026-11-30 (environment warning added after dashboard screenshot review)  
+**Status:** BLOCKED — database environment identity must be independently verified before any further SQL  
 **Repository:** `oyeleketemitope787-sys/temmy-smart-classroom-test`  
 **Branch:** `main`  
-**Database project:** Supabase TEST, ref `askhdgmjqezvwavfhqzj`  
+**Database project:** NOT VERIFIED — ref `askhdgmjqezvwavfhqzj` was displayed in the Supabase dashboard with a `PRODUCTION` badge on 2026-11-30  
 **Application:** [TEST site](https://oyeleketemitope787-sys.github.io/temmy-smart-classroom-test/)  
 **Production boundary:** Do not modify the production repository, production site, or production database.
 
 ---
 
+> ## CRITICAL ENVIRONMENT SAFETY CORRECTION — READ FIRST
+> On 2026-11-30, the user supplied two screenshots of the Supabase SQL Editor. Both displayed project ref `askhdgmjqezvwavfhqzj`, branch `main`, and an explicit orange `PRODUCTION` environment badge. The project name shown was `temmy-smart-classroom-test`, but the environment badge said `PRODUCTION`. The badge is a material contradiction. **Do not run SQL, migrations, writes, test functions, or concurrency tests against this dashboard/project until the environment identity has been independently reconciled and the correct isolated TEST database is positively identified.** A project/repository name containing `test` is not proof that the connected database is a TEST environment. Treat the database target as PRODUCTION-labelled and unsafe for testing until proven otherwise.
+>
+> The screenshot's `ROLLBACK;` returned `Success. No rows returned`. This is a no-row result and does not itself prove which psql sessions were rolled back. The second screenshot is another browser/incognito SQL Editor view, not evidence of two WSL psql connections. No further SQL should be run from either screenshot session.
+>
+> **Correction to the previous handover:** Earlier notes in this document described this project ref and pooler host as TEST. That classification is now disputed by direct dashboard evidence and must not be relied on. The previously recorded database observations and test results are historical notes, not authorization to continue using this target. Their actual environment provenance must be re-established before relying on them for a TEST-only release decision.
+
 ## 1. Purpose and current objective
 
 This document is the continuity record for Stage 5 of the TEST marketplace refund security review. It records completed checks, exact test identifiers, environment setup, known limitations, and the next safe action so work can resume without repeating completed steps.
 
-The remaining objective is to prove that two independently connected PostgreSQL sessions cannot both successfully persist refunds for the same marketplace purchase when they use different request IDs.
+The eventual objective remains to prove that two independently connected PostgreSQL sessions cannot both successfully persist refunds for the same marketplace purchase when they use different request IDs. This objective is BLOCKED until a positively identified isolated TEST database is available.
 
 **Do not describe the concurrency test as passed until the controlled two-connection test has been completed and the committed database state has been verified.**
 
@@ -25,7 +32,7 @@ The remaining objective is to prove that two independently connected PostgreSQL 
 | TEST repository | `oyeleketemitope787-sys/temmy-smart-classroom-test` |
 | Local TEST path | `~/projects/temmy-smart-classroom-test` |
 | TEST branch recorded for current repository work | `main` |
-| TEST Supabase project ref | `askhdgmjqezvwavfhqzj` |
+| Dashboard-observed project ref (environment disputed) | `askhdgmjqezvwavfhqzj` — dashboard badge showed `PRODUCTION` |
 | TEST Supabase host | `aws-0-ap-northeast-1.pooler.supabase.com` |
 | Connection method | Session Pooler |
 | Database | `postgres` |
@@ -35,9 +42,9 @@ The remaining objective is to prove that two independently connected PostgreSQL 
 | Production repository | `oyeleketemitope787-sys/temmy-smart-classroom` |
 | Production site | `https://classroom.stgloriousschool.org` |
 
-The TEST database password was reset during connection troubleshooting. The user retained the generated password and successfully connected afterward. **Never record the password, full connection URI with credentials, or any other secret in this document, GitHub, screenshots, or chat.**
+The database password was reset during connection troubleshooting for the project ref above; because the dashboard later showed `PRODUCTION`, do not assume that this was a TEST database credential. The user retained the generated password and successfully connected afterward. **Never record the password, full connection URI with credentials, or any other secret in this document, GitHub, screenshots, or chat.**
 
-The successful connection identity query returned database `postgres`, user `postgres`, server version `17.11`, and an IPv6 server address. The Session Pooler host and project-specific username were used. No production connection was used.
+The successful connection identity query returned database `postgres`, user `postgres`, server version `17.11`, and an IPv6 server address. The Session Pooler host and project-specific username were used. **The actual environment was not proven by that SQL identity query.** The later dashboard screenshot displayed `PRODUCTION`, so the previous statement that no production connection was used is withdrawn pending verification.
 
 ## 3. Deployed refund function and database protections
 
@@ -164,7 +171,7 @@ Two calls returned success JSON with different refund transaction IDs:
 
 Subsequent database reads showed neither request row nor either refund ledger transaction persisted. Purchase remained unrefunded and account remained at spendable 1, aggregate 212, ledger count 93. The likely explanation is that the SQL Editor transaction batches were not committed/persisted as expected. The successful function responses were provisional and **must not be treated as proof of two persisted refunds or as a valid concurrency result**.
 
-## 6. Current direct psql setup and exact stopping point
+## 6. Direct psql setup and stopping point — DO NOT RECONNECT TO THIS TARGET
 
 The user successfully installed/used:
 `psql (PostgreSQL) 18.6`
@@ -174,7 +181,7 @@ The TEST Session Pooler connection command used (contains no password):
 psql "host=aws-0-ap-northeast-1.pooler.supabase.com port=5432 dbname=postgres user=postgres.askhdgmjqezvwavfhqzj sslmode=require" -W
 ```
 
-Two separate PostgreSQL client sessions have been established using `psql`:
+Two PostgreSQL client sessions were previously established using `psql` against the pooler host associated in earlier notes with this project ref. Given the dashboard's `PRODUCTION` badge, do not reconnect to this target for testing:
 - Parent/Session A backend PID observed: `2623306`
 - Nested child/Session B backend PID observed: `2624059`
 - Both report database `postgres`, role `postgres`.
@@ -217,9 +224,9 @@ Both sessions have open transactions from preparation:
 
 These rollbacks only close the empty preparation transactions and clear transaction-local JWT settings. They do not alter the purchase, points account, or ledger.
 
-## 7. Next planned work — do not skip the gates
+## 7. Next planned work — BLOCKED; do not run the former test procedure
 
-After cleanup, create **two separate WSL terminal windows** rather than nesting Session B inside Session A. Connect each window independently with the Session Pooler command above, enter the saved TEST password locally, and verify different backend PIDs. This makes it straightforward to coordinate the sessions and their commits.
+Do not use the connection command or pooler host in this document again until the environment contradiction is resolved. First independently identify the intended isolated TEST Supabase project in the dashboard and verify its project reference and environment label. The correct project must be clearly TEST/non-production. If the only available dashboard target still shows `PRODUCTION`, stop and do not perform database testing. Once a genuinely isolated TEST database is identified, create two independent WSL terminal connections to that verified TEST target and write a new, environment-specific test plan before any refund call.
 
 Before any refund call:
 1. Confirm both connections point to TEST and have distinct backend PIDs.
@@ -253,7 +260,8 @@ Before any refund call:
 - The Supabase REST URL (`https://...supabase.co/rest/v1/`) is not a PostgreSQL URI and cannot be passed to `psql`.
 - Use Session Pooler because the direct connection may require IPv6; do not switch to direct connection without a reason.
 - Never repeat the SQL Editor concurrency attempt as if it were a valid test.
-- Never change production. Keep all work in the TEST repo and TEST database.
+- The Supabase dashboard screenshots dated 2026-11-30 explicitly showed a `PRODUCTION` badge for project ref `askhdgmjqezvwavfhqzj`; treat this as production until proven otherwise.
+- Never change production. Do not assume the TEST repository name implies the connected Supabase project is TEST.
 
 ## 9. Completion criteria for Stage 5
 
@@ -264,4 +272,4 @@ Stage 5 concurrency review can be marked complete only when:
 - all point and purchase invariants are verified,
 - results are documented with clear distinction between observed facts and expected behavior.
 
-Until then, status remains **IN PROGRESS — controlled concurrency test pending**.
+Until a separate TEST database is positively identified, status remains **BLOCKED — environment identity conflict; no concurrency test permitted**.
