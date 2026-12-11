@@ -334,6 +334,33 @@ html[dir="rtl"] .menu{right:auto;left:0}
   .portal-history-table{min-width:1000px;}
 }
 
+
+/* Marketplace V2 management */
+.market-item-media{
+  width:76px;height:76px;border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+  background:#f1f5fb;overflow:hidden;font-size:38px;
+}
+.market-item-image{width:100%;height:100%;object-fit:cover;}
+.market-icon-picker{
+  display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;
+}
+.market-icon-option{
+  width:42px;height:42px;border:1px solid #dce4ef;
+  border-radius:10px;background:#fff;font-size:22px;cursor:pointer;
+}
+.market-icon-option.selected{
+  border:2px solid #2864c5;background:#edf4ff;
+}
+.market-image-preview{
+  display:flex;align-items:center;gap:12px;margin:12px 0;
+  padding:12px;border:1px dashed #cbd6e5;border-radius:12px;
+}
+.market-image-preview img{
+  width:64px;height:64px;object-fit:cover;border-radius:10px;
+}
+.market-item-media img{display:block;}
+
 </style>
 </head>
 <body>
@@ -2826,48 +2853,409 @@ async function openAddStudent(){
 }
 function renameClass(oldName){openModal('Rename Class',`<div class="formrow"><label>New class name</label><input id="renameClass" value="${esc(oldName)}"></div>`,()=>{const n=document.getElementById('renameClass').value.trim();if(!n)return alert('Please enter a name.');if(n!==oldName&&data.classes[n])return alert('That class already exists.');if(n!==oldName){data.classes[n]=data.classes[oldName];delete data.classes[oldName];data.history.forEach(h=>{if(h.className===oldName)h.className=n});if(data.lastPointAction?.className===oldName)data.lastPointAction.className=n;if(data.currentClass===oldName)data.currentClass=n}closeModal();renderAll()})}
 function deleteClass(name){if(Object.keys(data.classes).length===1)return alert('Keep at least one class.');if(!confirm(`Delete class "${name}" and its students?`))return;delete data.classes[name];data.history=data.history.filter(h=>h.className!==name);if(data.currentClass===name)data.currentClass=Object.keys(data.classes)[0];selectedIds=[];renderAll()}
+function clearCloudMarketplaceState(){
+  data.rewards=[];
+  data.purchases=[];
+  renderMarket();
+  renderPurchases();
+}
+
 async function loadCloudMarketplace(){
   const requestedUserId=authSession?.user?.id;
   const requestedAuthRevision=authStateRevision;
-  if(!requestedUserId)return;
+  if(!requestedUserId)return false;
   const isCurrentSession=()=>authSession?.user?.id===requestedUserId&&authStateRevision===requestedAuthRevision;
-  const {data:rewardRows,error:rewardError}=await supabaseClient.from('marketplace_rewards').select('*').eq('teacher_id',requestedUserId).eq('active',true).order('created_at',{ascending:true});
-  if(!isCurrentSession())return;
-  if(rewardError){const el=document.getElementById('marketItems');if(el)el.innerHTML='<div class="notice" style="background:#fff0f0;border-color:#e6bcbc"><strong>Marketplace items could not be loaded.</strong><br>'+esc(rewardError.message)+'</div>';return;}
-  const rewards=(rewardRows||[]).map(r=>({id:r.id,name:r.name,description:r.description||'',price:Number(r.price)||0,icon:r.icon||'🎁',active:r.active!==false,stock:r.stock}));
-  const {data:purchaseRows,error:purchaseError}=await supabaseClient.from('purchases').select('id,student_id,teacher_id,reward_id,reward_name,points_spent,created_at,point_transaction_id,refunded_at,refund_transaction_id').eq('teacher_id',requestedUserId).order('created_at',{ascending:false});
-  if(!isCurrentSession())return;
+
+  const {data:rewardRows,error:rewardError}=await supabaseClient
+    .from('marketplace_rewards')
+    .select('*')
+    .eq('teacher_id',requestedUserId)
+    .order('created_at',{ascending:true});
+
+  if(!isCurrentSession())return false;
+  if(rewardError){
+    const el=document.getElementById('marketItems');
+    if(el)el.innerHTML='<div class="notice" style="background:#fff0f0;border-color:#e6bcbc"><strong>Marketplace items could not be loaded.</strong><br>'+esc(rewardError.message)+'</div>';
+    return false;
+  }
+
+  const rewards=(rewardRows||[]).map(r=>({
+    id:r.id,
+    name:r.name,
+    description:r.description||'',
+    price:Number(r.price)||0,
+    icon:r.icon||'🎁',
+    active:r.active!==false,
+    stock:r.stock
+  }));
+
+  const {data:purchaseRows,error:purchaseError}=await supabaseClient
+    .from('purchases')
+    .select('id,student_id,teacher_id,reward_id,reward_name,points_spent,created_at,point_transaction_id,refunded_at,refund_transaction_id')
+    .eq('teacher_id',requestedUserId)
+    .order('created_at',{ascending:false});
+
+  if(!isCurrentSession())return false;
+
   let purchases=[];
-  if(purchaseError){const el=document.getElementById('purchaseList');if(el)el.innerHTML='<div class="notice" style="background:#fff0f0;border-color:#e6bcbc"><strong>Purchase history could not be loaded.</strong><br>'+esc(purchaseError.message)+'</div>';}else{const allStudents=Object.values(data.classes||{}).flatMap(cls=>cls.students||[]);purchases=(purchaseRows||[]).map(p=>{const student=allStudents.find(s=>s.id===p.student_id);const className=Object.keys(data.classes||{}).find(name=>(data.classes[name].students||[]).some(s=>s.id===p.student_id))||'';return {id:p.id,date:p.created_at,className,studentId:p.student_id,student:student?.name||'Student',item:p.reward_name,cost:Number(p.points_spent)||0,pointTransactionId:p.point_transaction_id,refundedAt:p.refunded_at,refundTransactionId:p.refund_transaction_id};});}
-  if(!isCurrentSession())return;
+  if(purchaseError){
+    const el=document.getElementById('purchaseList');
+    if(el)el.innerHTML='<div class="notice" style="background:#fff0f0;border-color:#e6bcbc"><strong>Purchase history could not be loaded.</strong><br>'+esc(purchaseError.message)+'</div>';
+  }else{
+    const allStudents=Object.values(data.classes||{}).flatMap(cls=>cls.students||[]);
+    purchases=(purchaseRows||[]).map(p=>{
+    const student=allStudents.find(s=>s.id===p.student_id);
+    const className=Object.keys(data.classes||{}).find(name=>(data.classes[name].students||[]).some(s=>s.id===p.student_id))||'';
+    return {
+      id:p.id,
+      rewardId:p.reward_id,
+      date:p.created_at,
+      className,
+      studentId:p.student_id,
+      student:student?.name||'Student',
+      item:p.reward_name,
+      cost:Number(p.points_spent)||0,
+      pointTransactionId:p.point_transaction_id,
+      refundedAt:p.refunded_at,
+      refundTransactionId:p.refund_transaction_id
+    };
+    });
+  }
+
+  if(!isCurrentSession())return false;
   data.rewards=rewards;
   data.purchases=purchases;
-  renderMarket();renderPurchases();
+  renderMarket();
+  renderPurchases();
+  return true;
 }
+
+const MARKETPLACE_REWARD_ICONS=['🎁','⭐','🏆','📚','✏️','🎨','⚽','🎮','🎟️','🍎','🧩','🚀'];
+
+function isMarketplaceRewardImage(value){
+  return typeof value==='string' &&
+    value.startsWith(SUPABASE_URL+'/storage/v1/object/public/marketplace-images/');
+}
+
+function marketplaceRewardImagePath(value,teacherId){
+  if(!isMarketplaceRewardImage(value))return null;
+  try{
+    const path=decodeURIComponent(value.split('/storage/v1/object/public/marketplace-images/')[1]||'');
+    if(!path || !path.startsWith(String(teacherId)+'/'))return null;
+    return path;
+  }catch(_){return null;}
+}
+
+function marketplaceRewardIconPicker(prefix,currentIcon){
+  const selected=currentIcon||'🎁';
+  const isImage=isMarketplaceRewardImage(selected);
+  const buttons=MARKETPLACE_REWARD_ICONS.map(icon=>
+    `<button type="button" class="market-icon-option ${!isImage&&selected===icon?'selected':''}" data-market-icon-prefix="${prefix}" onclick="selectMarketplaceRewardIcon('${prefix}','${icon}')">${icon}</button>`
+  ).join('');
+  const preview=isImage
+    ? `<img src="${esc(selected)}" alt="Reward image preview">`
+    : `<span style="font-size:38px">${esc(selected)}</span>`;
+  return `<input type="hidden" id="${prefix}Icon" value="${esc(selected)}">
+    <div class="market-icon-picker">${buttons}</div>
+    <div class="market-image-preview" id="${prefix}Preview">${preview}<span class="small">${isImage?'Current reward image':'Selected reward icon'}</span></div>
+    <div class="formrow"><label>Or upload a custom image (JPEG, PNG or WebP; maximum 2 MB)</label><input id="${prefix}Image" type="file" accept="image/jpeg,image/png,image/webp" onchange="previewMarketplaceRewardImage('${prefix}')"></div>`;
+}
+
+function selectMarketplaceRewardIcon(prefix,icon){
+  const field=document.getElementById(prefix+'Icon');
+  if(!field)return;
+  field.value=icon;
+  document.querySelectorAll(`[data-market-icon-prefix="${prefix}"]`).forEach(button=>
+    button.classList.toggle('selected',button.textContent===icon)
+  );
+  const preview=document.getElementById(prefix+'Preview');
+  if(preview)preview.innerHTML=`<span style="font-size:38px">${esc(icon)}</span><span class="small">Selected reward icon</span>`;
+}
+
+function previewMarketplaceRewardImage(prefix){
+  const input=document.getElementById(prefix+'Image');
+  const preview=document.getElementById(prefix+'Preview');
+  const file=input?.files?.[0];
+  if(!file||!preview)return;
+  const allowed=['image/jpeg','image/png','image/webp'];
+  if(!allowed.includes(file.type)||file.size>2*1024*1024){
+    input.value='';
+    return alert('Choose a JPEG, PNG or WebP image no larger than 2 MB.');
+  }
+  const reader=new FileReader();
+  reader.onload=()=>{
+    if(preview.isConnected)preview.innerHTML=`<img src="${reader.result}" alt="Selected image preview"><span class="small">New image selected</span>`;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function uploadMarketplaceRewardImage(file,teacherId){
+  const allowed={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
+  if(!file||!allowed[file.type]||file.size>2*1024*1024)
+    throw new Error('Choose a JPEG, PNG or WebP image no larger than 2 MB.');
+  if(!crypto?.randomUUID)throw new Error('Secure image naming is unavailable in this browser.');
+  const path=String(teacherId)+'/'+Date.now()+'-'+crypto.randomUUID()+'.'+allowed[file.type];
+  const {error}=await supabaseClient.storage.from('marketplace-images').upload(path,file,{
+    contentType:file.type,
+    upsert:false
+  });
+  if(error)throw error;
+  const {data}=supabaseClient.storage.from('marketplace-images').getPublicUrl(path);
+  if(!data?.publicUrl){
+    await supabaseClient.storage.from('marketplace-images').remove([path]);
+    throw new Error('The uploaded image URL could not be created.');
+  }
+  return data.publicUrl;
+}
+
+async function removeMarketplaceRewardImage(value,teacherId){
+  const path=marketplaceRewardImagePath(value,teacherId);
+  if(!path)return;
+  const {error}=await supabaseClient.storage.from('marketplace-images').remove([path]);
+  if(error)console.warn('Marketplace image cleanup could not be completed:',error.message);
+}
+
 function openAddReward(){
   if(!authSession)return showTab('account');
   const requestedTeacherId=authSession.user.id,requestedAuthRevision=authStateRevision;
   const isCurrentRewardSession=()=>!!authSession&&authSession.user.id===requestedTeacherId&&authStateRevision===requestedAuthRevision;
-  openModal('Create Marketplace Item',`<div class="formrow"><label>Item name</label><input id="rewardName" placeholder="e.g. Homework Pass"></div><div class="formrow"><label>Point price</label><input id="rewardPrice" type="number" min="1" value="20"></div><div class="formrow"><label>Icon</label><input id="rewardIcon" value="🎁"></div>`,async()=>{
-    const name=document.getElementById('rewardName').value.trim(),price=Math.floor(Number(document.getElementById('rewardPrice').value)),icon=document.getElementById('rewardIcon').value.trim()||'🎁';
-    if(!name||!Number.isFinite(price)||price<1)return alert('Enter a valid item name and price.');
-    if(!isCurrentRewardSession())return alert('Your teacher session changed. Sign in again and verify the Marketplace before retrying.');
-    const {error}=await supabaseClient.from('marketplace_rewards').insert({teacher_id:requestedTeacherId,name,description:null,price,icon,active:true,stock:null});
-    if(!isCurrentRewardSession())return alert('The teacher session changed while creating this item. The request may have succeeded. Sign in again and check the Marketplace before trying again.');
-    if(error)return alert('Could not create marketplace item: '+error.message);
-    closeModal();await loadCloudMarketplace();
-    if(!isCurrentRewardSession())return alert('The item may have been created, but your session changed before the refresh finished. Sign in again and verify the Marketplace.');
+
+  openModal('Create Marketplace Item',`
+    <div class="formrow"><label>Item name</label><input id="rewardName" placeholder="e.g. Homework Pass"></div>
+    <div class="formrow"><label>Point price</label><input id="rewardPrice" type="number" min="1" value="20"></div>
+    <div class="formrow"><label>Choose a built-in icon</label>${marketplaceRewardIconPicker('reward','🎁')}</div>
+  `,async()=>{
+    const name=document.getElementById('rewardName')?.value.trim()||'';
+    const price=Math.floor(Number(document.getElementById('rewardPrice')?.value));
+    const file=document.getElementById('rewardImage')?.files?.[0]||null;
+    let icon=document.getElementById('rewardIcon')?.value.trim()||'🎁';
+    let uploadedImageUrl=null;
+
+    if(!name||!Number.isFinite(price)||price<1)
+      return alert('Enter a valid item name and price.');
+    if(!isCurrentRewardSession())
+      return alert('Your teacher session changed. Sign in again and verify the Marketplace before retrying.');
+
+    if(file){
+      try{
+        uploadedImageUrl=await uploadMarketplaceRewardImage(file,requestedTeacherId);
+        icon=uploadedImageUrl;
+      }catch(error){
+        return alert('Could not upload marketplace image: '+(error.message||error));
+      }
+    }
+
+    if(!isCurrentRewardSession()){
+      if(uploadedImageUrl)await removeMarketplaceRewardImage(uploadedImageUrl,requestedTeacherId);
+      return alert('Your teacher session changed. The image upload was cancelled. Sign in again before retrying.');
+    }
+
+    const {error}=await supabaseClient.from('marketplace_rewards').insert({
+      teacher_id:requestedTeacherId,
+      name,
+      description:null,
+      price,
+      icon,
+      active:true,
+      stock:null
+    });
+
+    if(!isCurrentRewardSession())
+      return alert('The item may have been created, but your session changed during the request. Sign in again and verify the Marketplace before trying again.');
+
+    if(error){
+      if(uploadedImageUrl)await removeMarketplaceRewardImage(uploadedImageUrl,requestedTeacherId);
+      return alert('Could not create marketplace item: '+error.message);
+    }
+
+    closeModal();
+    const marketplaceRefreshed=await loadCloudMarketplace();
+
+    if(!isCurrentRewardSession())
+      return alert('The item was created, but your session changed before the refresh finished. Sign in again and verify the Marketplace.');
+    if(!marketplaceRefreshed)
+      return alert('The item was created successfully, but the Marketplace list could not refresh. Reload the page and verify the item before trying to create it again.');
+
     alert('✓ Marketplace item "'+name+'" created successfully.');
   });
 }
-function renderMarket(){
-  const el=document.getElementById('marketItems');if(!el)return;
-  if(!authSession){el.innerHTML='<div class="notice">Sign in as a teacher to manage marketplace rewards.</div>';return;}
-  el.innerHTML=data.rewards.length?data.rewards.map(r=>`<div class="item"><div class="icon">${esc(r.icon)}</div><h3>${esc(r.name)}</h3><div class="price">${r.price} points</div><div style="margin-top:12px"><button class="btn primary" onclick="buyReward('${esc(r.id)}')">Buy for Student</button> <button class="btn negative" onclick="deleteReward('${esc(r.id)}')">Delete</button></div></div>`).join(''):'<div class="empty">No marketplace items yet. Create your first reward.</div>';
+
+function viewRewardPurchaseHistory(id){
+  if(!authSession)return showTab('account');
+
+  const reward=data.rewards.find(r=>String(r.id)===String(id));
+  if(!reward)return alert('Marketplace item not found.');
+
+  const purchases=data.purchases.filter(p=>String(p.rewardId)===String(id));
+  const rows=purchases.map(p=>{
+    const date=p.date?new Date(p.date).toLocaleString():'—';
+    return `<tr>
+      <td><strong>${esc(p.student)}</strong><div class="small">${esc(p.className||'')}</div></td>
+      <td>${esc(p.item||reward.name)}</td>
+      <td>${Number(p.cost)||0} points</td>
+      <td>${esc(date)}</td>
+    </tr>`;
+  }).join('');
+
+  const body=purchases.length
+    ? `<div class="small" style="margin-bottom:12px">${purchases.length} purchase record${purchases.length===1?'':'s'} for this item.</div>
+       <div style="overflow-x:auto"><table>
+         <thead><tr><th>Student</th><th>Item</th><th>Cost</th><th>Purchase date</th></tr></thead>
+         <tbody>${rows}</tbody>
+       </table></div>`
+    : '<div class="empty">No purchase history for this item yet.</div>';
+
+  openModal('Purchase History — '+reward.name,body,closeModal,'Close',true);
 }
+
+function renderMarket(){
+  const el=document.getElementById('marketItems');
+  if(!el)return;
+  if(!authSession){
+    el.innerHTML='<div class="notice">Sign in as a teacher to manage marketplace rewards.</div>';
+    return;
+  }
+
+  el.innerHTML=data.rewards.length?data.rewards.map(r=>{
+    const purchased=data.purchases.some(p=>String(p.rewardId)===String(r.id));
+    const inactive=r.active===false;
+    const rewardId=esc(r.id);
+    const image=isMarketplaceRewardImage(r.icon);
+
+    const media=image
+      ? `<img class="market-item-image" src="${esc(r.icon)}" alt="${esc(r.name)}">`
+      : `<span>${esc(r.icon||'🎁')}</span>`;
+
+    return `<div class="item" style="${inactive?'opacity:.7;':''}">
+      <div class="summary-title">
+        <div class="market-item-media">${media}</div>
+        <div class="menu-wrap">
+          <button type="button" class="btn menu-btn" aria-label="Reward options" onclick="toggleMenu('rewardMenu-${rewardId}')">⋮</button>
+          <div class="menu hidden" id="rewardMenu-${rewardId}">
+            <button type="button" onclick="closeAllMenus();openEditReward('${rewardId}')">Edit</button>
+            <button type="button" onclick="closeAllMenus();setRewardActive('${rewardId}',${inactive?'true':'false'})">${inactive?'Reactivate':'Deactivate'}</button>
+            <button type="button" onclick="closeAllMenus();viewRewardPurchaseHistory('${rewardId}')">View purchase history</button>
+          </div>
+        </div>
+      </div>
+      <h3>${esc(r.name)}</h3>
+      <div>${esc(r.description||'')}</div>
+      <div class="price">${Number(r.price)} points</div>
+      <div class="small" style="margin-top:6px">${inactive?'Inactive':'Active'}${purchased?' · Previously purchased':''}</div>
+      <div style="margin-top:12px">
+        ${inactive?'':`<button class="btn primary" onclick="buyReward('${rewardId}')">Buy for Student</button>`}
+      </div>
+    </div>`;
+  }).join(''):'<div class="empty">No marketplace items yet. Create your first reward.</div>';
+}
+
+function openEditReward(id){
+  const r=data.rewards.find(x=>String(x.id)===String(id));
+  if(!r)return alert('Marketplace item not found.');
+  if(!authSession)return showTab('account');
+
+  const purchased=data.purchases.some(p=>String(p.rewardId)===String(r.id));
+  const requestedTeacherId=authSession.user.id,requestedAuthRevision=authStateRevision;
+  const isCurrentRewardSession=()=>!!authSession&&authSession.user.id===requestedTeacherId&&authStateRevision===requestedAuthRevision;
+
+  openModal('Edit Marketplace Item',`
+    <div class="formrow"><label>Item name</label><input id="editRewardName" value="${esc(r.name)}"></div>
+    <div class="formrow"><label>Description</label><textarea id="editRewardDescription" rows="3">${esc(r.description||'')}</textarea></div>
+    <div class="formrow"><label>Point price</label><input id="editRewardPrice" type="number" min="1" value="${Number(r.price)}" ${purchased?'disabled':''}>
+    ${purchased?'<div class="small">Price locked because this item has purchase history.</div>':''}</div>
+    <div class="formrow"><label>Choose a built-in icon or change the item image</label>${marketplaceRewardIconPicker('editReward',r.icon||'🎁')}</div>
+  `,async()=>{
+    const name=document.getElementById('editRewardName')?.value.trim()||'';
+    const description=document.getElementById('editRewardDescription')?.value.trim()||'';
+    const price=purchased?Number(r.price):Math.floor(Number(document.getElementById('editRewardPrice')?.value));
+    const file=document.getElementById('editRewardImage')?.files?.[0]||null;
+    let icon=document.getElementById('editRewardIcon')?.value.trim()||'🎁';
+    let uploadedImageUrl=null;
+
+    if(!name||!Number.isFinite(price)||price<1)
+      return alert('Enter a valid item name and point price.');
+    if(!isCurrentRewardSession())
+      return alert('Your teacher session changed. Sign in again before saving.');
+
+    if(file){
+      try{
+        uploadedImageUrl=await uploadMarketplaceRewardImage(file,requestedTeacherId);
+        icon=uploadedImageUrl;
+      }catch(error){
+        return alert('Could not upload marketplace image: '+(error.message||error));
+      }
+    }
+
+    if(!isCurrentRewardSession()){
+      if(uploadedImageUrl)await removeMarketplaceRewardImage(uploadedImageUrl,requestedTeacherId);
+      return alert('Your teacher session changed before saving. The new image was cleaned up; sign in again.');
+    }
+
+    const {error}=await supabaseClient.from('marketplace_rewards')
+      .update({name,description,price,icon})
+      .eq('id',r.id)
+      .eq('teacher_id',requestedTeacherId);
+
+    if(!isCurrentRewardSession())
+      return alert('The update may have succeeded, but your session changed during the request. Sign in again and verify the item before retrying.');
+
+    if(error){
+      if(uploadedImageUrl)await removeMarketplaceRewardImage(uploadedImageUrl,requestedTeacherId);
+      return alert('Could not update marketplace item: '+error.message);
+    }
+
+    closeModal();
+
+    if(r.icon!==icon)await removeMarketplaceRewardImage(r.icon,requestedTeacherId);
+
+    const marketplaceRefreshed=await loadCloudMarketplace();
+
+    if(!isCurrentRewardSession())
+      return alert('The item was updated, but your session changed before the refresh finished. Sign in again and verify the Marketplace.');
+    if(!marketplaceRefreshed)
+      return alert('The item was updated successfully, but the Marketplace list could not refresh. Reload the page to verify the changes.');
+
+    alert('Marketplace item updated successfully.');
+  },'Save Changes');
+}
+
+async function setRewardActive(id,active){
+  const r=data.rewards.find(x=>String(x.id)===String(id));
+  if(!r)return alert('Marketplace item not found.');
+  if(!authSession)return showTab('account');
+
+  const action=active?'reactivate':'deactivate';
+  if(!confirm((active?'Reactivate ':'Deactivate ')+'"'+r.name+'"? '+(active?'It will become available for purchasing again.':'It will no longer be available for new purchases. Existing purchase history will be preserved.')))return;
+
+  const requestedTeacherId=authSession.user.id,requestedAuthRevision=authStateRevision;
+  const isCurrentRewardSession=()=>!!authSession&&authSession.user.id===requestedTeacherId&&authStateRevision===requestedAuthRevision;
+
+  if(!isCurrentRewardSession())
+    return alert('Your teacher session changed. Sign in again before continuing.');
+
+  const {error}=await supabaseClient.from('marketplace_rewards')
+    .update({active})
+    .eq('id',r.id)
+    .eq('teacher_id',requestedTeacherId);
+
+  if(!isCurrentRewardSession())
+    return alert('Your session changed while updating this item. Sign in again and verify its status.');
+  if(error)return alert('Could not '+action+' marketplace item: '+error.message);
+
+  const marketplaceRefreshed=await loadCloudMarketplace();
+
+  if(!isCurrentRewardSession())
+    return alert('The item status may have changed. Sign in again and verify the Marketplace.');
+  if(!marketplaceRefreshed)
+    return alert('The item status was updated successfully, but the Marketplace list could not refresh. Reload the page to verify its status.');
+
+  alert('Marketplace item '+(active?'reactivated':'deactivated')+'.');
+}
+
 async function buyReward(id){
   const r=data.rewards.find(x=>String(x.id)===String(id));
   if(!r)return alert('Marketplace item not found.');
+  if(r.active===false)return alert('This marketplace item is inactive and cannot be purchased.');
   if(!authSession)return showTab('account');
   const requestedTeacherId=authSession.user.id,requestedAuthRevision=authStateRevision,requestedClassId=current()?.id;
   const isCurrentPurchaseSession=()=>!!authSession&&authSession.user.id===requestedTeacherId&&authStateRevision===requestedAuthRevision;
@@ -2945,20 +3333,7 @@ if(!isCurrentPurchaseSession()){
   },'Buy');
 }
 function selectPurchaseAll(flag){document.querySelectorAll('.purchase-check').forEach(c=>c.checked=flag)}
-async function deleteReward(id){
-  const r=data.rewards.find(x=>String(x.id)===String(id));if(!r)return;
-  if(!authSession)return showTab('account');
-  if(!confirm('Delete "'+r.name+'" from the Marketplace?'))return;
-  const requestedTeacherId=authSession.user.id,requestedAuthRevision=authStateRevision;
-  const isCurrentRewardSession=()=>!!authSession&&authSession.user.id===requestedTeacherId&&authStateRevision===requestedAuthRevision;
-  if(!isCurrentRewardSession())return alert('Your teacher session changed. Sign in again and verify the Marketplace before retrying.');
-  const {error}=await supabaseClient.from('marketplace_rewards').delete().eq('id',r.id).eq('teacher_id',requestedTeacherId);
-  if(!isCurrentRewardSession())return alert('The teacher session changed while deleting this item. The request may have succeeded. Sign in again and check the Marketplace before trying again.');
-  if(error)return alert('Could not delete marketplace item: '+error.message);
-  await loadCloudMarketplace();
-  if(!isCurrentRewardSession())return alert('The item may have been deleted, but your session changed before the refresh finished. Sign in again and verify the Marketplace.');
-  alert('✓ Marketplace item deleted.');
-}
+
 function renderPurchases(){
   const el=document.getElementById('purchaseList');if(!el)return;
   if(!data.purchases.length){el.innerHTML='<div class="empty">No purchases recorded yet.</div>';return}
@@ -4172,6 +4547,7 @@ async function sendPasswordRecovery(){const requestedUserId=authSession?.user?.i
 async function signOutTeacher(){
  // Invalidate the UI session before awaiting network sign-out so pending requests cannot repaint teacher data.
  authSession=null;
+  clearCloudMarketplaceState();
  cloudReady=false;
  cloudLoading=false;
  cloudClasses=[];
@@ -4270,6 +4646,9 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
   }
 
   authSession = session;
+  if (identityChanged || event === 'SIGNED_OUT' || signedInSessionChanged) {
+    clearCloudMarketplaceState();
+  }
 
   if (event === 'PASSWORD_RECOVERY' && session && !passwordFlowActive) {
     const recoveryUserId = session.user?.id;
