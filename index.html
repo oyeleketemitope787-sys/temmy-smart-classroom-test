@@ -5521,10 +5521,14 @@ async function openAddStudent(){
         return alert('That student is already in this class.');
       }
 
+      const studentLoginId =
+        `TEM-${crypto.randomUUID().replace(/-/g, '').slice(0, 10).toUpperCase()}`;
+
       const {data:student,error}=await supabaseClient
         .from('students')
         .insert({
           class_id:requestedClassId,
+          student_login_id:studentLoginId,
           first_name:first,
           last_name:last,
           active:true
