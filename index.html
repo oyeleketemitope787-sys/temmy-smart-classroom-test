@@ -4418,8 +4418,8 @@ function assessmentBuilderRenderPublication() {
       `}
 
       <div class="ab-warning">
-        <strong>Backend implementation notice</strong>
-        <p>Individual countdown expiry and attempt-limit enforcement still require the approved backend changes. Passing this builder checklist does not mean those controls are enforced for students yet.</p>
+        <strong>Backend controls active</strong>
+        <p>Student attempt limits and assessment expiry are enforced by the TEST backend. The individual countdown is based on the server-issued expiry time. When time expires, the student interface triggers automatic submission; if the student has left the assessment, expiry is finalized when the attempt is reopened. This checklist confirms builder readiness, not an independent scheduled finalization service.</p>
       </div>
 
       <div class="ab-actions">
