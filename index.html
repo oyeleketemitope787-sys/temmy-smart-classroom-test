@@ -36,6 +36,8 @@ let authStateRevision=0;
 let cloudReady=false;
 let cloudGroups=[];
 let cloudClasses=[];
+let cloudArchivedClasses=[];
+let cloudArchivedError='';
 let cloudActivities=[];
 let cloudLoading=false;
 let passwordFlowActive=false;
@@ -93,6 +95,7 @@ tr:last-child td{border-bottom:0}
 .modal{background:rgba(8,20,40,.58);backdrop-filter:blur(5px)}
 .modalbox{border:1px solid #e8edf4;border-radius:20px;box-shadow:0 24px 80px rgba(7,21,43,.24);padding:24px}
 .menu{border-color:#e3e9f2;border-radius:12px;box-shadow:0 14px 35px rgba(17,38,69,.15)}
+.class-card .menu{top:auto;bottom:calc(100% + 4px)}
 .tag{letter-spacing:.02em}
 .empty{color:#7b879a}
 #cloudStatus{border-radius:12px}
@@ -832,6 +835,15 @@ html[dir="rtl"] .menu{right:auto;left:0}
   <div class="workspace-heading classes-heading"><div class="workspace-heading-copy"><span class="workspace-eyebrow">YOUR TEACHING SPACE</span><h1>🏫 <span data-i18n="classes.classesTitle">My Classes</span></h1><p data-i18n="classes.classesDescription">Create and manage your classes. Your classes and student data are loaded from the connected cloud database.</p></div><div class="workspace-heading-mark" aria-hidden="true">▦</div></div>
   <div class="classes-actionbar"><div class="classes-action-copy"><strong>Classroom management</strong><span>Organise your learning spaces and student communities</span></div><button class="btn primary" onclick="openCreateClass()">➕ <span data-i18n="classes.createNewClass">Create New Class</span></button></div>
   <div id="classCards" class="classes-grid"></div>
+  <div id="archivedClassPanel" class="card premium-content-card" style="margin-top:24px">
+    <div class="premium-section-heading">
+      <div>
+        <h2>Archived Classes</h2>
+        <div class="small">Archived classes are hidden from active class management. Restore them whenever needed. Permanent deletion is not offered here, to protect related records.</div>
+      </div>
+    </div>
+    <div id="archivedClassCards" class="classes-grid" style="margin-top:14px"></div>
+  </div>
 </section>
 
 <section id="market" class="hidden workspace-page premium-page market-page">
@@ -5637,7 +5649,7 @@ function openCreateClass(){
   const name=document.getElementById('newClass').value.trim();
   const description=document.getElementById('newClassDescription').value.trim();
   if(!name)return alert(window.TemmyI18n?.t('classes.enterClassName')||'Please enter a class name.');
-  if(cloudClasses.some(c=>c.name.toLowerCase()===name.toLowerCase()))return alert(window.TemmyI18n?.t('classes.classAlreadyExists')||'That class already exists.');
+  if([...cloudClasses,...cloudArchivedClasses].some(c=>c.name.toLowerCase()===name.toLowerCase()))return alert(window.TemmyI18n?.t('classes.classAlreadyExists')||'That class already exists, including in your archived classes.');
   const {data:row,error}=await supabaseClient.from('classes').insert({teacher_id:requestedTeacherId,name,description:description||null,active:true}).select().single();
   if(!isCurrentTeacherSession()){closeModal();return alert('Your teacher session changed while creating the class. It may have been created; sign in again and verify the class list before retrying.');}
   if(error)return alert(window.TemmyI18n?.t('classes.createClassError',{error:error.message})||'Could not create class: '+error.message);
@@ -5651,12 +5663,69 @@ function openCreateClass(){
 }
 function renderClasses(){
  const el=document.getElementById('classCards');
+ const archivedEl=document.getElementById('archivedClassCards');
+ const archivedPanel=document.getElementById('archivedClassPanel');
  if(!el)return;
- if(!authSession){el.innerHTML='<div class="notice">'+(window.TemmyI18n?.t('classes.signInLoadClasses')||'Sign in as a teacher to load your cloud classes.')+'</div>';return;}
- if(cloudLoading){el.innerHTML='<div class="notice">Loading your classes from Supabase...</div>';return;}
- el.innerHTML=cloudClasses.length?cloudClasses.map(c=>{const pts=(c.students||[]).reduce((a,s)=>a+(Number(s.points)||0),0);return `<div class="class-card"><div class="summary-title"><div><h3>🏫 ${esc(c.name)}</h3><div class="small">${c.students.length} students • ${pts} total points</div></div><div class="controls" style="margin:0"><button class="btn primary" onclick="selectClass('${esc(c.name)}')">Open Class</button></div></div></div>`}).join(''):'<div class="empty">No cloud classes yet. Create your first class.</div>';
+ if(!authSession){
+  el.innerHTML='<div class="notice">'+(window.TemmyI18n?.t('classes.signInLoadClasses')||'Sign in as a teacher to load your cloud classes.')+'</div>';
+  if(archivedPanel)archivedPanel.classList.add('hidden');
+  return;
+ }
+ if(archivedPanel)archivedPanel.classList.remove('hidden');
+ if(cloudLoading){
+  el.innerHTML='<div class="notice">Loading your classes from Supabase...</div>';
+  if(archivedEl)archivedEl.innerHTML='<div class="empty">Loading archived classes...</div>';
+  return;
+ }
+ el.innerHTML=cloudClasses.length?cloudClasses.map(c=>{
+  const students=c.students||[];
+  const pts=students.reduce((a,s)=>a+(Number(s.points)||0),0);
+  return `<div class="class-card">
+   <div class="summary-title">
+    <div><h3>🏫 ${esc(c.name)}</h3><div class="small">${students.length} students • ${pts} total points</div></div>
+   </div>
+   <div class="summary-title" style="margin-top:12px">
+    <button class="btn primary" onclick="selectCloudClass('${esc(c.id)}')">Open Class</button>
+    <span class="menu-wrap">
+     <button type="button" class="btn menu-btn" aria-label="Class options" onclick="toggleMenu('classMenu-${esc(c.id)}')">⋮</button>
+     <span class="menu hidden" id="classMenu-${esc(c.id)}">
+      <button type="button" onclick="closeAllMenus();editCloudClass('${esc(c.id)}')">✏️ Edit</button>
+      <button type="button" onclick="closeAllMenus();archiveCloudClass('${esc(c.id)}')">Archive</button>
+     </span>
+    </span>
+   </div>
+  </div>`;
+ }).join(''):'<div class="empty">No active cloud classes. Create a class or restore one from your archive.</div>';
+
+ if(!archivedEl)return;
+ if(cloudArchivedError){
+  archivedEl.innerHTML='<div class="notice">Archived classes could not be loaded. '+esc(cloudArchivedError)+' Please refresh and try again.</div>';
+ }else if(cloudArchivedClasses.length){
+  archivedEl.innerHTML=cloudArchivedClasses.map(c=>`
+   <div class="class-card">
+    <div class="summary-title">
+     <div><h3>📦 ${esc(c.name)}</h3><div class="small">${esc(c.description||'Archived class')}</div></div>
+    </div>
+    <div class="summary-title" style="margin-top:12px;justify-content:flex-end">
+     <span class="menu-wrap">
+      <button type="button" class="btn menu-btn" aria-label="Archived class options" onclick="toggleMenu('archivedClassMenu-${esc(c.id)}')">⋮</button>
+      <span class="menu hidden" id="archivedClassMenu-${esc(c.id)}">
+       <button type="button" onclick="closeAllMenus();restoreCloudClass('${esc(c.id)}')">↩ Restore</button>
+      </span>
+     </span>
+    </div>
+   </div>
+  `).join('');
+ }else{
+  archivedEl.innerHTML='<div class="empty">No archived classes.</div>';
+ }
 }
 function selectClass(name){data.currentClass=name;selectedIds=[];renderAll();showTab('students')}
+function selectCloudClass(classId){
+ const cls=cloudClasses.find(c=>c.id===classId);
+ if(!cls)return alert('This class is no longer available. Refresh your classes and try again.');
+ selectClass(cls.name);
+}
 async function loadCloudClasses(){
  const requestedUserId=authSession?.user?.id;
  const requestedAuthRevision=authStateRevision;
@@ -5666,7 +5735,12 @@ async function loadCloudClasses(){
 
  const {data:rows,error}=await supabaseClient.from('classes').select('*').eq('teacher_id',requestedUserId).eq('active',true).order('name');
  if(!isCurrentSession())return false;
- if(error){cloudLoading=false;showCloudStatus('Cloud classes could not be loaded: '+error.message,true);return false;}
+ if(error){cloudLoading=false;showCloudStatus('Cloud classes could not be loaded: '+error.message,true);renderClasses();return false;}
+
+ const {data:archivedRows,error:archivedError}=await supabaseClient.from('classes').select('id,name,description,created_at').eq('teacher_id',requestedUserId).eq('active',false).order('name');
+ if(!isCurrentSession())return false;
+ cloudArchivedClasses=(archivedRows||[]).map(c=>({id:c.id,name:c.name,description:c.description||''}));
+ cloudArchivedError=archivedError?.message||'';
 
  const {data:txRows,error:txError}=await supabaseClient.from('point_transactions').select('id,student_id,points,created_at,action_name,action_type,reason,source,reverses_transaction_id,reverses_action_type').eq('teacher_id',requestedUserId).order('created_at',{ascending:false});
  if(!isCurrentSession())return false;
@@ -5716,7 +5790,7 @@ async function loadCloudClasses(){
 
  cloudLoading=false;
  cloudReady=true;
- showCloudStatus(window.TemmyI18n?.t('classes.cloudConnectedStatus')||'Cloud classes and point balances connected. Points are loaded from Supabase.',false);
+ showCloudStatus(cloudArchivedError?'Active classes and point balances loaded, but archived classes could not be loaded: '+cloudArchivedError:(window.TemmyI18n?.t('classes.cloudConnectedStatus')||'Cloud classes and point balances connected. Points are loaded from Supabase.'),!!cloudArchivedError);
  renderAll();
  if(!isCurrentSession())return false;
  await loadCloudGroups();
@@ -5727,6 +5801,95 @@ async function loadCloudClasses(){
 
  return isCurrentSession();
 }
+async function editCloudClass(classId){
+ const cls=cloudClasses.find(c=>c.id===classId);
+ if(!cls)return alert('This class is no longer available. Refresh your classes and try again.');
+ const requestedTeacherId=authSession?.user?.id;
+ const requestedAuthRevision=authStateRevision;
+ if(!requestedTeacherId)return showTab('account');
+ const isCurrentSession=()=>authSession?.user?.id===requestedTeacherId&&authStateRevision===requestedAuthRevision;
+
+ openModal('Edit Class',
+  `<div class="formrow"><label>Class name</label><input id="editCloudClassName" maxlength="120" value="${esc(cls.name)}"></div>
+   <div class="formrow"><label>Description (optional)</label><input id="editCloudClassDescription" maxlength="500" value="${esc(cls.description||'')}"></div>
+   <div class="footer-note">Changing these details does not replace the class or remove its students, points, groups, or assessment history.</div>`,
+  async()=>{
+   if(!isCurrentSession()){closeModal();return alert('Your teacher session changed. Sign in again before editing a class.');}
+   const name=document.getElementById('editCloudClassName')?.value.trim()||'';
+   const description=document.getElementById('editCloudClassDescription')?.value.trim()||'';
+   if(!name)return alert('Please enter a class name.');
+   if(name.length>120)return alert('The class name must be 120 characters or fewer.');
+   if(description.length>500)return alert('The description must be 500 characters or fewer.');
+   const duplicate=[...cloudClasses,...cloudArchivedClasses].some(c=>c.id!==classId&&c.name.toLowerCase()===name.toLowerCase());
+   if(duplicate)return alert('Another active or archived class already uses that name.');
+   const wasSelected=data.currentClass===cls.name;
+   const {data:updated,error}=await supabaseClient.from('classes')
+    .update({name,description:description||null})
+    .eq('id',classId).eq('teacher_id',requestedTeacherId)
+    .select('id,name,description').maybeSingle();
+   if(!isCurrentSession()){closeModal();return alert('Your teacher session changed while saving. Sign in again and verify the class before retrying.');}
+   if(error)return alert('Could not update the class: '+error.message);
+   if(!updated)return alert('The class was not updated. It may have been removed or is no longer available to this teacher.');
+   if(wasSelected)data.currentClass=updated.name;
+   closeModal();
+   const refreshed=await loadCloudClasses();
+   if(!isCurrentSession())return;
+   if(!refreshed)return alert('The class changes were saved, but the class list did not refresh. Refresh the page to verify the result.');
+   renderAll();
+   alert('Class details updated successfully.');
+  },'Save Changes'
+ );
+}
+
+async function archiveCloudClass(classId){
+ const cls=cloudClasses.find(c=>c.id===classId);
+ if(!cls)return alert('This class is no longer available. Refresh your classes and try again.');
+ const requestedTeacherId=authSession?.user?.id;
+ const requestedAuthRevision=authStateRevision;
+ if(!requestedTeacherId)return showTab('account');
+ const isCurrentSession=()=>authSession?.user?.id===requestedTeacherId&&authStateRevision===requestedAuthRevision;
+ if(!confirm('Archive "'+cls.name+'"? It will be hidden from active class management. Its students, points, groups, activities, and assessment records will not be deleted. You can restore the class later.'))return;
+
+ const wasSelected=data.currentClass===cls.name;
+ const {data:updated,error}=await supabaseClient.from('classes')
+  .update({active:false})
+  .eq('id',classId).eq('teacher_id',requestedTeacherId)
+  .select('id').maybeSingle();
+ if(!isCurrentSession())return alert('Your teacher session changed while archiving. Sign in again and verify the class status before retrying.');
+ if(error)return alert('Could not archive the class: '+error.message);
+ if(!updated)return alert('The class was not archived. It may no longer be available to this teacher.');
+ if(wasSelected)data.currentClass='';
+ const refreshed=await loadCloudClasses();
+ if(!isCurrentSession())return;
+ if(!refreshed)return alert('The class was archived, but the class list did not refresh. Refresh the page to verify it.');
+ renderAll();
+ alert('Class archived. Its related records have been preserved.');
+}
+
+async function restoreCloudClass(classId){
+ const cls=cloudArchivedClasses.find(c=>c.id===classId);
+ if(!cls)return alert('This archived class is no longer available. Refresh your classes and try again.');
+ const requestedTeacherId=authSession?.user?.id;
+ const requestedAuthRevision=authStateRevision;
+ if(!requestedTeacherId)return showTab('account');
+ const isCurrentSession=()=>authSession?.user?.id===requestedTeacherId&&authStateRevision===requestedAuthRevision;
+ if(!confirm('Restore "'+cls.name+'" to your active classes?'))return;
+
+ const {data:updated,error}=await supabaseClient.from('classes')
+  .update({active:true})
+  .eq('id',classId).eq('teacher_id',requestedTeacherId)
+  .select('id,name').maybeSingle();
+ if(!isCurrentSession())return alert('Your teacher session changed while restoring. Sign in again and verify the class status before retrying.');
+ if(error)return alert('Could not restore the class: '+error.message);
+ if(!updated)return alert('The class was not restored. It may no longer be available to this teacher.');
+ data.currentClass=updated.name;
+ const refreshed=await loadCloudClasses();
+ if(!isCurrentSession())return;
+ if(!refreshed)return alert('The class was restored, but the class list did not refresh. Refresh the page to verify it.');
+ renderAll();
+ alert('Class restored successfully.');
+}
+
 function showCloudStatus(msg,isError){const el=document.getElementById('cloudStatus');if(!el)return;el.style.display='block';el.textContent=msg;el.style.background=isError?'#fff0f0':'#eef7ff';el.style.borderColor=isError?'#e6bcbc':'#c8def4';}
 async function openAddStudent(){
   const requestedTeacherId=authSession?.user?.id;
@@ -8169,6 +8332,8 @@ async function signOutTeacher(){
  cloudReady=false;
  cloudLoading=false;
  cloudClasses=[];
+ cloudArchivedClasses=[];
+ cloudArchivedError='';
  cloudGroups=[];
  cloudActivities=[];
  data.classes={};
@@ -8195,6 +8360,8 @@ async function signOutTeacher(){
      cloudReady=false;
      cloudLoading=false;
      cloudClasses=[];
+     cloudArchivedClasses=[];
+     cloudArchivedError='';
      cloudGroups=[];
      cloudActivities=[];
      data.classes={};
