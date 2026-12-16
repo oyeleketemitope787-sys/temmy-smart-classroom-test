@@ -5142,6 +5142,7 @@ async function reviewActivitySubmission(recordId,activityId){
  const displayScore=pending?pending.score:currentScore;
  const displayNotes=pending?(pending.notes||''):(r.notes||'');
  const isAssessment=a.type==='structured_assessment'||a.type==='live_assessment';
+ const isScoredStructured=a.type==='structured_assessment'&&r.status==='scored'&&!pending;
  const assessmentQuestions=a.assessmentData?.questions||[];
  const gradingData=r.grading_data||{};
  const responseAnswers=r.response_data?.answers||[];
@@ -5152,7 +5153,7 @@ async function reviewActivitySubmission(recordId,activityId){
    (descriptiveQuestions.length?descriptiveQuestions.map((q,i)=>{
      const response=responseAnswers.find(x=>x.questionId===q.id)?.answer??'No response stored.';
      const marked=(gradingData.questions||[]).find(x=>x.questionId===q.id);
-     const locked=!!pending;
+     const locked=!!pending||isScoredStructured;
      return '<div class="card" style="box-shadow:none;border:1px solid #e1e6ee;padding:14px;margin:12px 0">'+
        '<strong>Descriptive Question '+(i+1)+'</strong>'+
        '<div style="margin:8px 0;white-space:pre-wrap">'+esc(q.text)+'</div>'+
@@ -5180,13 +5181,13 @@ async function reviewActivitySubmission(recordId,activityId){
    (isAssessment?
      '<div class="notice"><strong>Final score:</strong> Objective marks plus descriptive marks. The total is calculated when you save.</div>':
      '<div class="formrow"><label>Score (0–'+a.points+')</label><input id="activityScore" type="number" min="0" max="'+a.points+'" step="1" value="'+displayScore+'" '+(pending?'disabled':'')+'></div>')+
-   '<div class="formrow"><label>Teacher feedback / notes (optional)</label><textarea id="activityNotes" rows="3" style="width:100%;border:1px solid #ccd5e2;border-radius:8px;padding:10px" '+(pending?'disabled':'')+'>'+esc(displayNotes)+'</textarea></div>'+
-   '<div class="notice"><strong>Point rule:</strong> Only the difference between the new score and the previous score will be added or deducted from the student\'s classroom points.</div>';
+   '<div class="formrow"><label>Teacher feedback / notes (optional)</label><textarea id="activityNotes" rows="3" style="width:100%;border:1px solid #ccd5e2;border-radius:8px;padding:10px" '+(pending||isScoredStructured?'disabled':'')+'>'+esc(displayNotes)+'</textarea></div>'+
+   (isScoredStructured?'<div class="notice">This assessment has already been scored. The recorded result and classroom points are unchanged by reviewing it.</div>':'<div class="notice"><strong>Point rule:</strong> Only the difference between the new score and the previous score will be added or deducted from the student\'s classroom points.</div>');
 
  openModal(
-   pending?'🔄 Recover Pending Grade':'📝 Review Submission',
+   pending?'🔄 Recover Pending Grade':isScoredStructured?'🔒 Scored Assessment Review':'📝 Review Submission',
    body,
-   async()=>{
+   isScoredStructured?()=>closeModal():async()=>{
      if(!isCurrentTeacherSession()){
        closeModal();
        alert('Your teacher session changed. Please sign in again before grading this submission.');
@@ -5374,7 +5375,7 @@ async function reviewActivitySubmission(recordId,activityId){
        if(saveButton)saveButton.disabled=false;
      }
    },
-   pending?'Recover Grade':'Save Score'
+   isScoredStructured?'Done':pending?'Recover Grade':'Save Score'
  );
 }
 
