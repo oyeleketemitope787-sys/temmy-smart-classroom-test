@@ -5067,12 +5067,246 @@ function renderAssessmentMonitoring(record,activity){
  }).join('')+'</div>';
 }
 
+
+const structuredAssessmentMonitorCache = new Map();
+
+function structuredAssessmentStatus(row){
+ const record=row.record;
+ const attempts=row.attempts||[];
+ const selected=attempts.find(at=>at.isSelected===true)||
+   attempts.find(at=>record&&at.officialResultRecordId===record.id);
+ const grading=record?.grading_data||selected?.gradingData||{};
+ if(record?.status==='scored')return 'scored';
+ if(Number(grading.pendingTeacherMarks||0)>0||
+    grading.gradingStatus==='pending_teacher_review'||
+    grading.gradingStatus==='pending_teacher'||
+    grading.selectionStatus==='pending_teacher_marking')return 'awaiting_review';
+ if(record?.status==='submitted'||attempts.some(at=>at.status==='submitted'||at.status==='expired'))return 'submitted';
+ if(attempts.some(at=>at.status==='in_progress'))return 'in_progress';
+ return 'not_started';
+}
+function structuredAssessmentStatusLabel(status){
+ return ({not_started:'Not started',in_progress:'In progress',submitted:'Submitted',awaiting_review:'Awaiting review',scored:'Scored'})[status]||'Unknown';
+}
+function structuredAssessmentStatusClass(status){
+ return status==='scored'?'plus':status==='awaiting_review'?'minus':'';
+}
+
+async function monitorStructuredAssessmentActivity(activity,teacherId,isCurrentSession){
+ const classInfo=cloudClasses.find(item=>item.id===activity.classId);
+ const [recipientResult,recordResult,attemptResult]=await Promise.all([
+   supabaseClient.from('class_activity_recipients').select('student_id')
+     .eq('activity_id',activity.id).eq('teacher_id',teacherId),
+   supabaseClient.from('student_activity_records')
+     .select('id,activity_id,student_id,teacher_id,status,answer,response_data,grading_data,points_awarded,completed_at,notes')
+     .eq('activity_id',activity.id).eq('teacher_id',teacherId).order('completed_at',{ascending:true}),
+   supabaseClient.rpc('get_teacher_structured_assessment_attempts',{p_activity_id:activity.id})
+ ]);
+ if(!isCurrentSession())return;
+ if(recipientResult.error){alert('Could not load assigned students: '+recipientResult.error.message);return;}
+ if(recordResult.error){alert('Could not load assessment results: '+recordResult.error.message);return;}
+ if(attemptResult.error){alert('Could not load structured assessment attempts: '+attemptResult.error.message);return;}
+ if(!attemptResult.data||attemptResult.data.success!==true||!Array.isArray(attemptResult.data.attempts)){
+   alert('The teacher-attempt service returned an unexpected response. The Monitor was not opened.');return;
+ }
+ const recipientIds=[...new Set((recipientResult.data||[]).map(item=>item.student_id).filter(Boolean))];
+ let studentRows=[];
+ if(recipientIds.length){
+   const result=await supabaseClient.from('students').select('id,first_name,last_name')
+     .eq('class_id',activity.classId).in('id',recipientIds);
+   if(!isCurrentSession())return;
+   if(result.error){alert('Could not load assigned student names: '+result.error.message);return;}
+   studentRows=result.data||[];
+ }
+ const recipients=new Set(recipientIds);
+ const names=new Map(studentRows.map(student=>[student.id,student]));
+ const records=new Map();
+ (recordResult.data||[]).forEach(record=>{if(recipients.has(record.student_id))records.set(record.student_id,record);});
+ const attempts=new Map();
+ (attemptResult.data.attempts||[]).forEach(attempt=>{
+   if(!recipients.has(attempt.studentId))return;
+   if(!attempts.has(attempt.studentId))attempts.set(attempt.studentId,[]);
+   attempts.get(attempt.studentId).push(attempt);
+ });
+ const students=recipientIds.map(id=>{
+   const person=names.get(id);
+   const row={
+     id,
+     name:person?[person.first_name,person.last_name].filter(Boolean).join(' ').trim()||'Unnamed student':'Student record unavailable',
+     record:records.get(id)||null,
+     attempts:(attempts.get(id)||[]).sort((a,b)=>Number(a.attemptNumber||0)-Number(b.attemptNumber||0))
+   };
+   row.status=structuredAssessmentStatus(row);
+   return row;
+ }).sort((a,b)=>{
+   const rank={awaiting_review:0,submitted:1,in_progress:2,not_started:3,scored:4};
+   return (rank[a.status]??9)-(rank[b.status]??9)||a.name.localeCompare(b.name);
+ });
+ structuredAssessmentMonitorCache.set(activity.id,{
+   activity,className:classInfo?.name||'',classSize:classInfo?.students?.length||0,students
+ });
+ renderStructuredAssessmentMonitor(activity.id);
+}
+
+function renderStructuredAssessmentMonitor(activityId){
+ const state=structuredAssessmentMonitorCache.get(activityId);
+ if(!state)return;
+ const students=state.students;
+ const count=status=>students.filter(student=>student.status===status).length;
+ const submitted=count('submitted')+count('awaiting_review')+count('scored');
+ const awaiting=count('awaiting_review'),scored=count('scored'),active=count('in_progress');
+ const a=state.activity;
+ const body=
+   '<div class="notice"><strong>Activity:</strong> '+esc(a.title)+
+   '<br><strong>Class:</strong> '+esc(state.className)+
+   '<br><strong>Maximum points:</strong> '+Number(a.points)+
+   '<br><strong>Class roster:</strong> '+state.classSize+
+   ' &nbsp; • &nbsp; <strong>Assigned students:</strong> '+students.length+'</div>'+
+   '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;margin:12px 0">'+
+     '<div class="stat"><small>Assigned</small><strong>'+students.length+'</strong></div>'+
+     '<div class="stat"><small>Submitted</small><strong>'+submitted+'</strong></div>'+
+     '<div class="stat"><small>In progress</small><strong>'+active+'</strong></div>'+
+     '<div class="stat"><small>Awaiting review</small><strong>'+awaiting+'</strong></div>'+
+     '<div class="stat"><small>Scored</small><strong>'+scored+'</strong></div></div>'+
+   '<div class="small" style="margin:10px 0 14px">'+
+     (awaiting?awaiting+' submission(s) need teacher review.':
+       scored===students.length&&students.length?'All assigned students have a scored result.':
+       'Select a student to inspect their attempt history and question responses.')+'</div>'+
+   '<div style="display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px">'+
+     '<input id="structuredAssessmentMonitorSearch" type="search" placeholder="Search assigned students..." style="flex:1;min-width:190px" oninput="filterStructuredAssessmentMonitor(\''+activityId+'\')">'+
+     '<select id="structuredAssessmentMonitorStatus" onchange="filterStructuredAssessmentMonitor(\''+activityId+'\')" style="min-width:165px">'+
+       '<option value="all">All statuses</option><option value="not_started">Not started</option>'+
+       '<option value="in_progress">In progress</option><option value="submitted">Submitted</option>'+
+       '<option value="awaiting_review">Awaiting review</option><option value="scored">Scored</option>'+
+     '</select></div>'+
+   '<div id="structuredAssessmentMonitorRows" style="display:grid;gap:8px;max-height:52vh;overflow:auto;padding:2px"></div>';
+ openModal('👀 Assessment Monitor — '+a.title,body,closeModal,'Close');
+ filterStructuredAssessmentMonitor(activityId);
+}
+
+function filterStructuredAssessmentMonitor(activityId){
+ const state=structuredAssessmentMonitorCache.get(activityId);
+ const container=document.getElementById('structuredAssessmentMonitorRows');
+ if(!state||!container)return;
+ const query=(document.getElementById('structuredAssessmentMonitorSearch')?.value||'').trim().toLowerCase();
+ const filter=document.getElementById('structuredAssessmentMonitorStatus')?.value||'all';
+ const list=state.students.filter(student=>
+   (!query||student.name.toLowerCase().includes(query))&&(filter==='all'||student.status===filter)
+ );
+ container.innerHTML=list.length?list.map(student=>{
+   const attempts=student.attempts||[];
+   const latest=attempts[attempts.length-1]||null;
+   const score=student.record?.status==='scored'?
+     Number(student.record.points_awarded||0)+'/'+Number(state.activity.points):
+     latest&&latest.objectiveScore!=null?
+       'Objective '+Number(latest.objectiveScore)+'/'+Number(latest.totalMarks||state.activity.points):'—';
+   const when=latest?.submittedAt||student.record?.completed_at||'';
+   return '<div class="card" style="box-shadow:none;border:1px solid #e1e6ee;padding:12px;margin:0">'+
+     '<div class="summary-title" style="align-items:flex-start"><div style="min-width:0"><strong>'+esc(student.name)+'</strong>'+
+     '<div class="small" style="margin-top:4px">'+attempts.length+' attempt(s) • '+esc(score)+(when?' • '+esc(when):'')+'</div></div>'+
+     '<span class="tag '+structuredAssessmentStatusClass(student.status)+'">'+structuredAssessmentStatusLabel(student.status)+'</span></div>'+
+     '<div class="group-actions" style="margin-top:9px">'+
+     (attempts.length||student.record?
+       '<button class="btn primary" onclick="openStructuredAssessmentStudentDetail(\''+activityId+'\',\''+student.id+'\')">View assessment</button>':
+       '<button class="btn" disabled>No attempt yet</button>')+'</div></div>';
+ }).join(''):'<div class="empty">No assigned students match this search or status filter.</div>';
+}
+
+function renderStructuredAssessmentQuestionAccordion(record,activity){
+ const questions=activity.assessmentData?.questions||[];
+ const responses=record?.response_data?.answers||[];
+ const grading=record?.grading_data||{};
+ if(!questions.length)return '<div class="notice">Assessment question details are unavailable.</div>';
+ return '<div style="display:grid;gap:8px;margin-top:12px">'+questions.map((question,index)=>{
+   const response=responses.find(item=>item.questionId===question.id)?.answer;
+   const result=(grading.questions||[]).find(item=>item.questionId===question.id);
+   let answer=response===undefined?'No response stored':
+     Array.isArray(response)?response.join(', '):
+     response&&typeof response==='object'?JSON.stringify(response):String(response);
+   if(question.format==='Multiple Choice'&&response!==undefined)
+     answer=question.options?.[Number(response)]??answer;
+   const marks=result?.awardedMarks===null||result?.awardedMarks===undefined?
+     'Pending':Number(result.awardedMarks)+'/'+Number(question.marks);
+   const marking=result?.markingStatus==='teacher_marked'?'Teacher marked':
+     result?.markingStatus==='auto_marked'?'Automatically marked':
+     question.format==='Descriptive'?'Awaiting teacher marking':'Not marked';
+   const pending=marks==='Pending'&&question.format==='Descriptive';
+   return '<details class="card" style="box-shadow:none;border:1px solid #e1e6ee;padding:12px;margin:0" '+(pending?'open':'')+'>'+
+     '<summary style="cursor:pointer;font-weight:700">Question '+(index+1)+' — '+esc(question.format)+
+     '<span style="float:right">'+esc(marks)+'</span></summary>'+
+     '<div style="margin-top:10px;white-space:pre-wrap">'+esc(question.text)+'</div>'+
+     '<div class="small" style="margin-top:9px"><strong>Student response:</strong> '+esc(answer)+'</div>'+
+     '<div class="small"><strong>Marking:</strong> '+esc(marking)+'</div>'+
+     (result?.feedback?'<div class="notice" style="margin-top:8px"><strong>Feedback:</strong> '+esc(result.feedback)+'</div>':'')+
+   '</details>';
+ }).join('')+'</div>';
+}
+
+function openStructuredAssessmentStudentDetail(activityId,studentId,attemptId=null){
+ const state=structuredAssessmentMonitorCache.get(activityId);
+ if(!state)return;
+ const index=state.students.findIndex(item=>item.id===studentId);
+ if(index<0)return;
+ const student=state.students[index],attempts=student.attempts||[],record=student.record;
+ const attempt=attemptId?attempts.find(item=>item.attemptId===attemptId):
+   attempts.find(item=>item.isSelected===true)||
+   attempts.find(item=>record&&item.officialResultRecordId===record.id)||
+   attempts[attempts.length-1]||null;
+ const isOfficial=!!attempt&&(attempt.isSelected===true||
+   (!!record&&attempt.officialResultRecordId===record.id));
+ const detailRecord={
+   ...(record||{}),
+   response_data:attempt?.responseData||record?.response_data||{},
+   grading_data:attempt?.gradingData||record?.grading_data||{}
+ };
+ const canReview=!!record&&isOfficial&&!!attempt&&
+   (attempt.status==='submitted'||attempt.status==='expired')&&
+   (record.status==='submitted'||record.status==='scored');
+ const nav='<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0">'+
+   '<button class="btn" '+(index===0?'disabled':'')+' onclick="openStructuredAssessmentStudentDetail(\''+activityId+'\',\''+(state.students[index-1]?.id||'')+'\')">← Previous</button>'+
+   '<span class="small" style="align-self:center">Student '+(index+1)+' of '+state.students.length+'</span>'+
+   '<button class="btn" '+(index===state.students.length-1?'disabled':'')+' onclick="openStructuredAssessmentStudentDetail(\''+activityId+'\',\''+(state.students[index+1]?.id||'')+'\')">Next →</button></div>';
+ const attemptButtons=attempts.length>1?
+   '<div class="formrow"><label>Attempt history</label><div style="display:flex;gap:7px;flex-wrap:wrap">'+
+   attempts.map(item=>'<button class="btn '+(attempt?.attemptId===item.attemptId?'primary':'')+'" onclick="openStructuredAssessmentStudentDetail(\''+activityId+'\',\''+studentId+'\',\''+item.attemptId+'\')">Attempt '+Number(item.attemptNumber||1)+' — '+esc(item.status)+'</button>').join('')+
+   '</div></div>':'';
+ const attemptInfo=attempt?
+   '<div class="notice"><strong>Attempt '+Number(attempt.attemptNumber||1)+'</strong>'+
+   '<br><strong>Status:</strong> '+esc(attempt.status)+
+   '<br><strong>Started:</strong> '+esc(attempt.startedAt||'Not available')+
+   '<br><strong>Submitted:</strong> '+esc(attempt.submittedAt||'Not submitted')+
+   (attempt.submissionReason?'<br><strong>Submission reason:</strong> '+esc(attempt.submissionReason):'')+
+   (attempt.objectiveScore!=null?'<br><strong>Objective score:</strong> '+Number(attempt.objectiveScore)+'/'+Number(attempt.totalMarks||state.activity.points):'')+'</div>':
+   '<div class="empty">This student has not started an attempt.</div>';
+ const questions=attempt?renderStructuredAssessmentQuestionAccordion(detailRecord,state.activity):
+   '<div class="notice">Question responses will appear here after the student starts the assessment.</div>';
+ const action=canReview?
+   '<button class="btn primary" onclick="reviewActivitySubmission(\''+record.id+'\',\''+activityId+'\')">'+
+   (record.status==='scored'?'Review scored result':'Open marking view')+'</button>':
+   attempt&&attempt.isSelected!==true?
+     '<div class="small">This attempt is not selected for the official result. It is available for inspection only.</div>':
+     attempt&&attempt.status==='in_progress'?
+       '<div class="small">Marking becomes available after submission or expiry.</div>':'';
+ const body='<div class="notice"><strong>Student:</strong> '+esc(student.name)+
+   '<br><strong>Assessment:</strong> '+esc(state.activity.title)+
+   '<br><strong>Overall status:</strong> '+structuredAssessmentStatusLabel(student.status)+
+   (record?.status==='scored'?'<br><strong>Recorded final score:</strong> '+Number(record.points_awarded||0)+'/'+Number(state.activity.points):'')+
+   '</div>'+nav+attemptButtons+attemptInfo+questions+
+   (action?'<div style="margin-top:14px">'+action+'</div>':'');
+ openModal('Student Assessment — '+student.name,body,
+   ()=>renderStructuredAssessmentMonitor(activityId),'Back to student list');
+}
+
 async function monitorActivity(id){
  const a=findActivity(id);
  const requestedTeacherId=authSession?.user?.id;
  const requestedAuthRevision=authStateRevision;
  if(!a||!requestedTeacherId)return;
  const isCurrentTeacherSession=()=>authSession?.user?.id===requestedTeacherId&&authStateRevision===requestedAuthRevision;
+ if(a.type==='structured_assessment'){
+   await monitorStructuredAssessmentActivity(a,requestedTeacherId,isCurrentTeacherSession);
+   return;
+ }
  const cls=cloudClasses.find(c=>c.id===a.classId);
  const students=cls?.students||[];
  const {data:records,error}=await supabaseClient.from('student_activity_records').select('id,activity_id,student_id,teacher_id,status,answer,response_data,grading_data,points_awarded,completed_at,notes').eq('activity_id',a.id).eq('teacher_id',requestedTeacherId).order('completed_at',{ascending:true});
