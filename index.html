@@ -5179,7 +5179,7 @@ async function reviewActivitySubmission(recordId,activityId){
    '<div class="formrow"><label>Student response</label><div style="white-space:pre-wrap;background:#f7f9fc;border:1px solid #e1e6ee;border-radius:8px;padding:12px;min-height:80px">'+esc(r.answer||'No response text stored.')+'</div></div>'+
    assessmentReviewHtml+
    (isAssessment?
-     '<div class="notice"><strong>Final score:</strong> Objective marks plus descriptive marks. The total is calculated when you save.</div>':
+     (r.status==='scored'?'<div class="notice"><strong>Recorded final score:</strong> '+Number(r.points_awarded||0)+'/'+Number(a.points)+'. Objective and descriptive marks have been combined.</div>':'<div class="notice"><strong>Final score:</strong> Objective marks plus descriptive marks. The total is calculated when you save.</div>'):
      '<div class="formrow"><label>Score (0–'+a.points+')</label><input id="activityScore" type="number" min="0" max="'+a.points+'" step="1" value="'+displayScore+'" '+(pending?'disabled':'')+'></div>')+
    '<div class="formrow"><label>Teacher feedback / notes (optional)</label><textarea id="activityNotes" rows="3" style="width:100%;border:1px solid #ccd5e2;border-radius:8px;padding:10px" '+(pending||isScoredStructured?'disabled':'')+'>'+esc(displayNotes)+'</textarea></div>'+
    (isScoredStructured?'<div class="notice">This assessment has already been scored. The recorded result and classroom points are unchanged by reviewing it.</div>':'<div class="notice"><strong>Point rule:</strong> Only the difference between the new score and the previous score will be added or deducted from the student\'s classroom points.</div>');
