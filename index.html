@@ -5095,31 +5095,32 @@ async function monitorActivity(id){
    if(loaded.stale||!isCurrentTeacherSession())return;
    if(loaded.error){alert('Could not load structured assessment attempts: '+loaded.error.message);return;}
    structuredAttempts=loaded.attempts;
-   structuredAttempts.filter(at=>at.isSelected===true).forEach(at=>{
+   structuredAttempts.forEach(at=>{
      const official=byStudent[at.studentId];
-     if(!official||official.id!==at.officialResultRecordId)return;
-     byStudent[at.studentId]={
-       ...official,
-       response_data:at.responseData||{},
-       grading_data:at.gradingData||{},
-       completed_at:at.submittedAt||official.completed_at,
-       structured_attempt_id:at.attemptId,
-       structured_attempt_status:at.status,
-       objective_score:at.objectiveScore,
-       attempt_total_marks:at.totalMarks
-     };
+     if(!official)return;
+     const selected=at.isSelected===true&&official.id===at.officialResultRecordId;
+     const pending=at.isSelected!==true&&official.status==='submitted'&&
+       official.grading_data?.selectionStatus==='pending_teacher_marking';
+     if(!selected&&!pending)return;
+     at.officialRecord=official;
    });
  }
- const submitted=a.type==='structured_assessment'
-   ?structuredAttempts.filter(at=>at.isSelected===true).length
-   :(records||[]).length;
+ const submitted=a.type==='structured_assessment'?structuredAttempts.length:(records||[]).length;
+ const structuredCards=a.type==='structured_assessment'
+   ?students.flatMap(st=>structuredAttempts.filter(at=>at.studentId===st.id&&at.officialRecord).map(at=>{
+     const official=at.officialRecord;
+     const viewRecord={...official,response_data:at.responseData||{},grading_data:at.gradingData||{},completed_at:at.submittedAt||official.completed_at,structured_attempt_id:at.attemptId,structured_attempt_status:at.status,objective_score:at.objectiveScore,attempt_total_marks:at.totalMarks};
+     const isPending=at.isSelected!==true;
+     return '<div class="card" style="box-shadow:none;border:1px solid #e1e6ee;padding:14px"><div class="summary-title"><div><strong>'+esc(st.name)+'</strong><div class="small">Attempt '+Number(at.attemptNumber||1)+' • '+esc(at.status)+(viewRecord.objective_score!=null?' • '+Number(viewRecord.objective_score)+'/'+Number(viewRecord.attempt_total_marks||a.points)+' objective marks':'')+'</div></div><span class="tag">'+(isPending?'Awaiting teacher marking':(viewRecord.status==='scored'?'Scored':'Submitted'))+'</span></div><div class="small" style="margin-top:10px"><strong>Submitted:</strong> '+esc(viewRecord.completed_at||'')+'</div>'+renderAssessmentMonitoring(viewRecord,a)+'<div class="group-actions" style="margin-top:10px"><button class="btn primary" onclick="reviewActivitySubmission(\''+esc(official.id)+'\',\''+esc(a.id)+'\',\''+esc(at.attemptId)+'\')">📝 Review Attempt '+Number(at.attemptNumber||1)+'</button></div></div>';
+   })):[];
  const body='<div class="notice"><strong>Status:</strong> '+activityStatusLabel(a.status)+'<br><strong>Class:</strong> '+esc(cls?.name||'')+'<br><strong>Maximum points:</strong> '+a.points+'<br><strong>Students:</strong> '+students.length+' &nbsp; • &nbsp; <strong>Submitted:</strong> '+submitted+'</div>'+
    '<div class="small" style="margin:12px 0">Teacher review is required before classroom points are awarded.</div>'+
-   '<div style="display:grid;gap:10px">'+(students.length?[...students].sort((x,y)=>{const rx=byStudent[x.id],ry=byStudent[y.id];const rank=r=>!r?2:r.status==='scored'?1:0;return rank(rx)-rank(ry)||(new Date(rx?.completed_at||0)-new Date(ry?.completed_at||0));}).map(st=>{const r=byStudent[st.id];const state=r?(r.status==='scored'?'Scored':'Submitted'):'Not Submitted';const tag=r&&r.status==='scored'?'plus':r?'':'neutral';const score=a.type==='structured_assessment'&&r?.objective_score!=null?Number(r.objective_score):(r&&r.points_awarded!=null?Number(r.points_awarded):null);return '<div class="card" style="box-shadow:none;border:1px solid #e1e6ee;padding:14px"><div class="summary-title"><div><strong>'+esc(st.name)+'</strong><div class="small">'+state+(score!==null?' • '+score+'/'+a.points+' points':'')+'</div></div><span class="tag '+tag+'">'+state+'</span></div>'+(r?'<div class="small" style="margin-top:10px"><strong>Submitted:</strong> '+esc(r.completed_at||'')+'</div>'+(a.type==='structured_assessment'||a.type==='live_assessment'?renderAssessmentMonitoring(r,a):'<div style="margin-top:8px;white-space:pre-wrap;background:#f7f9fc;border:1px solid #e1e6ee;border-radius:8px;padding:10px">'+esc(r.answer||'No response text stored.')+'</div>')+(r.status==='scored'?'<div class="notice" style="margin-top:10px"><strong>Teacher Feedback:</strong><br>'+esc(r.notes||'No feedback provided.')+'</div>':'')+'<div class="group-actions" style="margin-top:10px"><button class="btn primary" onclick="reviewActivitySubmission(\''+esc(r.id)+'\',\''+esc(a.id)+'\')">'+(r.status==='scored'?'✏️ Edit Score':'📝 Review & Score')+'</button></div>':'<div class="small" style="margin-top:8px">No submission yet.</div>')+'</div>';}).join(''):'<div class="empty">No students found in this class.</div>')+'</div>';
+   (a.type==='structured_assessment'?'<div style="display:grid;gap:10px">'+(structuredCards.length?structuredCards.join(''):'<div class="empty">No submitted attempts are available for teacher review.</div>')+'</div>':
+   '<div style="display:grid;gap:10px">'+(students.length?[...students].sort((x,y)=>{const rx=byStudent[x.id],ry=byStudent[y.id];const rank=r=>!r?2:r.status==='scored'?1:0;return rank(rx)-rank(ry)||(new Date(rx?.completed_at||0)-new Date(ry?.completed_at||0));}).map(st=>{const r=byStudent[st.id];const state=r?(r.status==='scored'?'Scored':'Submitted'):'Not Submitted';const tag=r&&r.status==='scored'?'plus':r?'':'neutral';return '<div class="card" style="box-shadow:none;border:1px solid #e1e6ee;padding:14px"><div class="summary-title"><div><strong>'+esc(st.name)+'</strong><div class="small">'+state+'</div></div><span class="tag '+tag+'">'+state+'</span></div>'+(r?'<div class="small" style="margin-top:10px"><strong>Submitted:</strong> '+esc(r.completed_at||'')+'</div>'+(a.type==='live_assessment'?renderAssessmentMonitoring(r,a):'<div style="margin-top:8px;white-space:pre-wrap;background:#f7f9fc;border:1px solid #e1e6ee;border-radius:8px;padding:10px">'+esc(r.answer||'No response text stored.')+'</div>')+(r.status==='scored'?'<div class="notice" style="margin-top:10px"><strong>Teacher Feedback:</strong><br>'+esc(r.notes||'No feedback provided.')+'</div>':'')+'<div class="group-actions" style="margin-top:10px"><button class="btn primary" onclick="reviewActivitySubmission(\''+esc(r.id)+'\',\''+esc(a.id)+'\')">'+(r.status==='scored'?'✏️ Edit Score':'📝 Review & Score')+'</button></div>':'<div class="small" style="margin-top:8px">No submission yet.</div>')+'</div>';}).join(''):'<div class="empty">No students found in this class.</div>')+'</div>');
  openModal('👀 Monitor — '+a.title,body,closeModal,'Close');
 }
 
-async function reviewActivitySubmission(recordId,activityId){
+async function reviewActivitySubmission(recordId,activityId,requestedAttemptId=null){
  const a=findActivity(activityId);
  const requestedTeacherId=authSession?.user?.id;
  const requestedAuthRevision=authStateRevision;
@@ -5172,13 +5173,15 @@ async function reviewActivitySubmission(recordId,activityId){
    const loaded=await loadTeacherStructuredAssessmentAttempts(a.id,requestedTeacherId,isCurrentTeacherSession);
    if(loaded.stale||!isCurrentTeacherSession())return;
    if(loaded.error){alert('Could not load the structured assessment attempt: '+loaded.error.message);return;}
-   const attempt=loaded.attempts.find(at=>
-     at.isSelected===true&&
-     at.studentId===r.student_id&&
-     at.officialResultRecordId===r.id
-   );
+   const attempt=loaded.attempts.find(at=>{
+     if(at.studentId!==r.student_id)return false;
+     if(requestedAttemptId&&at.attemptId!==requestedAttemptId)return false;
+     if(at.isSelected===true)return at.officialResultRecordId===r.id;
+     return r.status==='submitted'&&r.grading_data?.selectionStatus==='pending_teacher_marking'&&
+       (at.status==='submitted'||at.status==='expired');
+   });
    if(!attempt){
-     alert('No selected submitted structured-assessment attempt is linked to this official result. No grading operation was opened.');
+     alert('The requested submitted attempt is not safely linked to this student result or is no longer eligible for marking. No grading operation was opened.');
      return;
    }
    r.response_data=attempt.responseData||{};
