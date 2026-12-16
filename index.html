@@ -511,9 +511,15 @@ html[dir="rtl"] .menu{right:auto;left:0}
 }
 .assessment-builder .ab-question{
   display:grid;
-  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-columns:minmax(0,1fr);
   gap:10px;
   align-items:start;
+}
+.assessment-builder .ab-question-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  align-items:center;
 }
 .assessment-builder .ab-preview-answer{
   border-left:3px solid #c99700;
