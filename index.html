@@ -5169,7 +5169,7 @@ async function reviewActivitySubmission(recordId,activityId){
  }
 
  if(a.type==='structured_assessment'){
-   const loaded=await loadTeacherStructuredAssessmentAttempts(a.id,requestedTeacherId,isCurrentSession);
+   const loaded=await loadTeacherStructuredAssessmentAttempts(a.id,requestedTeacherId,isCurrentTeacherSession);
    if(loaded.stale||!isCurrentTeacherSession())return;
    if(loaded.error){alert('Could not load the structured assessment attempt: '+loaded.error.message);return;}
    const attempt=loaded.attempts.find(at=>
