@@ -5392,7 +5392,7 @@ async function reviewActivitySubmission(recordId,activityId){
  const descriptiveQuestions=assessmentQuestions.filter(q=>q.format==='Descriptive');
  const assessmentReviewHtml=isAssessment?(
    '<div class="notice"><strong>Automatic objective score:</strong> '+Number(gradingData.objectiveScore||0)+
-   ' / '+Number(gradingData.totalMarks||a.points)+'</div>'+
+   ' / '+structuredAssessmentObjectiveMaximum(a)+'</div>'+
    (descriptiveQuestions.length?descriptiveQuestions.map((q,i)=>{
      const response=responseAnswers.find(x=>x.questionId===q.id)?.answer??'No response stored.';
      const marked=(gradingData.questions||[]).find(x=>x.questionId===q.id);
