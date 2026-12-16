@@ -5067,6 +5067,15 @@ function renderAssessmentMonitoring(record,activity){
  }).join('')+'</div>';
 }
 
+async function loadTeacherStructuredAssessmentAttempts(activityId,teacherId,isCurrentSession){
+ const {data,error}=await supabaseClient.rpc('get_teacher_structured_assessment_attempts',{p_activity_id:activityId});
+ if(!isCurrentSession())return {attempts:[],error:null,stale:true};
+ if(error)return {attempts:[],error,stale:false};
+ if(!data||data.success!==true||!Array.isArray(data.attempts))
+   return {attempts:[],error:new Error('The teacher-attempt RPC returned an unexpected response.'),stale:false};
+ return {attempts:data.attempts.filter(at=>at.status==='submitted'||at.status==='expired'),error:null,stale:false};
+}
+
 async function monitorActivity(id){
  const a=findActivity(id);
  const requestedTeacherId=authSession?.user?.id;
@@ -5080,7 +5089,30 @@ async function monitorActivity(id){
  if(error){alert('Could not load activity submissions: '+error.message);return;}
  const byStudent={};
  (records||[]).forEach(r=>{byStudent[r.student_id]=r;});
- const submitted=(records||[]).length;
+ let structuredAttempts=[];
+ if(a.type==='structured_assessment'){
+   const loaded=await loadTeacherStructuredAssessmentAttempts(a.id,requestedTeacherId,isCurrentTeacherSession);
+   if(loaded.stale||!isCurrentTeacherSession())return;
+   if(loaded.error){alert('Could not load structured assessment attempts: '+loaded.error.message);return;}
+   structuredAttempts=loaded.attempts;
+   structuredAttempts.filter(at=>at.isSelected===true).forEach(at=>{
+     const official=byStudent[at.studentId];
+     if(!official||official.id!==at.officialResultRecordId)return;
+     byStudent[at.studentId]={
+       ...official,
+       response_data:at.responseData||{},
+       grading_data:at.gradingData||{},
+       completed_at:at.submittedAt||official.completed_at,
+       structured_attempt_id:at.attemptId,
+       structured_attempt_status:at.status,
+       objective_score:at.objectiveScore,
+       attempt_total_marks:at.totalMarks
+     };
+   });
+ }
+ const submitted=a.type==='structured_assessment'
+   ?structuredAttempts.filter(at=>at.isSelected===true).length
+   :(records||[]).length;
  const body='<div class="notice"><strong>Status:</strong> '+activityStatusLabel(a.status)+'<br><strong>Class:</strong> '+esc(cls?.name||'')+'<br><strong>Maximum points:</strong> '+a.points+'<br><strong>Students:</strong> '+students.length+' &nbsp; • &nbsp; <strong>Submitted:</strong> '+submitted+'</div>'+
    '<div class="small" style="margin:12px 0">Teacher review is required before classroom points are awarded.</div>'+
    '<div style="display:grid;gap:10px">'+(students.length?[...students].sort((x,y)=>{const rx=byStudent[x.id],ry=byStudent[y.id];const rank=r=>!r?2:r.status==='scored'?1:0;return rank(rx)-rank(ry)||(new Date(rx?.completed_at||0)-new Date(ry?.completed_at||0));}).map(st=>{const r=byStudent[st.id];const state=r?(r.status==='scored'?'Scored':'Submitted'):'Not Submitted';const tag=r&&r.status==='scored'?'plus':r?'':'neutral';const score=r&&r.points_awarded!=null?Number(r.points_awarded):null;return '<div class="card" style="box-shadow:none;border:1px solid #e1e6ee;padding:14px"><div class="summary-title"><div><strong>'+esc(st.name)+'</strong><div class="small">'+state+(score!==null?' • '+score+'/'+a.points+' points':'')+'</div></div><span class="tag '+tag+'">'+state+'</span></div>'+(r?'<div class="small" style="margin-top:10px"><strong>Submitted:</strong> '+esc(r.completed_at||'')+'</div>'+(a.type==='structured_assessment'||a.type==='live_assessment'?renderAssessmentMonitoring(r,a):'<div style="margin-top:8px;white-space:pre-wrap;background:#f7f9fc;border:1px solid #e1e6ee;border-radius:8px;padding:10px">'+esc(r.answer||'No response text stored.')+'</div>')+(r.status==='scored'?'<div class="notice" style="margin-top:10px"><strong>Teacher Feedback:</strong><br>'+esc(r.notes||'No feedback provided.')+'</div>':'')+'<div class="group-actions" style="margin-top:10px"><button class="btn primary" onclick="reviewActivitySubmission(\''+esc(r.id)+'\',\''+esc(a.id)+'\')">'+(r.status==='scored'?'✏️ Edit Score':'📝 Review & Score')+'</button></div>':'<div class="small" style="margin-top:8px">No submission yet.</div>')+'</div>';}).join(''):'<div class="empty">No students found in this class.</div>')+'</div>';
@@ -5134,6 +5166,24 @@ async function reviewActivitySubmission(recordId,activityId){
  if(error||!r){
    alert('Could not load the submission: '+(error?.message||'Submission not found.'));
    return;
+ }
+
+ if(a.type==='structured_assessment'){
+   const loaded=await loadTeacherStructuredAssessmentAttempts(a.id,requestedTeacherId,isCurrentSession);
+   if(loaded.stale||!isCurrentTeacherSession())return;
+   if(loaded.error){alert('Could not load the structured assessment attempt: '+loaded.error.message);return;}
+   const attempt=loaded.attempts.find(at=>
+     at.isSelected===true&&
+     at.studentId===r.student_id&&
+     at.officialResultRecordId===r.id
+   );
+   if(!attempt){
+     alert('No selected submitted structured-assessment attempt is linked to this official result. No grading operation was opened.');
+     return;
+   }
+   r.response_data=attempt.responseData||{};
+   r.grading_data=attempt.gradingData||{};
+   r.structured_attempt_id=attempt.attemptId;
  }
 
  const cls=cloudClasses.find(c=>c.id===a.classId);
