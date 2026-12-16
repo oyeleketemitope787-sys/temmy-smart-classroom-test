@@ -5070,6 +5070,14 @@ function renderAssessmentMonitoring(record,activity){
 
 const structuredAssessmentMonitorCache = new Map();
 
+function structuredAssessmentObjectiveMaximum(activity){
+ const questions=activity?.assessmentData?.questions||[];
+ if(!questions.length)return Number(activity?.points||0);
+ return questions.reduce((total,question)=>
+   total+(question.format==='Descriptive'?0:Number(question.marks||0)),0
+ );
+}
+
 function structuredAssessmentStatus(row){
  const record=row.record;
  const attempts=row.attempts||[];
@@ -5200,7 +5208,7 @@ function filterStructuredAssessmentMonitor(activityId){
    const score=student.record?.status==='scored'?
      Number(student.record.points_awarded||0)+'/'+Number(state.activity.points):
      latest&&latest.objectiveScore!=null?
-       'Objective '+Number(latest.objectiveScore)+'/'+Number(latest.totalMarks||state.activity.points):'—';
+       'Objective '+Number(latest.objectiveScore)+'/'+structuredAssessmentObjectiveMaximum(state.activity):'—';
    const when=latest?.submittedAt||student.record?.completed_at||'';
    return '<div class="card" style="box-shadow:none;border:1px solid #e1e6ee;padding:12px;margin:0">'+
      '<div class="summary-title" style="align-items:flex-start"><div style="min-width:0"><strong>'+esc(student.name)+'</strong>'+
@@ -5277,7 +5285,7 @@ function openStructuredAssessmentStudentDetail(activityId,studentId,attemptId=nu
    '<br><strong>Started:</strong> '+esc(attempt.startedAt||'Not available')+
    '<br><strong>Submitted:</strong> '+esc(attempt.submittedAt||'Not submitted')+
    (attempt.submissionReason?'<br><strong>Submission reason:</strong> '+esc(attempt.submissionReason):'')+
-   (attempt.objectiveScore!=null?'<br><strong>Objective score:</strong> '+Number(attempt.objectiveScore)+'/'+Number(attempt.totalMarks||state.activity.points):'')+'</div>':
+   (attempt.objectiveScore!=null?'<br><strong>Objective score:</strong> '+Number(attempt.objectiveScore)+'/'+structuredAssessmentObjectiveMaximum(state.activity):'')+'</div>':
    '<div class="empty">This student has not started an attempt.</div>';
  const questions=attempt?renderStructuredAssessmentQuestionAccordion(detailRecord,state.activity):
    '<div class="notice">Question responses will appear here after the student starts the assessment.</div>';
