@@ -5154,7 +5154,7 @@ function renderStructuredAssessmentMonitor(activityId){
  const students=state.students;
  const count=status=>students.filter(student=>student.status===status).length;
  const submitted=count('submitted')+count('awaiting_review')+count('scored');
- const awaiting=count('awaiting_review'),scored=count('scored'),active=count('in_progress');
+ const awaiting=count('awaiting_review'),scored=count('scored'),active=count('in_progress'),notStarted=count('not_started');
  const a=state.activity;
  const body=
    '<div class="notice"><strong>Activity:</strong> '+esc(a.title)+
@@ -5164,8 +5164,9 @@ function renderStructuredAssessmentMonitor(activityId){
    ' &nbsp; • &nbsp; <strong>Assigned students:</strong> '+students.length+'</div>'+
    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;margin:12px 0">'+
      '<div class="stat"><small>Assigned</small><strong>'+students.length+'</strong></div>'+
-     '<div class="stat"><small>Submitted</small><strong>'+submitted+'</strong></div>'+
+     '<div class="stat"><small>Submitted total</small><strong>'+submitted+'</strong></div>'+
      '<div class="stat"><small>In progress</small><strong>'+active+'</strong></div>'+
+     '<div class="stat"><small>Not started</small><strong>'+notStarted+'</strong></div>'+
      '<div class="stat"><small>Awaiting review</small><strong>'+awaiting+'</strong></div>'+
      '<div class="stat"><small>Scored</small><strong>'+scored+'</strong></div></div>'+
    '<div class="small" style="margin:10px 0 14px">'+
