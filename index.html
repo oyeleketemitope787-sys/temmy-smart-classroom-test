@@ -335,6 +335,305 @@ html[dir="rtl"] .menu{right:auto;left:0}
 }
 
 
+
+/* Live Assessment Builder — scoped styles */
+.modalbox.assessment-builder-modal{
+  width:min(1120px,96vw);
+  max-width:1120px;
+}
+#modal:has(.assessment-builder){
+  z-index:1000;
+}
+.assessment-builder{
+  color:#1e293b;
+  display:grid;
+  gap:16px;
+}
+.assessment-builder .ab-header{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+.assessment-builder .ab-steps{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:7px;
+}
+.assessment-builder .ab-step{
+  border:1px solid #dfe5ef;
+  border-radius:10px;
+  padding:10px 8px;
+  background:#f8fafc;
+  color:#475569;
+  text-align:left;
+  cursor:pointer;
+  min-width:0;
+}
+.assessment-builder .ab-step.active{
+  border-color:#153b7a;
+  background:#edf3fc;
+  color:#153b7a;
+  font-weight:700;
+}
+.assessment-builder .ab-step.complete{
+  border-color:#dfe5ef;
+}
+.assessment-builder .ab-panel{
+  border:1px solid #dfe5ef;
+  border-radius:12px;
+  padding:16px;
+  background:#fff;
+  min-width:0;
+}
+.assessment-builder .ab-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.assessment-builder .ab-field{
+  display:grid;
+  gap:6px;
+  min-width:0;
+}
+.assessment-builder .ab-field.full{grid-column:1/-1}
+.assessment-builder label{font-weight:650;color:#334155}
+.assessment-builder input,
+.assessment-builder select,
+.assessment-builder textarea{
+  box-sizing:border-box;
+  width:100%;
+  max-width:100%;
+  border:1px solid #cbd5e1;
+  border-radius:8px;
+  padding:10px;
+  background:#fff;
+  color:#1e293b;
+  font:inherit;
+}
+.assessment-builder textarea{resize:vertical}
+
+/* Question format checkboxes — prevent global full-width input styling. */
+.assessment-builder .ab-format-options{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px 18px;
+  align-items:start;
+}
+.assessment-builder .ab-format-options label{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:9px;
+  width:fit-content;
+  max-width:100%;
+  margin:0;
+  padding:7px 10px;
+  border:1px solid #e2e8f0;
+  border-radius:8px;
+  background:#fff;
+  cursor:pointer;
+}
+.assessment-builder .ab-format-options input[type="checkbox"]{
+  appearance:auto;
+  -webkit-appearance:checkbox;
+  flex:0 0 18px;
+  width:18px;
+  min-width:18px;
+  max-width:18px;
+  height:18px;
+  margin:0;
+  padding:0;
+  border:initial;
+  border-radius:initial;
+  box-shadow:none;
+  accent-color:#153b7a;
+}
+.assessment-builder .ab-format-options input[type="checkbox"]:focus-visible{
+  outline:2px solid #9bb9e8;
+  outline-offset:3px;
+}
+
+/* Multiple Choice — align correct-answer radio with its option field. */
+.assessment-builder .ab-option-row{
+  display:grid;
+  grid-template-columns:20px minmax(0,1fr);
+  align-items:center;
+  gap:10px;
+  margin:9px 0;
+}
+.assessment-builder .ab-option-row input[type="radio"]{
+  appearance:auto;
+  -webkit-appearance:radio;
+  width:18px;
+  min-width:18px;
+  max-width:18px;
+  height:18px;
+  margin:0;
+  padding:0;
+  justify-self:center;
+  accent-color:#153b7a;
+}
+.assessment-builder .ab-option-row input:not([type="radio"]){
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
+}
+@media(max-width:600px){
+  .assessment-builder .ab-format-options{grid-template-columns:1fr}
+}
+.assessment-builder .ab-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+}
+.assessment-builder .ab-muted{color:#64748b;font-size:.9rem}
+.assessment-builder .ab-card{
+  border:1px solid #dfe5ef;
+  border-radius:10px;
+  padding:12px;
+  display:grid;
+  gap:9px;
+}
+.assessment-builder .ab-toolbar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+}
+.assessment-builder .ab-toolbar button{
+  border:1px solid #cbd5e1;
+  border-radius:6px;
+  padding:5px 9px;
+  background:#f8fafc;
+  cursor:pointer;
+}
+.assessment-builder .ab-question{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:10px;
+  align-items:start;
+}
+.assessment-builder .ab-preview-answer{
+  border-left:3px solid #c99700;
+  padding:7px 10px;
+  background:#fffbeb;
+}
+.assessment-builder .ab-warning{
+  border:1px solid #e8c77b;
+  background:#fffbeb;
+  color:#854d0e;
+  border-radius:8px;
+  padding:10px;
+}
+@media(max-width:700px){
+  .modalbox.assessment-builder-modal{width:100%;max-width:100%}
+  .assessment-builder .ab-steps{grid-template-columns:1fr 1fr}
+  .assessment-builder .ab-grid{grid-template-columns:1fr}
+  .assessment-builder .ab-field.full{grid-column:auto}
+  .assessment-builder .ab-question{grid-template-columns:1fr}
+}
+
+/* Student Structured Assessment — isolated styles */
+.student-structured-assessment{
+  display:grid;
+  gap:14px;
+  color:#1e293b;
+}
+.student-structured-assessment .sa-status{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  padding:12px 14px;
+  border:1px solid #dce5f1;
+  border-radius:12px;
+  background:#f7faff;
+}
+.student-structured-assessment .sa-timer{
+  font-size:22px;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+  color:#153b7a;
+}
+.student-structured-assessment .sa-timer.warning{color:#a16207;}
+.student-structured-assessment .sa-timer.expired{color:#b91c1c;}
+.student-structured-assessment .sa-save-status{
+  font-size:12px;
+  color:#64748b;
+}
+.student-structured-assessment .sa-section{
+  padding:13px 14px;
+  border-left:4px solid #c99700;
+  border-radius:9px;
+  background:#fffbeb;
+}
+.student-structured-assessment .sa-question{
+  padding:15px;
+  border:1px solid #e1e6ee;
+  border-radius:12px;
+  background:#fff;
+}
+.student-structured-assessment .sa-question-title{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:10px;
+}
+.student-structured-assessment .sa-question-text{
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  line-height:1.55;
+}
+.student-structured-assessment .sa-options{
+  display:grid;
+  gap:8px;
+  margin-top:12px;
+}
+.student-structured-assessment .sa-option{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  padding:10px 12px;
+  border:1px solid #dce3ed;
+  border-radius:9px;
+  background:#fff;
+  cursor:pointer;
+}
+.student-structured-assessment .sa-option:has(input:checked){
+  border-color:#2457a6;
+  background:#f1f6ff;
+}
+.student-structured-assessment .sa-option input{
+  flex:0 0 auto;
+  margin-top:3px;
+}
+.student-structured-assessment .sa-answer{
+  width:100%;
+  margin-top:12px;
+  padding:11px 12px;
+  border:1px solid #ccd5e2;
+  border-radius:9px;
+  font:inherit;
+}
+.student-structured-assessment .sa-answer:focus{
+  outline:2px solid #9bb9e8;
+  outline-offset:1px;
+}
+.student-structured-assessment .sa-footer-note{
+  font-size:12px;
+  color:#64748b;
+  line-height:1.5;
+}
+@media(max-width:620px){
+  .student-structured-assessment .sa-status{align-items:flex-start;}
+  .student-structured-assessment .sa-timer{font-size:19px;}
+  .student-structured-assessment .sa-question{padding:12px;}
+}
+
 /* Marketplace V2 management */
 .market-item-media{
   width:76px;height:76px;border-radius:16px;
@@ -2163,7 +2462,7 @@ async function loadCloudActivities(){
    if(el)el.innerHTML='<div class="notice" style="background:#fff0f0;border-color:#e6bcbc"><strong>Activities could not be loaded.</strong><br>'+esc(error.message)+'</div>';
    return;
  }
- cloudActivities=(rows||[]).map(a=>({id:a.id,classId:a.class_id,type:a.activity_type||a.type,title:a.title,instructions:a.description||a.instructions||'',points:Number(a.points)||0,status:a.status||'draft',createdBy:a.teacher_id,createdAt:a.created_at}));
+ cloudActivities=(rows||[]).map(a=>({id:a.id,classId:a.class_id,type:a.activity_type||a.type,title:a.title,instructions:a.description||a.instructions||'',points:Number(a.points)||0,status:a.status||'draft',createdBy:a.teacher_id,createdAt:a.created_at,opensAt:a.opens_at||null,closesAt:a.closes_at||null,scheduleTimezone:a.schedule_timezone||null,assessmentData:a.assessment_data||null,hasAssessment:!!a.assessment_data}));
  renderActivities();
 }
 function syncActivityClassSelect(){
@@ -2174,7 +2473,12 @@ function syncActivityClassSelect(){
  if(wanted)el.value=wanted;
  el.onchange=()=>loadCloudActivities();
 }
-function activityTypeLabel(type){return type==='live_task'?(window.TemmyI18n?.t('activities.liveTaskType')||'Live Task'):(window.TemmyI18n?.t('activities.title')||'Activity')}
+function activityTypeLabel(type){
+ if(type==='live_task')return window.TemmyI18n?.t('activities.liveTaskType')||'Live Task';
+ if(type==='structured_assessment')return 'Structured Assessment';
+ if(type==='live_assessment')return 'Legacy Live Assessment';
+ return window.TemmyI18n?.t('activities.title')||'Activity';
+}
 function activityStatusLabel(status){return window.TemmyI18n?.t('activities.'+(status==='live'?'live':status==='closed'?'closed':'draft'))||(status==='live'?'LIVE':status==='closed'?'CLOSED':'DRAFT')}
 function renderActivities(){
  const el=document.getElementById('activitiesList');if(!el)return;
@@ -2183,11 +2487,15 @@ function renderActivities(){
  if(!cloudClasses.length){el.innerHTML='<div class="group-empty">'+tr('createClass','Create a class first before creating an activity.')+'</div>';return;}
  syncActivityClassSelect();
  const classId=document.getElementById('activityClassSelect')?.value||current()?.id;
- const rows=cloudActivities.filter(a=>a.classId===classId);
+ // Hide the legacy integration card from this list only.
+ // Its Supabase record and assessment data remain untouched.
+ const rows=cloudActivities.filter(a=>
+   a.classId===classId && a.title!=='Live Assessment Integration'
+ );
  if(!rows.length){el.innerHTML='<div class="group-empty"><strong>'+tr('emptyTitle','No activities yet.')+'</strong><br>'+tr('emptyDescription','Create your first Live Task, Live Assignment or Live Quiz.')+'</div>';return;}
  el.innerHTML='<div class="group-grid">'+rows.map(a=>{
    const tag=a.status==='live'?'plus':a.status==='closed'?'minus':'';
-   return '<div class="group-card"><div class="summary-title"><div><h3>'+activityTypeLabel(a.type)+'</h3><div class="small">'+esc(a.title)+'</div></div><span class="tag '+tag+'">'+activityStatusLabel(a.status)+'</span></div><div class="small" style="margin-top:10px">'+esc(a.instructions||tr('noInstructions','No instructions provided.'))+'</div><div style="margin-top:10px"><strong>'+a.points+' '+(window.TemmyI18n?.t('groups.points')||'points')+'</strong> <span class="small">'+tr('available','available')+'</span></div><div class="group-actions" style="margin-top:14px">'+(a.status==='draft'?'<button class="btn primary" onclick="launchActivity(\''+esc(a.id)+'\')">▶ '+tr('launch','Launch')+'</button>':'')+(a.status==='live'?'<button class="btn negative" onclick="closeActivity(\''+esc(a.id)+'\')">■ '+tr('close','Close')+'</button>':'')+'<button class="btn primary" onclick="monitorActivity(\''+esc(a.id)+'\')">👀 '+tr('monitor','Monitor')+'</button><button class="btn" onclick="viewActivityDetails(\''+esc(a.id)+'\')">'+tr('view','View')+'</button>'+(a.status==='draft'?'<button class="btn danger" onclick="deleteActivity(\''+esc(a.id)+'\')">🗑️ '+tr('delete','Delete')+'</button>':'')+'</div></div>';
+   return '<div class="group-card"><div class="summary-title"><div><h3>'+activityTypeLabel(a.type)+'</h3><div class="small">'+esc(a.title)+'</div></div><span class="tag '+tag+'">'+activityStatusLabel(a.status)+'</span></div><div class="small" style="margin-top:10px">'+esc(a.instructions||tr('noInstructions','No instructions provided.'))+'</div><div style="margin-top:10px"><strong>'+a.points+' '+(window.TemmyI18n?.t('groups.points')||'points')+'</strong> <span class="small">'+tr('available','available')+'</span></div><div class="group-actions" style="margin-top:14px">'+(a.status==='draft'&&a.type==='structured_assessment'?'<button class="btn primary" onclick="openActivityAssessmentBuilder(\''+esc(a.id)+'\')">✏️ Build Assessment</button>':'')+(a.status==='draft'?'<button class="btn primary" onclick="launchActivity(\''+esc(a.id)+'\')">▶ '+tr('launch','Launch')+'</button>':'')+(a.status==='live'?'<button class="btn negative" onclick="closeActivity(\''+esc(a.id)+'\')">■ '+tr('close','Close')+'</button>':'')+'<button class="btn primary" onclick="monitorActivity(\''+esc(a.id)+'\')">👀 '+tr('monitor','Monitor')+'</button><button class="btn" onclick="viewActivityDetails(\''+esc(a.id)+'\')">'+tr('view','View')+'</button>'+(a.status==='draft'?'<button class="btn danger" onclick="deleteActivity(\''+esc(a.id)+'\')">🗑️ '+tr('delete','Delete')+'</button>':'')+'</div></div>';
  }).join('')+'</div>';
 }
 function refreshActivities(){loadCloudActivities()}
@@ -2359,38 +2667,2347 @@ onclick="document.querySelectorAll('.game-student-check').forEach(el=>el.checked
     'Start Smart Game'
   );
 }
-  function openCreateActivity(){
- const requestedTeacherId=authSession?.user?.id,requestedAuthRevision=authStateRevision;
+function openCreateActivity(){
+ const requestedTeacherId=authSession?.user?.id;
+ const requestedAuthRevision=authStateRevision;
  if(!requestedTeacherId)return showTab('account');
+
  const isCurrentTeacherSession=()=>authSession?.user?.id===requestedTeacherId&&authStateRevision===requestedAuthRevision;
  const classId=document.getElementById('activityClassSelect')?.value||current()?.id;
  const cls=cloudClasses.find(c=>c.id===classId);
  if(!cls)return alert(window.TemmyI18n?.t('activities.pleaseClass')||'Please select a class first.');
+
+ const activeStudents=cls.students||[];
+ if(!activeStudents.length)return alert('This class has no active students to assign.');
+
  const tr=(key,fallback)=>window.TemmyI18n?.t('activities.'+key)||fallback;
- const body=`<div class="formrow"><label>${tr('class','Class')}</label><input value="${esc(cls.name)}" disabled></div>
- <div class="formrow"><label>${tr('type','Activity type')}</label><select id="activityType"><option value="live_task">📝 ${tr('liveTaskType','Live Task')}</option></select></div>
- <div class="formrow"><label>${tr('titleLabel','Title')}</label><input id="activityTitle" placeholder="${tr('titlePlaceholder','e.g. Factors Challenge')}" autofocus></div>
- <div class="formrow"><label>${tr('instructions','Instructions')}</label><textarea id="activityInstructions" rows="4" style="width:100%;border:1px solid #ccd5e2;border-radius:8px;padding:10px" placeholder="${tr('instructionsPlaceholder','Tell students what they need to do.')}" ></textarea></div>
- <div class="formrow"><label>${tr('maxPoints','Maximum points')}</label><input id="activityPoints" type="number" min="1" value="5"></div>
+ const studentsHtml=activeStudents.map(s=>`
+   <label class="student-row" style="display:flex;align-items:center;gap:10px;padding:8px;border-bottom:1px solid #edf1f6">
+     <input type="checkbox" class="activity-recipient-check" value="${esc(s.id)}">
+     <span class="student-name">${esc(s.name)}</span>
+   </label>
+ `).join('');
+
+ const body=`<div class="formrow">
+   <label>${tr('class','Class')}</label>
+   <input value="${esc(cls.name)}" disabled>
+ </div>
+ <div class="formrow">
+   <label>${tr('type','Activity type')}</label>
+   <select id="activityType"><option value="live_task">📝 ${tr('liveTaskType','Live Task')}</option><option value="structured_assessment">📋 Structured Assessment</option></select>
+ </div>
+ <div class="formrow">
+   <label>${tr('titleLabel','Title')}</label>
+   <input id="activityTitle" placeholder="${tr('titlePlaceholder','e.g. Factors Challenge')}" autofocus>
+ </div>
+ <div class="formrow">
+   <label>${tr('instructions','Instructions')}</label>
+   <textarea id="activityInstructions" rows="4" style="width:100%;border:1px solid #ccd5e2;border-radius:8px;padding:10px" placeholder="${tr('instructionsPlaceholder','Tell students what they need to do.')}"></textarea>
+ </div>
+ <div class="formrow">
+   <label>${tr('maxPoints','Maximum points')}</label>
+   <input id="activityPoints" type="number" min="1" value="5">
+ </div>
+ <div class="formrow">
+   <label>Recipients</label>
+   <label><input type="radio" name="activityRecipientMode" value="entire_class" checked> Entire Class (${activeStudents.length} active students)</label>
+   <label style="display:block;margin-top:8px"><input type="radio" name="activityRecipientMode" value="selected_students"> Selected Students</label>
+ </div>
+ <div id="activityRecipientPicker" style="display:none;max-height:220px;overflow:auto;border:1px solid #e1e6ee;border-radius:9px;padding:8px">
+   ${studentsHtml}
+ </div>
+ <div id="activityRecipientCount" class="small" style="margin-top:8px">${activeStudents.length} students will receive this activity.</div>
  <div class="notice"><strong>${tr('important','Important:')}</strong> ${tr('noAutoAward','Submitting an activity will not automatically award classroom points. The teacher will review and score the activity first.')}</div>`;
- openModal(tr('createTitle','Create Learning Activity'),body,async()=>{
-  if(!isCurrentTeacherSession()){closeModal();return alert(tr('sessionChanged','Your teacher session changed. Sign in again before creating this activity.'));}
-  const type=document.getElementById('activityType').value,title=document.getElementById('activityTitle').value.trim(),instructions=document.getElementById('activityInstructions').value.trim(),points=Math.floor(Number(document.getElementById('activityPoints').value));
-  if(!title)return alert(tr('enterTitle','Please enter an activity title.'));
-  if(!Number.isFinite(points)||points<1)return alert(tr('minPoints','Maximum points must be at least 1.'));
-  const payload={class_id:classId,activity_type:type,title,description:instructions||null,points,status:'draft',teacher_id:requestedTeacherId};
-  const {error}=await supabaseClient.from('class_activities').insert(payload);
-  if(!isCurrentTeacherSession()){closeModal();return alert(tr('sessionChanged','Your teacher session changed while creating this activity.'));}
-  if(error)return alert(window.TemmyI18n?.t('activities.createError',{error:error.message})||'Could not create activity: '+error.message);
-  closeModal();await loadCloudActivities();if(!isCurrentTeacherSession())return;
-  alert(window.TemmyI18n?.t('activities.created',{title})||'Activity "'+title+'" created successfully.');
- });
+
+ openModal(tr('createTitle','Create Learning Activity'),body,reviewActivity,'Review Assignment');
+
+ const modeInputs=document.querySelectorAll('input[name="activityRecipientMode"]');
+ modeInputs.forEach(input=>input.addEventListener('change',updateRecipientSelection));
+ document.querySelectorAll('.activity-recipient-check').forEach(input=>input.addEventListener('change',updateRecipientSelection));
+
+ function getRecipientIds(){
+   const mode=document.querySelector('input[name="activityRecipientMode"]:checked')?.value;
+   if(mode==='entire_class')return activeStudents.map(s=>s.id);
+   return [...document.querySelectorAll('.activity-recipient-check:checked')].map(input=>input.value);
+ }
+
+ function updateRecipientSelection(){
+   const mode=document.querySelector('input[name="activityRecipientMode"]:checked')?.value;
+   const picker=document.getElementById('activityRecipientPicker');
+   if(picker)picker.style.display=mode==='selected_students'?'block':'none';
+   const count=getRecipientIds().length;
+   const label=document.getElementById('activityRecipientCount');
+   if(label)label.textContent=count+' student'+(count===1?'':'s')+' will receive this activity.';
+ }
+
+ function reviewActivity(){
+   if(!isCurrentTeacherSession()){closeModal();return alert('Your teacher session changed. Sign in again before creating this activity.');}
+
+   const title=document.getElementById('activityTitle')?.value.trim();
+   const instructions=document.getElementById('activityInstructions')?.value.trim()||'';
+   const points=Math.floor(Number(document.getElementById('activityPoints')?.value));
+   const type=document.getElementById('activityType')?.value;
+   const recipientIds=getRecipientIds();
+   const mode=document.querySelector('input[name="activityRecipientMode"]:checked')?.value;
+
+   if(!title)return alert(tr('enterTitle','Please enter an activity title.'));
+   if(!Number.isFinite(points)||points<1)return alert(tr('minPoints','Maximum points must be at least 1.'));
+   if(!recipientIds.length)return alert('Please select at least one student.');
+   if(recipientIds.some(id=>!activeStudents.some(s=>s.id===id)))return alert('The recipient list has changed. Please reopen the activity form and try again.');
+
+   const names=activeStudents.filter(s=>recipientIds.includes(s.id)).map(s=>s.name);
+   const reviewBody=`<div class="notice"><strong>Review assignment</strong><br>Activity: ${esc(title)}<br>Class: ${esc(cls.name)}<br>Recipients: ${recipientIds.length}<br>Maximum points: ${points}</div>
+     <div class="formrow"><label>Recipient list</label><div class="card" style="box-shadow:none;border:1px solid #e1e6ee;max-height:220px;overflow:auto">${names.map(name=>'<div style="padding:5px 0">'+esc(name)+'</div>').join('')}</div></div>
+     <div class="small">The activity will be saved as a DRAFT. You can launch it afterwards from the Activities workspace.</div>`;
+
+   document.getElementById('modalBody').innerHTML=reviewBody;
+   document.getElementById('modalTitle').textContent='Review Activity Assignment';
+   document.getElementById('modalSave').textContent='Confirm Assignment';
+   document.getElementById('modalSave').onclick=()=>confirmAssignment({
+     title,instructions,points,type,recipientIds,mode
+   });
+ }
+
+ async function confirmAssignment(details){
+   const saveButton=document.getElementById('modalSave');
+   if(!isCurrentTeacherSession()){closeModal();return alert('Your teacher session changed. Sign in again before assigning this activity.');}
+   if(!cloudClasses.some(c=>c.id===classId))return alert('This class is no longer available. Refresh your classes before continuing.');
+
+   saveButton.disabled=true;
+   saveButton.textContent='Saving...';
+
+   try{
+     const payload={
+       class_id:classId,
+       activity_type:details.type,
+       title:details.title,
+       description:details.instructions||null,
+       points:details.points,
+       status:'draft',
+       teacher_id:requestedTeacherId
+     };
+
+     const {data:created,error:createError}=await supabaseClient
+       .from('class_activities')
+       .insert(payload)
+       .select('id')
+       .single();
+
+     if(!isCurrentTeacherSession()){closeModal();return alert('Your teacher session changed while creating the activity. Verify the Activities list before retrying.');}
+     if(createError||!created?.id){
+       saveButton.disabled=false;
+       saveButton.textContent='Confirm Assignment';
+       return alert('Could not create activity: '+(createError?.message||'No activity ID was returned.'));
+     }
+
+     const recipientRows=details.recipientIds.map(studentId=>({
+       activity_id:created.id,
+       student_id:studentId,
+       teacher_id:requestedTeacherId
+     }));
+
+     const {error:recipientError}=await supabaseClient
+       .from('class_activity_recipients')
+       .insert(recipientRows);
+
+     if(!isCurrentTeacherSession()){closeModal();return alert('Your teacher session changed while saving recipients. The activity remains a draft. Verify its recipient records before retrying.');}
+
+     if(recipientError){
+       closeModal();
+       await loadCloudActivities();
+       return alert('The activity was created as a DRAFT, but recipient assignment failed: '+recipientError.message+'. It has NOT been launched. Please verify the activity before retrying.');
+     }
+
+     closeModal();
+     await loadCloudActivities();
+     if(!isCurrentTeacherSession())return;
+     alert('✓ Activity created as a draft and assigned to '+details.recipientIds.length+' student(s). Review it in Activities and launch when ready.');
+   }catch(error){
+     if(saveButton){
+       saveButton.disabled=false;
+       saveButton.textContent='Confirm Assignment';
+     }
+     alert('Assignment could not be completed: '+(error?.message||String(error)));
+   }
+ }
 }
+
+/* ==========================================================
+   TEMMY SMART CLASSROOM — FIVE-STAGE LIVE ASSESSMENT BUILDER
+   Integrated release implementation
+   ========================================================== */
+
+let assessmentBuilderActivityId = null;
+let assessmentBuilderTeacherId = null;
+let assessmentBuilderAuthRevision = null;
+let assessmentBuilderEditingQuestionId = null;
+let assessmentBuilderActiveStage = 'activityDetails';
+
+const assessmentBuilderStages = [
+  { id: 'activityDetails', number: 1, title: 'Activity Details' },
+  { id: 'questionBuilder', number: 2, title: 'Questions' },
+  { id: 'assessmentSettings', number: 3, title: 'Assessment Settings' },
+  { id: 'activityPreview', number: 4, title: 'Student Preview / Teacher Review' },
+  { id: 'publishStage', number: 5, title: 'Publish' }
+];
+
+let assessmentBuilderState = null;
+
+function assessmentBuilderEscape(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
+
+function assessmentBuilderNewId() {
+  return crypto.randomUUID();
+}
+
+function assessmentBuilderCurrentSession() {
+  return Boolean(
+    assessmentBuilderTeacherId &&
+    authSession?.user?.id === assessmentBuilderTeacherId &&
+    authStateRevision === assessmentBuilderAuthRevision
+  );
+}
+
+function assessmentBuilderInvalidateReview() {
+  if (!assessmentBuilderState) return;
+
+  assessmentBuilderState.studentPreviewViewed = false;
+  assessmentBuilderState.teacherReviewViewed = false;
+  assessmentBuilderState.previewReviewed = false;
+  assessmentBuilderState.previewReviewConfirmed = false;
+  assessmentBuilderState.previewReviewedAt = null;
+
+  assessmentBuilderStudentPreviewOpened = false;
+  assessmentBuilderTeacherReviewOpened = false;
+  assessmentBuilderPreviewMode = 'student';
+}
+
+function assessmentBuilderTotalMarks() {
+  return (assessmentBuilderState?.questions || []).reduce(
+    (total, question) => total + Number(question.marks || 0),
+    0
+  );
+}
+
+function assessmentBuilderClassName() {
+  const activity = findActivity(assessmentBuilderActivityId);
+  return cloudClasses.find(cls => cls.id === activity?.classId)?.name || 'Class unavailable';
+}
+
+function assessmentBuilderRenderNavigation() {
+  const state = assessmentBuilderState;
+  if (!state) return '';
+
+  return `
+    <nav class="ab-steps" aria-label="Assessment builder stages">
+      ${assessmentBuilderStages.map(stage => {
+        const active = assessmentBuilderActiveStage === stage.id;
+        const completed = assessmentBuilderStageComplete(stage.id);
+
+        return `
+          <button
+            type="button"
+            class="ab-step ${active ? 'active' : ''} ${completed ? 'complete' : ''}"
+            data-assessment-stage="${stage.id}"
+            aria-current="${active ? 'step' : 'false'}"
+          >
+            <span class="ab-step-number">${stage.number}</span>
+            <span class="ab-step-copy">
+              <strong>${assessmentBuilderEscape(stage.title)}</strong>
+              <small>${completed ? 'Complete' : active ? 'In progress' : 'Not completed'}</small>
+            </span>
+          </button>
+        `;
+      }).join('')}
+    </nav>
+  `;
+}
+
+function assessmentBuilderStageComplete(stageId) {
+  const state = assessmentBuilderState;
+  if (!state) return false;
+
+  if (stageId === 'activityDetails') {
+    return Boolean(state.title.trim() && state.subject.trim());
+  }
+
+  if (stageId === 'questionBuilder') {
+    return state.questions.length > 0;
+  }
+
+  if (stageId === 'assessmentSettings') {
+    return Number.isInteger(Number(state.settings.durationMinutes)) &&
+      Number(state.settings.durationMinutes) >= 1 &&
+      Number(state.settings.durationMinutes) <= 43200 &&
+      Number.isInteger(Number(state.settings.attemptLimit)) &&
+      Number(state.settings.attemptLimit) >= 1;
+  }
+
+  if (stageId === 'activityPreview') {
+    return state.previewReviewConfirmed === true &&
+      assessmentBuilderStudentPreviewOpened &&
+      assessmentBuilderTeacherReviewOpened;
+  }
+
+  if (stageId === 'publishStage') {
+    return assessmentBuilderGetIssues().length === 0;
+  }
+
+  return false;
+}
+
+function assessmentBuilderUpdateNavigation() {
+  const navigation = document.getElementById('assessmentBuilderNavigation');
+  if (!navigation || !assessmentBuilderState) return;
+
+  navigation.innerHTML = assessmentBuilderRenderNavigation();
+
+  navigation.querySelectorAll('[data-assessment-stage]').forEach(button => {
+    button.addEventListener('click', () => {
+      assessmentBuilderShowStage(button.dataset.assessmentStage);
+    });
+  });
+}
+
+function assessmentBuilderShowStage(stageId) {
+  if (!assessmentBuilderState) return;
+
+  if (!assessmentBuilderStages.some(stage => stage.id === stageId)) return;
+
+  if (assessmentBuilderActiveStage === 'activityDetails') {
+    if (!assessmentBuilderCaptureDetails()) return;
+  }
+
+  if (assessmentBuilderActiveStage === 'assessmentSettings') {
+    if (!assessmentBuilderCaptureSettings()) return;
+  }
+
+  assessmentBuilderActiveStage = stageId;
+
+  if (stageId === 'activityPreview') {
+    if (assessmentBuilderPreviewMode === 'teacher') {
+      assessmentBuilderTeacherReviewOpened = true;
+    } else {
+      assessmentBuilderStudentPreviewOpened = true;
+    }
+  }
+
+  assessmentBuilderRender();
+  assessmentBuilderUpdateNavigation();
+}
+
+/* ==========================================================
+   STAGE 1 — ACTIVITY DETAILS
+   ========================================================== */
+
+const assessmentBuilderFormats = [
+  'Multiple Choice',
+  'Fill in the Gaps',
+  'True/False',
+  'Descriptive'
+];
+
+function assessmentBuilderSanitizeInstructions(html) {
+  const parser = new DOMParser();
+  const documentFragment = parser.parseFromString(
+    String(html || ''),
+    'text/html'
+  );
+
+  const allowedTags = new Set([
+    'P', 'BR', 'STRONG', 'B', 'EM', 'I', 'U', 'UL', 'OL', 'LI'
+  ]);
+
+  function cleanNode(node) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      return document.createTextNode(node.textContent);
+    }
+
+    if (node.nodeType !== Node.ELEMENT_NODE) {
+      return document.createDocumentFragment();
+    }
+
+    const children = [...node.childNodes].map(cleanNode);
+
+    if (!allowedTags.has(node.tagName)) {
+      const fragment = document.createDocumentFragment();
+      children.forEach(child => fragment.appendChild(child));
+      return fragment;
+    }
+
+    const cleanElement = document.createElement(node.tagName.toLowerCase());
+    children.forEach(child => cleanElement.appendChild(child));
+    return cleanElement;
+  }
+
+  const output = document.createElement('div');
+  [...documentFragment.body.childNodes]
+    .map(cleanNode)
+    .forEach(node => output.appendChild(node));
+
+  return output.innerHTML;
+}
+
+function assessmentBuilderApplyInstructionFormat(command) {
+  const editor = document.getElementById('assessmentInstructionsEditor');
+  if (!editor) return;
+
+  editor.focus();
+
+  if (command === 'insertUnorderedList') {
+    document.execCommand('insertUnorderedList', false, null);
+  } else if (command === 'insertOrderedList') {
+    document.execCommand('insertOrderedList', false, null);
+  } else if (['bold', 'italic', 'underline'].includes(command)) {
+    document.execCommand(command, false, null);
+  }
+
+  assessmentBuilderInvalidateReview();
+}
+
+function assessmentBuilderRenderDetails() {
+  const state = assessmentBuilderState;
+  if (!state) return '';
+
+  return `
+    <section class="ab-panel">
+      <h3>Activity Details</h3>
+      <p class="muted">Set the information students will see when they receive this assessment.</p>
+
+      <div class="ab-grid">
+        <div class="ab-field">
+          <label for="assessmentActivityTitle">Activity title</label>
+          <input
+            id="assessmentActivityTitle"
+            maxlength="150"
+            value="${assessmentBuilderEscape(state.title)}"
+            placeholder="Enter assessment title"
+          >
+        </div>
+
+        <div class="ab-field">
+          <label for="assessmentActivitySubject">Subject</label>
+          <input
+            id="assessmentActivitySubject"
+            maxlength="100"
+            value="${assessmentBuilderEscape(state.subject)}"
+            placeholder="Enter subject"
+          >
+        </div>
+
+        <div class="ab-field">
+          <label>Assigned class</label>
+          <input value="${assessmentBuilderEscape(assessmentBuilderClassName())}" disabled>
+          <small>The existing class assignment cannot be changed here.</small>
+        </div>
+      </div>
+
+      <div class="ab-field">
+        <label>Student instructions</label>
+        <div class="ab-toolbar" role="toolbar" aria-label="Instruction formatting">
+          <button type="button" onclick="assessmentBuilderApplyInstructionFormat('bold')"><strong>B</strong></button>
+          <button type="button" onclick="assessmentBuilderApplyInstructionFormat('italic')"><em>I</em></button>
+          <button type="button" onclick="assessmentBuilderApplyInstructionFormat('underline')"><u>U</u></button>
+          <button type="button" onclick="assessmentBuilderApplyInstructionFormat('insertUnorderedList')">• Bullets</button>
+          <button type="button" onclick="assessmentBuilderApplyInstructionFormat('insertOrderedList')">1. Numbering</button>
+        </div>
+        <div
+          id="assessmentInstructionsEditor"
+          class="ab-instructions-editor"
+          contenteditable="true"
+          role="textbox"
+          aria-multiline="true"
+          data-placeholder="Write clear instructions for students..."
+        >${assessmentBuilderSanitizeInstructions(state.instructions)}</div>
+        <small>Use the formatting controls to organise instructions clearly.</small>
+      </div>
+
+      <div class="ab-field">
+        <label>Question formats allowed</label>
+        <div class="ab-format-options">
+          ${assessmentBuilderFormats.map(format => `
+            <label>
+              <input
+                type="checkbox"
+                name="assessmentAllowedFormat"
+                value="${assessmentBuilderEscape(format)}"
+                ${state.questionFormats.includes(format) ? 'checked' : ''}
+              >
+              ${assessmentBuilderEscape(format)}
+            </label>
+          `).join('')}
+        </div>
+        <small>Formats already used by questions will remain enabled.</small>
+      </div>
+    </section>
+  `;
+}
+
+function assessmentBuilderCaptureDetails() {
+  const state = assessmentBuilderState;
+  if (!state) return;
+
+  const title = document.getElementById('assessmentActivityTitle');
+  const subject = document.getElementById('assessmentActivitySubject');
+  const editor = document.getElementById('assessmentInstructionsEditor');
+
+  if (title) state.title = title.value.trim();
+  if (subject) state.subject = subject.value.trim();
+
+  if (editor) {
+    state.instructions = assessmentBuilderSanitizeInstructions(editor.innerHTML);
+  }
+
+  const selectedFormats = [
+    ...document.querySelectorAll('input[name="assessmentAllowedFormat"]:checked')
+  ].map(input => input.value);
+
+  const formatsUsed = state.questions.map(question => question.format);
+
+  state.questionFormats = [
+    ...new Set([...selectedFormats, ...formatsUsed])
+  ];
+
+  assessmentBuilderUpdateNavigation();
+  return true;
+}
+
+function assessmentBuilderBindDetails() {
+  const ids = [
+    'assessmentActivityTitle',
+    'assessmentActivitySubject',
+    'assessmentInstructionsEditor'
+  ];
+
+  ids.forEach(id => {
+    const element = document.getElementById(id);
+    if (!element) return;
+
+    element.addEventListener('input', () => {
+      assessmentBuilderInvalidateReview();
+      assessmentBuilderUpdateNavigation();
+    });
+  });
+
+  document.querySelectorAll('input[name="assessmentAllowedFormat"]').forEach(input => {
+    input.addEventListener('change', () => {
+      assessmentBuilderInvalidateReview();
+      assessmentBuilderUpdateNavigation();
+    });
+  });
+}
+
+
+/* ==========================================================
+   STAGE 2 — SECTION AND QUESTION MANAGEMENT
+   ========================================================== */
+
+function assessmentBuilderEnsureSection() {
+  if (!assessmentBuilderState.sections.length) {
+    assessmentBuilderState.sections.push({
+      id: assessmentBuilderNewId(),
+      title: 'Section 1',
+      instructions: ''
+    });
+  }
+}
+
+function assessmentBuilderSectionNameExists(name, exceptId = null) {
+  const normalized = String(name || '').trim().toLocaleLowerCase();
+
+  return assessmentBuilderState.sections.some(section =>
+    section.id !== exceptId &&
+    section.title.trim().toLocaleLowerCase() === normalized
+  );
+}
+
+function assessmentBuilderAddSection() {
+  const title = prompt('Enter a name for the new section:');
+  if (title === null) return;
+
+  const cleanTitle = title.trim();
+  if (!cleanTitle) return alert('Enter a section name.');
+  if (assessmentBuilderSectionNameExists(cleanTitle)) {
+    return alert('A section with this name already exists.');
+  }
+
+  assessmentBuilderState.sections.push({
+    id: assessmentBuilderNewId(),
+    title: cleanTitle,
+    instructions: ''
+  });
+
+  assessmentBuilderInvalidateReview();
+  assessmentBuilderRender();
+}
+
+function assessmentBuilderRenameSection(sectionId) {
+  const section = assessmentBuilderState.sections.find(item => item.id === sectionId);
+  if (!section) return;
+
+  const title = prompt('Rename section:', section.title);
+  if (title === null) return;
+
+  const cleanTitle = title.trim();
+  if (!cleanTitle) return alert('Section name cannot be empty.');
+
+  if (assessmentBuilderSectionNameExists(cleanTitle, sectionId)) {
+    return alert('A section with this name already exists.');
+  }
+
+  section.title = cleanTitle;
+  assessmentBuilderInvalidateReview();
+  assessmentBuilderRender();
+}
+
+function assessmentBuilderEditSectionInstructions(sectionId) {
+  const section = assessmentBuilderState.sections.find(item => item.id === sectionId);
+  if (!section) return;
+
+  const instructions = prompt('Enter instructions for this section:', section.instructions || '');
+  if (instructions === null) return;
+
+  section.instructions = instructions.trim();
+  assessmentBuilderInvalidateReview();
+  assessmentBuilderRender();
+}
+
+function assessmentBuilderDeleteSection(sectionId) {
+  const section = assessmentBuilderState.sections.find(item => item.id === sectionId);
+  if (!section) return;
+
+  const questionCount = assessmentBuilderState.questions.filter(
+    question => question.sectionId === sectionId
+  ).length;
+
+  if (!confirm(
+    `Delete "${section.title}"? ${questionCount} question(s) will move to the first remaining section.`
+  )) return;
+
+  assessmentBuilderState.sections = assessmentBuilderState.sections.filter(
+    item => item.id !== sectionId
+  );
+
+  assessmentBuilderEnsureSection();
+
+  const fallbackId = assessmentBuilderState.sections[0].id;
+
+  assessmentBuilderState.questions.forEach(question => {
+    if (question.sectionId === sectionId) {
+      question.sectionId = fallbackId;
+    }
+  });
+
+  assessmentBuilderInvalidateReview();
+  assessmentBuilderRender();
+}
+
+function assessmentBuilderMoveSection(sectionId, direction) {
+  const sections = assessmentBuilderState.sections;
+  const index = sections.findIndex(section => section.id === sectionId);
+  const target = index + direction;
+
+  if (index < 0 || target < 0 || target >= sections.length) return;
+
+  [sections[index], sections[target]] = [sections[target], sections[index]];
+
+  assessmentBuilderInvalidateReview();
+  assessmentBuilderRender();
+}
+
+function assessmentBuilderMoveQuestion(questionId, direction) {
+  const questions = assessmentBuilderState.questions;
+  const index = questions.findIndex(question => question.id === questionId);
+  if (index < 0) return;
+
+  const question = questions[index];
+  const sectionIndexes = questions
+    .map((item, itemIndex) => item.sectionId === question.sectionId ? itemIndex : -1)
+    .filter(itemIndex => itemIndex !== -1);
+  const sectionPosition = sectionIndexes.indexOf(index);
+  const targetSectionPosition = sectionPosition + direction;
+
+  if (sectionPosition < 0 || targetSectionPosition < 0 || targetSectionPosition >= sectionIndexes.length) return;
+
+  const targetIndex = sectionIndexes[targetSectionPosition];
+  [questions[index], questions[targetIndex]] = [questions[targetIndex], questions[index]];
+
+  assessmentBuilderInvalidateReview();
+  assessmentBuilderRender();
+}
+
+function assessmentBuilderMoveQuestionToSection(questionId, sectionId) {
+  const question = assessmentBuilderState.questions.find(item => item.id === questionId);
+  if (!question || !assessmentBuilderState.sections.some(section => section.id === sectionId)) return;
+
+  question.sectionId = sectionId;
+
+  assessmentBuilderInvalidateReview();
+  assessmentBuilderRender();
+}
+
+function assessmentBuilderDeleteQuestion(questionId) {
+  const question = assessmentBuilderState.questions.find(item => item.id === questionId);
+  if (!question) return;
+
+  if (!confirm('Delete this question?')) return;
+
+  assessmentBuilderState.questions = assessmentBuilderState.questions.filter(
+    item => item.id !== questionId
+  );
+
+  assessmentBuilderEditingQuestionId = null;
+  assessmentBuilderInvalidateReview();
+  assessmentBuilderRender();
+}
+
+function assessmentBuilderDuplicateQuestion(questionId) {
+  const question = assessmentBuilderState.questions.find(item => item.id === questionId);
+  if (!question) return;
+
+  const copy = {
+    ...question,
+    id: assessmentBuilderNewId(),
+    text: question.text + ' (Copy)',
+    options: [...(question.options || [])]
+  };
+
+  const questions = assessmentBuilderState.questions;
+  const originalIndex = questions.findIndex(item => item.id === questionId);
+  const sectionIndexes = questions
+    .map((item, itemIndex) => item.sectionId === question.sectionId ? itemIndex : -1)
+    .filter(itemIndex => itemIndex !== -1);
+  const sectionPosition = sectionIndexes.indexOf(originalIndex);
+  const nextSectionIndex = sectionIndexes[sectionPosition + 1];
+  const insertAt = nextSectionIndex === undefined ? originalIndex + 1 : nextSectionIndex;
+  questions.splice(insertAt, 0, copy);
+
+  assessmentBuilderInvalidateReview();
+  assessmentBuilderRender();
+}
+
+function assessmentBuilderQuestionNumber(questionId) {
+  return assessmentBuilderState.questions.findIndex(
+    question => question.id === questionId
+  ) + 1;
+}
+
+function assessmentBuilderQuestionCount(sectionId) {
+  return assessmentBuilderState.questions.filter(
+    question => question.sectionId === sectionId
+  ).length;
+}
+
+function assessmentBuilderSectionMarks(sectionId) {
+  return assessmentBuilderState.questions
+    .filter(question => question.sectionId === sectionId)
+    .reduce((sum, question) => sum + Number(question.marks || 0), 0);
+}
+
+
+/* ==========================================================
+   STAGE 2 — QUESTION EDITOR
+   ========================================================== */
+
+function assessmentBuilderOpenQuestionEditor(questionId = null, sectionId = null) {
+  const state = assessmentBuilderState;
+  assessmentBuilderEnsureSection();
+
+  const question = questionId
+    ? state.questions.find(item => item.id === questionId)
+    : null;
+
+  assessmentBuilderEditingQuestionId = question?.id || null;
+
+  const format = question?.format || state.questionFormats[0] || 'Multiple Choice';
+
+  const editor = document.getElementById('assessmentQuestionEditor');
+  if (!editor) return;
+
+  editor.innerHTML = `
+    <section class="ab-card">
+      <h3>${question ? 'Edit Question' : 'Add Question'}</h3>
+
+      <div class="ab-grid">
+        <div class="ab-field">
+          <label for="abQuestionFormat">Question format</label>
+          <select id="abQuestionFormat">
+            ${assessmentBuilderFormats
+              .filter(item => state.questionFormats.includes(item) || item === format)
+              .map(item => `
+                <option value="${assessmentBuilderEscape(item)}" ${item === format ? 'selected' : ''}>
+                  ${assessmentBuilderEscape(item)}
+                </option>
+              `).join('')}
+          </select>
+        </div>
+
+        <div class="ab-field">
+          <label for="abQuestionSection">Section</label>
+          <select id="abQuestionSection">
+            ${state.sections.map(section => `
+              <option value="${assessmentBuilderEscape(section.id)}"
+                ${section.id === (question?.sectionId || (state.sections.some(item => item.id === sectionId) ? sectionId : state.sections[0].id)) ? 'selected' : ''}>
+                ${assessmentBuilderEscape(section.title)}
+              </option>
+            `).join('')}
+          </select>
+        </div>
+
+        <div class="ab-field">
+          <label for="abQuestionMarks">Marks</label>
+          <input id="abQuestionMarks" type="number" min="1" step="1"
+            value="${Number(question?.marks || 1)}">
+        </div>
+      </div>
+
+      <div class="ab-field">
+        <label for="abQuestionText">Question text</label>
+        <textarea id="abQuestionText" rows="3"
+          placeholder="Enter the question">${assessmentBuilderEscape(question?.text || '')}</textarea>
+      </div>
+
+      <div id="abQuestionAnswerFields"></div>
+
+      <div class="ab-actions">
+        <button type="button" class="btn primary" id="abSaveQuestion">
+          ${question ? 'Update Question' : 'Add Question'}
+        </button>
+        <button type="button" class="btn" id="abCancelQuestion">Cancel</button>
+      </div>
+    </section>
+  `;
+
+  const formatSelect = document.getElementById('abQuestionFormat');
+
+  formatSelect.addEventListener('change', () => {
+    assessmentBuilderRenderAnswerEditor(formatSelect.value, null);
+  });
+
+  assessmentBuilderRenderAnswerEditor(format, question);
+
+  document.getElementById('abSaveQuestion').addEventListener('click', assessmentBuilderSaveQuestion);
+  document.getElementById('abCancelQuestion').addEventListener('click', () => {
+    assessmentBuilderEditingQuestionId = null;
+    editor.innerHTML = '';
+  });
+}
+
+function assessmentBuilderRenderAnswerEditor(format, question = null) {
+  const box = document.getElementById('abQuestionAnswerFields');
+  if (!box) return;
+
+  if (format === 'Multiple Choice') {
+    const options = Array.from({ length: 4 }, (_, index) =>
+      question?.options?.[index] || ''
+    );
+
+    box.innerHTML = `
+      <div class="ab-field">
+        <label>Four answer options</label>
+        <p class="muted">Select exactly one correct answer.</p>
+        ${options.map((option, index) => `
+          <div class="ab-option-row">
+            <input type="radio" name="abCorrectOption" value="${index}"
+              ${Number(question?.correctAnswer) === index ? 'checked' : ''}>
+            <input id="abOption${index}" value="${assessmentBuilderEscape(option)}"
+              placeholder="Option ${String.fromCharCode(65 + index)}">
+          </div>
+        `).join('')}
+      </div>
+    `;
+  } else if (format === 'Fill in the Gaps') {
+    box.innerHTML = `
+      <div class="ab-field">
+        <label for="abExpectedAnswer">Expected answer</label>
+        <input id="abExpectedAnswer"
+          value="${assessmentBuilderEscape(question?.correctAnswer || '')}"
+          placeholder="Enter the expected answer">
+        <small>Leading and trailing spaces are ignored. Matching remains case-sensitive.</small>
+      </div>
+    `;
+  } else if (format === 'True/False') {
+    box.innerHTML = `
+      <div class="ab-field">
+        <label for="abBooleanAnswer">Correct answer</label>
+        <select id="abBooleanAnswer">
+          <option value="True" ${question?.correctAnswer === 'True' ? 'selected' : ''}>True</option>
+          <option value="False" ${question?.correctAnswer === 'False' ? 'selected' : ''}>False</option>
+        </select>
+      </div>
+    `;
+  } else {
+    box.innerHTML = `
+      <div class="ab-warning">
+        Descriptive responses will be reviewed and marked by the teacher.
+        No automatic answer key is required.
+      </div>
+    `;
+  }
+}
+
+function assessmentBuilderSaveQuestion() {
+  const state = assessmentBuilderState;
+  if (!state || !assessmentBuilderCurrentSession()) {
+    return alert('Your teacher session changed. Please sign in again.');
+  }
+
+  const format = document.getElementById('abQuestionFormat')?.value;
+  const sectionId = document.getElementById('abQuestionSection')?.value;
+  const text = document.getElementById('abQuestionText')?.value.trim() || '';
+  const marks = Number(document.getElementById('abQuestionMarks')?.value);
+
+  if (!assessmentBuilderFormats.includes(format)) {
+    return alert('Select a supported question format.');
+  }
+
+  if (!state.questionFormats.includes(format)) {
+    return alert('Enable this question format in Activity Details first.');
+  }
+
+  if (!state.sections.some(section => section.id === sectionId)) {
+    return alert('Select a valid section.');
+  }
+
+  if (!text) return alert('Enter the question text.');
+  if (!Number.isInteger(marks) || marks < 1) {
+    return alert('Marks must be a whole number of at least 1.');
+  }
+
+  let options = [];
+  let correctAnswer = null;
+
+  if (format === 'Multiple Choice') {
+    options = [0, 1, 2, 3].map(index =>
+      document.getElementById('abOption' + index)?.value.trim() || ''
+    );
+
+    if (options.some(option => !option)) {
+      return alert('Complete all four answer options.');
+    }
+
+    const selected = document.querySelector('input[name="abCorrectOption"]:checked');
+    if (!selected) return alert('Select the correct answer option.');
+
+    correctAnswer = Number(selected.value);
+  } else if (format === 'Fill in the Gaps') {
+    correctAnswer = document.getElementById('abExpectedAnswer')?.value.trim() || '';
+    if (!correctAnswer) return alert('Enter the expected answer.');
+  } else if (format === 'True/False') {
+    correctAnswer = document.getElementById('abBooleanAnswer')?.value;
+    if (!['True', 'False'].includes(correctAnswer)) {
+      return alert('Select True or False.');
+    }
+  }
+
+  const previous = assessmentBuilderEditingQuestionId
+    ? state.questions.find(item => item.id === assessmentBuilderEditingQuestionId)
+    : null;
+
+  const question = {
+    id: previous?.id || assessmentBuilderNewId(),
+    sectionId,
+    format,
+    text,
+    marks,
+    options,
+    correctAnswer
+  };
+
+  if (previous) {
+    Object.assign(previous, question);
+  } else {
+    state.questions.push(question);
+  }
+
+  assessmentBuilderEditingQuestionId = null;
+  assessmentBuilderInvalidateReview();
+  assessmentBuilderRender();
+}
+
+
+/* ==========================================================
+   STAGE 2 — QUESTION LIST AND SECTION DISPLAY
+   ========================================================== */
+
+function assessmentBuilderRenderQuestions() {
+  const state = assessmentBuilderState;
+  if (!state) return '';
+
+  const sections = state.sections || [];
+  const questions = state.questions || [];
+  let questionNumber = 0;
+
+  const sectionMarkup = sections.map((section, sectionIndex) => {
+    const sectionQuestions = questions.filter(
+      question => question.sectionId === section.id
+    );
+
+    const sectionArg = "'" + assessmentBuilderEscape(section.id) + "'";
+
+    const questionMarkup = sectionQuestions.length
+      ? sectionQuestions.map((question, questionIndex) => {
+          questionNumber += 1;
+
+          const questionArg = "'" + assessmentBuilderEscape(question.id) + "'";
+          const format = assessmentBuilderEscape(question.format);
+          const questionText = assessmentBuilderEscape(question.text);
+          const marks = Number(question.marks) || 0;
+
+          return `
+            <article class="ab-question" data-question-id="${assessmentBuilderEscape(question.id)}">
+              <div class="ab-question-heading">
+                <div>
+                  <strong>Question ${questionNumber}</strong>
+                  <span class="ab-question-format">${format}</span>
+                </div>
+                <strong>${marks} mark${marks === 1 ? '' : 's'}</strong>
+              </div>
+              <p>${questionText}</p>
+              <div class="ab-question-actions">
+                <button type="button" class="btn" onclick="assessmentBuilderOpenQuestionEditor(${questionArg})">Edit</button>
+                <button type="button" class="btn" onclick="assessmentBuilderDuplicateQuestion(${questionArg})">Duplicate</button>
+                <button type="button" class="btn" onclick="assessmentBuilderMoveQuestion(${questionArg}, -1)" ${questionIndex === 0 ? 'disabled' : ''}>Move up</button>
+                <button type="button" class="btn" onclick="assessmentBuilderMoveQuestion(${questionArg}, 1)" ${questionIndex === sectionQuestions.length - 1 ? 'disabled' : ''}>Move down</button>
+                <button type="button" class="btn" onclick="assessmentBuilderDeleteQuestion(${questionArg})">Delete</button>
+              </div>
+            </article>
+          `;
+        }).join('')
+      : `<p class="ab-empty-state">No questions in this section yet.</p>`;
+
+    return `
+      <section class="ab-card ab-section-card" data-section-id="${assessmentBuilderEscape(section.id)}">
+        <div class="ab-section-heading">
+          <div>
+            <h3>${assessmentBuilderEscape(section.title)}</h3>
+            <p>${sectionQuestions.length} question${sectionQuestions.length === 1 ? '' : 's'} · ${assessmentBuilderSectionMarks(section.id)} marks</p>
+          </div>
+          <div class="ab-section-actions">
+            <button type="button" class="btn" onclick="assessmentBuilderMoveSection(${sectionArg}, -1)" ${sectionIndex === 0 ? 'disabled' : ''}>Move up</button>
+            <button type="button" class="btn" onclick="assessmentBuilderMoveSection(${sectionArg}, 1)" ${sectionIndex === sections.length - 1 ? 'disabled' : ''}>Move down</button>
+            <button type="button" class="btn" onclick="assessmentBuilderRenameSection(${sectionArg})">Rename</button>
+            <button type="button" class="btn" onclick="assessmentBuilderEditSectionInstructions(${sectionArg})">Instructions</button>
+            <button type="button" class="btn" onclick="assessmentBuilderDeleteSection(${sectionArg})">Delete section</button>
+          </div>
+        </div>
+        ${section.instructions ? `<p class="ab-section-instructions">${assessmentBuilderEscape(section.instructions)}</p>` : ''}
+        <div class="ab-section-questions">
+          ${questionMarkup}
+        </div>
+        <button type="button" class="btn primary" onclick="assessmentBuilderOpenQuestionEditor(null, ${sectionArg})">Add question to section</button>
+      </section>
+    `;
+  }).join('');
+
+  return `
+    <div class="ab-question-builder">
+      <div class="ab-question-builder-summary">
+        <div>
+          <h3>Assessment Questions</h3>
+          <p>${questions.length} question${questions.length === 1 ? '' : 's'} · ${assessmentBuilderTotalMarks()} total marks</p>
+        </div>
+        <div class="ab-actions">
+          <button type="button" class="btn" onclick="assessmentBuilderAddSection()">Add section</button>
+          <button type="button" class="btn primary" onclick="assessmentBuilderOpenQuestionEditor()">Add question</button>
+        </div>
+      </div>
+      <div class="ab-question-bank-notice">
+        <strong>Question Bank</strong>
+        <p>The cloud Question Bank is not connected yet. Questions added here belong to this assessment only.</p>
+      </div>
+      ${sections.length ? sectionMarkup : `
+        <div class="ab-card">
+          <p>No sections have been created yet.</p>
+          <button type="button" class="btn primary" onclick="assessmentBuilderAddSection()">Create first section</button>
+        </div>
+      `}
+      <div id="assessmentQuestionEditor"></div>
+    </div>
+  `;
+}
+
+
+/* ==========================================================
+   STAGE 3 — ASSESSMENT SETTINGS
+   ========================================================== */
+
+function assessmentBuilderLocalDateTime(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 16);
+}
+
+function assessmentBuilderRenderSettings() {
+  const state = assessmentBuilderState;
+  if (!state) return '';
+
+  state.settings = state.settings || {};
+  const settings = state.settings;
+
+  const duration = Math.max(1, Number(settings.durationMinutes ?? 30));
+  const durationDays = Math.floor(duration / 1440);
+  const durationHours = Math.floor((duration % 1440) / 60);
+  const durationRemainder = duration % 60;
+  const attemptLimit = Number(settings.attemptLimit ?? 1);
+  const durationLabel = [
+    Math.floor(duration / 1440) ? `${Math.floor(duration / 1440)} day(s)` : '',
+    Math.floor((duration % 1440) / 60) ? `${Math.floor((duration % 1440) / 60)} hour(s)` : '',
+    duration % 60 ? `${duration % 60} minute(s)` : ''
+  ].filter(Boolean).join(', ');
+  const scorePolicy = settings.scorePolicy || 'Highest Score';
+
+  return `
+    <div class="ab-settings">
+      <div class="ab-card">
+        <h3>Assessment timing</h3>
+        <div class="ab-grid">
+          <div class="ab-field">
+            <span>Working duration</span>
+            <div class="ab-grid">
+              <label>
+                <span>Days</span>
+                <input id="abDurationDays" type="number" min="0" max="30" step="1"
+                  value="${durationDays}">
+              </label>
+              <label>
+                <span>Hours</span>
+                <input id="abDurationHours" type="number" min="0" max="23" step="1"
+                  value="${durationHours}">
+              </label>
+              <label>
+                <span>Minutes</span>
+                <input id="abDurationMinutes" type="number" min="0" max="59" step="1"
+                  value="${durationRemainder}">
+              </label>
+            </div>
+            <small>Teacher-configured working time for each student after starting. Maximum: 30 days.</small>
+          </div>
+          <label class="ab-field">
+            <span>Opening date and time</span>
+            <input id="abOpensAt" type="datetime-local"
+              value="${assessmentBuilderLocalDateTime(state.opensAt || settings.opensAt)}">
+          </label>
+          <label class="ab-field">
+            <span>Closing date and time</span>
+            <input id="abClosesAt" type="datetime-local"
+              value="${assessmentBuilderLocalDateTime(state.closesAt || settings.closesAt)}">
+          </label>
+        </div>
+        <label class="ab-checkbox">
+          <input id="abAllowLateStarts" type="checkbox" ${settings.allowLateStarts ? 'checked' : ''}>
+          <span>Allow students to start after the scheduled opening window</span>
+        </label>
+      </div>
+
+      <div class="ab-card">
+        <h3>Attempts and scoring</h3>
+        <div class="ab-grid">
+          <label class="ab-field">
+            <span>Attempt limit per student</span>
+            <input id="abAttemptLimit" type="number" min="1" step="1"
+              value="${Number.isFinite(attemptLimit) && attemptLimit > 0 ? attemptLimit : 1}">
+            <small>An attempt is counted once it starts, even if it is abandoned or expires.</small>
+          </label>
+          <label class="ab-field">
+            <span>Final score policy</span>
+            <select id="abScorePolicy">
+              <option value="Highest Score" ${scorePolicy === 'Highest Score' ? 'selected' : ''}>Highest score</option>
+              <option value="Latest Score" ${scorePolicy === 'Latest Score' ? 'selected' : ''}>Latest score</option>
+            </select>
+          </label>
+        </div>
+        <label class="ab-checkbox">
+          <input id="abUnansweredZero" type="checkbox" ${settings.unansweredZero !== false ? 'checked' : ''}>
+          <span>Unanswered questions receive zero marks</span>
+        </label>
+      </div>
+
+      <div class="ab-card">
+        <h3>Student experience</h3>
+        <label class="ab-checkbox">
+          <input id="abShuffleOptions" type="checkbox" ${settings.shuffleOptions ? 'checked' : ''}>
+          <span>Shuffle multiple-choice answer options</span>
+        </label>
+        <label class="ab-checkbox">
+          <input id="abStudentReview" type="checkbox" ${settings.allowStudentReview ? 'checked' : ''}>
+          <span>Allow students to review their answers before submitting</span>
+        </label>
+      </div>
+
+      <div class="ab-warning">
+        <strong>Backend enforcement still required</strong>
+        <p>The duration, attempt limit, and per-student expiry rules are recorded as assessment settings. The current submission backend does not yet enforce individual countdown timers or attempt tracking. Those rules must be completed in the backend before relying on them for a live assessment.</p>
+      </div>
+
+      <div class="ab-card">
+        <h3>Assessment total</h3>
+        <p><strong>${assessmentBuilderTotalMarks()} marks</strong> across ${state.questions.length} question${state.questions.length === 1 ? '' : 's'}.</p>
+        <p class="ab-muted">The total is calculated automatically from the marks assigned to each question.</p>
+      </div>
+    </div>
+  `;
+}
+
+function assessmentBuilderCaptureSettings() {
+  const state = assessmentBuilderState;
+  if (!state) return false;
+
+  const daysInput = document.getElementById('abDurationDays');
+  const hoursInput = document.getElementById('abDurationHours');
+  const durationInput = document.getElementById('abDurationMinutes');
+  const attemptInput = document.getElementById('abAttemptLimit');
+  const opensInput = document.getElementById('abOpensAt');
+  const closesInput = document.getElementById('abClosesAt');
+
+  if (!daysInput || !hoursInput || !durationInput || !attemptInput) return true;
+
+  const days = Number(daysInput.value);
+  const hours = Number(hoursInput.value);
+  const minutes = Number(durationInput.value);
+  const attemptLimit = Number(attemptInput.value);
+
+  if (
+    !Number.isInteger(days) || days < 0 || days > 30 ||
+    !Number.isInteger(hours) || hours < 0 || hours > 23 ||
+    !Number.isInteger(minutes) || minutes < 0 || minutes > 59
+  ) {
+    alert('Enter whole numbers: days 0–30, hours 0–23 and minutes 0–59.');
+    daysInput.focus();
+    return false;
+  }
+
+  const durationMinutes = (days * 1440) + (hours * 60) + minutes;
+
+  if (durationMinutes < 1 || durationMinutes > 43200) {
+    alert('Working duration must be at least one minute and cannot exceed 30 days.');
+    daysInput.focus();
+    return false;
+  }
+
+  if (!Number.isInteger(attemptLimit) || attemptLimit < 1) {
+    alert('Attempt limit must be a whole number of at least one.');
+    attemptInput.focus();
+    return false;
+  }
+
+  const opensAt = opensInput?.value ? new Date(opensInput.value) : null;
+  const closesAt = closesInput?.value ? new Date(closesInput.value) : null;
+
+  if (opensInput?.value && Number.isNaN(opensAt?.getTime())) {
+    alert('Enter a valid opening date and time.');
+    opensInput.focus();
+    return false;
+  }
+
+  if (closesInput?.value && Number.isNaN(closesAt?.getTime())) {
+    alert('Enter a valid closing date and time.');
+    closesInput.focus();
+    return false;
+  }
+
+  if (opensAt && closesAt && closesAt <= opensAt) {
+    alert('The closing date and time must be later than the opening date and time.');
+    closesInput.focus();
+    return false;
+  }
+
+  const previousSettings = state.settings || {};
+
+  const nextSettings = {
+    ...previousSettings,
+    durationMinutes,
+    opensAt: opensAt ? opensAt.toISOString() : null,
+    closesAt: closesAt ? closesAt.toISOString() : null,
+    allowLateStarts: !!document.getElementById('abAllowLateStarts')?.checked,
+    attemptLimit,
+    scorePolicy: document.getElementById('abScorePolicy')?.value || 'Highest Score',
+    unansweredZero: !!document.getElementById('abUnansweredZero')?.checked,
+    shuffleOptions: !!document.getElementById('abShuffleOptions')?.checked,
+    allowStudentReview: !!document.getElementById('abStudentReview')?.checked
+  };
+
+  const settingKeys = [
+    'durationMinutes',
+    'opensAt',
+    'closesAt',
+    'allowLateStarts',
+    'attemptLimit',
+    'scorePolicy',
+    'unansweredZero',
+    'shuffleOptions',
+    'allowStudentReview'
+  ];
+
+  const settingsChanged = settingKeys.some(
+    key => previousSettings[key] !== nextSettings[key]
+  );
+
+  state.settings = nextSettings;
+  state.opensAt = nextSettings.opensAt;
+  state.closesAt = nextSettings.closesAt;
+
+  if (settingsChanged) {
+    assessmentBuilderInvalidateReview();
+  }
+
+  return true;
+}
+
+
+/* ==========================================================
+   STAGE 4 — STUDENT PREVIEW AND TEACHER REVIEW
+   ========================================================== */
+
+let assessmentBuilderPreviewMode = 'student';
+let assessmentBuilderStudentPreviewOpened = false;
+let assessmentBuilderTeacherReviewOpened = false;
+
+function assessmentBuilderPreviewAnswer(question, teacherMode) {
+  if (!teacherMode) {
+    if (question.format === 'Multiple Choice') {
+      return (question.options || []).map((option, index) => `
+        <div class="ab-preview-answer">
+          <span>${String.fromCharCode(65 + index)}.</span>
+          ${assessmentBuilderEscape(option)}
+        </div>
+      `).join('');
+    }
+
+    if (question.format === 'True/False') {
+      return `
+        <div class="ab-preview-answer">True</div>
+        <div class="ab-preview-answer">False</div>
+      `;
+    }
+
+    if (question.format === 'Fill in the Gaps') {
+      return '<div class="ab-preview-answer">Student response: ____________________</div>';
+    }
+
+    return '<div class="ab-preview-answer">Student written response area</div>';
+  }
+
+  let answer = 'Teacher-marked response';
+
+  if (question.format === 'Multiple Choice') {
+    const index = Number(question.correctAnswer);
+    answer = Number.isInteger(index) && question.options?.[index] !== undefined
+      ? `${String.fromCharCode(65 + index)}. ${question.options[index]}`
+      : 'Correct option not set';
+  } else if (question.format === 'Fill in the Gaps') {
+    answer = question.correctAnswer || 'Expected answer not set';
+  } else if (question.format === 'True/False') {
+    answer = question.correctAnswer || 'Correct answer not set';
+  }
+
+  return `
+    <div class="ab-teacher-answer">
+      <strong>Correct answer:</strong>
+      ${assessmentBuilderEscape(answer)}
+    </div>
+  `;
+}
+
+function assessmentBuilderRenderPreviewQuestion(question, number, teacherMode) {
+  return `
+    <article class="ab-question ab-preview-question">
+      <div class="ab-question-heading">
+        <strong>Question ${number}</strong>
+        <span>${Number(question.marks) || 0} mark${Number(question.marks) === 1 ? '' : 's'}</span>
+      </div>
+      <p>${assessmentBuilderEscape(question.text)}</p>
+      <div class="ab-preview-answers">
+        ${assessmentBuilderPreviewAnswer(question, teacherMode)}
+      </div>
+      ${teacherMode ? `
+        <button type="button" class="btn" onclick="assessmentBuilderOpenQuestionEditor(${JSON.stringify(question.id)})">Edit question</button>
+      ` : ''}
+    </article>
+  `;
+}
+
+function assessmentBuilderRenderPreviews() {
+  const state = assessmentBuilderState;
+  if (!state) return '';
+
+  const teacherMode = assessmentBuilderPreviewMode === 'teacher';
+
+  const sections = (state.sections || []).map(section => {
+    const sectionQuestions = (state.questions || []).filter(
+      question => question.sectionId === section.id
+    );
+
+    return {
+      section,
+      questions: sectionQuestions
+    };
+  });
+
+  let questionNumber = 0;
+
+  const content = sections.map(({ section, questions }) => {
+    const sectionContent = questions.map(question => {
+      questionNumber += 1;
+      return assessmentBuilderRenderPreviewQuestion(
+        question,
+        questionNumber,
+        teacherMode
+      );
+    }).join('');
+
+    return `
+      <section class="ab-card ab-preview-section">
+        <h3>${assessmentBuilderEscape(section.title)}</h3>
+        ${section.instructions ? `<p>${assessmentBuilderEscape(section.instructions)}</p>` : ''}
+        ${sectionContent || '<p>No questions in this section.</p>'}
+      </section>
+    `;
+  }).join('');
+
+  const bothViewsOpened =
+    assessmentBuilderStudentPreviewOpened &&
+    assessmentBuilderTeacherReviewOpened;
+
+  return `
+    <div class="ab-preview">
+      <div class="ab-preview-switch">
+        <button type="button"
+          class="btn ${!teacherMode ? 'primary' : ''}"
+          onclick="assessmentBuilderSetPreviewMode('student')">
+          Student preview
+        </button>
+        <button type="button"
+          class="btn ${teacherMode ? 'primary' : ''}"
+          onclick="assessmentBuilderSetPreviewMode('teacher')">
+          Teacher review
+        </button>
+      </div>
+
+      <div class="ab-card ab-preview-summary">
+        <h3>${teacherMode ? 'Teacher review' : 'Student assessment preview'}</h3>
+        <p><strong>${assessmentBuilderEscape(state.title || 'Untitled assessment')}</strong></p>
+        <p>${assessmentBuilderEscape(state.subject || '')}</p>
+        <p>${(state.questions || []).length} questions · ${assessmentBuilderTotalMarks()} marks</p>
+        ${teacherMode
+          ? '<p>Correct answers are visible only in this teacher review.</p>'
+          : '<p>This is the student-facing view. Correct answers are hidden.</p>'}
+      </div>
+
+      ${content || '<div class="ab-card"><p>Add questions before previewing this assessment.</p></div>'}
+
+      <div class="ab-card ab-review-confirmation">
+        <h3>Teacher review confirmation</h3>
+        <p>Open both preview modes and inspect the assessment before confirming it is ready.</p>
+        <p>
+          Student preview: ${assessmentBuilderStudentPreviewOpened ? 'Opened' : 'Not yet opened'}<br>
+          Teacher review: ${assessmentBuilderTeacherReviewOpened ? 'Opened' : 'Not yet opened'}
+        </p>
+        <label class="ab-checkbox">
+          <input id="abReviewConfirmed" type="checkbox"
+            ${state.previewReviewConfirmed && bothViewsOpened ? 'checked' : ''}
+            ${bothViewsOpened ? '' : 'disabled'}
+            onchange="assessmentBuilderConfirmPreviewReview(this.checked)">
+          <span>I have reviewed both views and confirm this assessment is ready for the final checks.</span>
+        </label>
+        ${!bothViewsOpened
+          ? '<p class="ab-muted">Open the other preview mode to enable confirmation.</p>'
+          : ''}
+      </div>
+    </div>
+  `;
+}
+
+function assessmentBuilderSetPreviewMode(mode) {
+  if (!['student', 'teacher'].includes(mode)) return;
+
+  assessmentBuilderPreviewMode = mode;
+
+  if (mode === 'teacher') {
+    assessmentBuilderTeacherReviewOpened = true;
+  } else {
+    assessmentBuilderStudentPreviewOpened = true;
+  }
+
+  assessmentBuilderRender();
+}
+
+function assessmentBuilderConfirmPreviewReview(confirmed) {
+  const state = assessmentBuilderState;
+  if (!state) return;
+
+  if (confirmed &&
+      (!assessmentBuilderStudentPreviewOpened ||
+       !assessmentBuilderTeacherReviewOpened)) {
+    alert('Open both the student preview and teacher review before confirming.');
+    return;
+  }
+
+  state.previewReviewConfirmed = !!confirmed;
+  state.previewReviewed = !!confirmed;
+  state.studentPreviewViewed = assessmentBuilderStudentPreviewOpened;
+  state.teacherReviewViewed = assessmentBuilderTeacherReviewOpened;
+  state.previewReviewedAt = confirmed ? new Date().toISOString() : null;
+
+  assessmentBuilderUpdateNavigation();
+  assessmentBuilderRender();
+}
+
+function assessmentBuilderResetPreviewReview() {
+  assessmentBuilderStudentPreviewOpened = false;
+  assessmentBuilderTeacherReviewOpened = false;
+  assessmentBuilderPreviewMode = 'student';
+
+  if (assessmentBuilderState) {
+    assessmentBuilderState.previewReviewConfirmed = false;
+    assessmentBuilderState.previewReviewedAt = null;
+  }
+}
+
+
+/* ==========================================================
+   STAGE 5 — PUBLICATION READINESS CHECKLIST
+   ========================================================== */
+
+function assessmentBuilderGetIssues() {
+  const state = assessmentBuilderState;
+  if (!state) {
+    return [{ stage: 'activityDetails', message: 'Assessment data has not been initialized.' }];
+  }
+
+  const issues = [];
+  const addIssue = (stage, message) => issues.push({ stage, message });
+
+  if (!state.title?.trim()) {
+    addIssue('activityDetails', 'Enter an assessment title.');
+  }
+
+  if (!state.subject?.trim()) {
+    addIssue('activityDetails', 'Enter the subject.');
+  }
+
+  const activity = findActivity(assessmentBuilderActivityId);
+
+  if (!activity || !activity.classId) {
+    addIssue('activityDetails', 'The assigned class could not be verified.');
+  }
+
+  if (!Array.isArray(state.questionFormats) || state.questionFormats.length === 0) {
+    addIssue('activityDetails', 'Select at least one question format.');
+  }
+
+  if (!Array.isArray(state.sections) || state.sections.length === 0) {
+    addIssue('questionBuilder', 'Create at least one question section.');
+  }
+
+  if (!Array.isArray(state.questions) || state.questions.length === 0) {
+    addIssue('questionBuilder', 'Add at least one question.');
+  }
+
+  const sectionIds = new Set();
+  const sectionNames = new Set();
+
+  (state.sections || []).forEach(section => {
+    if (!section.id || sectionIds.has(section.id)) {
+      addIssue('questionBuilder', 'Every section must have a unique ID.');
+    }
+    sectionIds.add(section.id);
+
+    const normalizedName = (section.title || '').trim().toLocaleLowerCase();
+
+    if (!normalizedName) {
+      addIssue('questionBuilder', 'Every section must have a name.');
+    } else if (sectionNames.has(normalizedName)) {
+      addIssue('questionBuilder', `Section name "${section.title}" is duplicated.`);
+    }
+
+    sectionNames.add(normalizedName);
+  });
+
+  const questionIds = new Set();
+
+  (state.questions || []).forEach((question, index) => {
+    const label = `Question ${index + 1}`;
+
+    if (!question.id || questionIds.has(question.id)) {
+      addIssue('questionBuilder', `${label} must have a unique ID.`);
+    }
+    questionIds.add(question.id);
+
+    if (!sectionIds.has(question.sectionId)) {
+      addIssue('questionBuilder', `${label} is not assigned to a valid section.`);
+    }
+
+    if (!question.text?.trim()) {
+      addIssue('questionBuilder', `${label} needs question text.`);
+    }
+
+    if (!Number.isInteger(Number(question.marks)) || Number(question.marks) < 1) {
+      addIssue('questionBuilder', `${label} must have a whole-number mark value of at least 1.`);
+    }
+
+    if (!(state.questionFormats || []).includes(question.format)) {
+      addIssue('questionBuilder', `${label} uses a format that is not enabled.`);
+    }
+
+    if (question.format === 'Multiple Choice') {
+      const options = (question.options || []).map(option => String(option || '').trim());
+
+      if (options.length !== 4 || options.some(option => !option)) {
+        addIssue('questionBuilder', `${label} must have exactly four complete answer options.`);
+      }
+
+      if (!Number.isInteger(Number(question.correctAnswer)) ||
+          Number(question.correctAnswer) < 0 ||
+          Number(question.correctAnswer) > 3) {
+        addIssue('questionBuilder', `${label} must have exactly one valid correct option.`);
+      }
+    } else if (question.format === 'Fill in the Gaps') {
+      if (!String(question.correctAnswer ?? '').trim()) {
+        addIssue('questionBuilder', `${label} needs an expected answer.`);
+      }
+    } else if (question.format === 'True/False') {
+      if (!['True', 'False'].includes(question.correctAnswer)) {
+        addIssue('questionBuilder', `${label} must have True or False as its correct answer.`);
+      }
+    } else if (question.format === 'Descriptive') {
+      if (question.correctAnswer !== undefined &&
+          question.correctAnswer !== null &&
+          question.correctAnswer !== '') {
+        addIssue('questionBuilder', `${label} should not have an automatic answer key.`);
+      }
+    }
+  });
+
+  const settings = state.settings || {};
+
+  if (!Number.isInteger(Number(settings.durationMinutes)) ||
+      Number(settings.durationMinutes) < 1 ||
+      Number(settings.durationMinutes) > 43200) {
+    addIssue('assessmentSettings', 'Set a working duration between 1 minute and 30 days.');
+  }
+
+  if (!Number.isInteger(Number(settings.attemptLimit)) ||
+      Number(settings.attemptLimit) < 1) {
+    addIssue('assessmentSettings', 'Set a valid attempt limit.');
+  }
+
+  if (!['Highest Score', 'Latest Score'].includes(settings.scorePolicy)) {
+    addIssue('assessmentSettings', 'Select a valid final score policy.');
+  }
+
+  if (state.opensAt && state.closesAt &&
+      new Date(state.closesAt) <= new Date(state.opensAt)) {
+    addIssue('assessmentSettings', 'The closing time must be later than the opening time.');
+  }
+
+  if (!state.previewReviewConfirmed ||
+      !state.previewReviewedAt ||
+      !assessmentBuilderStudentPreviewOpened ||
+      !assessmentBuilderTeacherReviewOpened) {
+    addIssue('activityPreview', 'Open both preview views and confirm the teacher review.');
+  }
+
+  if (!assessmentBuilderCurrentSession()) {
+    addIssue('activityDetails', 'Your teacher session could not be verified. Sign in again.');
+  }
+
+  return issues;
+}
+
+function assessmentBuilderRenderPublication() {
+  const state = assessmentBuilderState;
+  if (!state) return '';
+
+  const issues = assessmentBuilderGetIssues();
+  const ready = issues.length === 0;
+  const totalMarks = assessmentBuilderTotalMarks();
+  const questionCount = (state.questions || []).length;
+  const sectionCount = (state.sections || []).length;
+  const settings = state.settings || {};
+  const durationMinutes = Number(settings.durationMinutes || 0);
+  const durationLabel = [
+    Math.floor(durationMinutes / 1440) ? `${Math.floor(durationMinutes / 1440)} day(s)` : '',
+    Math.floor((durationMinutes % 1440) / 60) ? `${Math.floor((durationMinutes % 1440) / 60)} hour(s)` : '',
+    durationMinutes % 60 ? `${durationMinutes % 60} minute(s)` : ''
+  ].filter(Boolean).join(', ');
+
+  const checklist = [
+    {
+      stage: 'activityDetails',
+      title: 'Activity details',
+      description: state.title?.trim() && state.subject?.trim()
+        ? 'Title and subject have been entered.'
+        : 'Complete the title and subject.'
+    },
+    {
+      stage: 'questionBuilder',
+      title: 'Sections and questions',
+      description: `${sectionCount} section(s), ${questionCount} question(s), ${totalMarks} total marks.`
+    },
+    {
+      stage: 'assessmentSettings',
+      title: 'Assessment settings',
+      description: `${durationLabel || 'Duration not set'} · ${settings.attemptLimit || '—'} attempt(s) · ${settings.scorePolicy || 'No score policy selected'}.`
+    },
+    {
+      stage: 'activityPreview',
+      title: 'Student preview and teacher review',
+      description: state.previewReviewConfirmed
+        ? 'Teacher review confirmation recorded.'
+        : 'Both preview views must be opened and confirmed.'
+    }
+  ];
+
+  const checklistMarkup = checklist.map(item => {
+    const itemIssues = issues.filter(issue => issue.stage === item.stage);
+
+    return `
+      <div class="ab-readiness-item">
+        <div>
+          <strong>${assessmentBuilderEscape(item.title)}</strong>
+          <p>${assessmentBuilderEscape(item.description)}</p>
+          ${itemIssues.map(issue => `
+            <p class="ab-readiness-error">${assessmentBuilderEscape(issue.message)}</p>
+          `).join('')}
+        </div>
+        <button type="button" class="btn" onclick="assessmentBuilderShowStage('${item.stage}')">
+          Review
+        </button>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="ab-publication">
+      <div class="ab-card">
+        <h3>Publication summary</h3>
+        <p><strong>${assessmentBuilderEscape(state.title || 'Untitled assessment')}</strong></p>
+        <p>Subject: ${assessmentBuilderEscape(state.subject || 'Not entered')}</p>
+        <p>Class: ${assessmentBuilderEscape(assessmentBuilderClassName() || 'Not verified')}</p>
+        <p>${sectionCount} sections · ${questionCount} questions · ${totalMarks} marks</p>
+        <p>Duration: ${assessmentBuilderEscape(durationLabel || 'Not set')}</p>
+        <p>Opening: ${assessmentBuilderEscape(state.opensAt || 'Not scheduled')}</p>
+        <p>Closing: ${assessmentBuilderEscape(state.closesAt || 'Not scheduled')}</p>
+      </div>
+
+      <div class="ab-card ab-readiness-checklist">
+        <h3>Readiness checklist</h3>
+        ${checklistMarkup}
+      </div>
+
+      ${issues.length ? `
+        <div class="ab-warning">
+          <strong>${issues.length} item(s) need attention</strong>
+          <p>Use the Review buttons to return to the relevant stage and correct the issues before publishing.</p>
+        </div>
+      ` : `
+        <div class="ab-card ab-ready-message">
+          <strong>All builder checks passed.</strong>
+          <p>The assessment is ready for the final save and launch confirmation.</p>
+        </div>
+      `}
+
+      <div class="ab-warning">
+        <strong>Backend implementation notice</strong>
+        <p>Individual countdown expiry and attempt-limit enforcement still require the approved backend changes. Passing this builder checklist does not mean those controls are enforced for students yet.</p>
+      </div>
+
+      <div class="ab-actions">
+        <button type="button" class="btn" onclick="assessmentBuilderShowStage('activityPreview')">
+          Return to preview
+        </button>
+        <button type="button" class="btn"
+          onclick="assessmentBuilderSaveDraft()">
+          Save Draft
+        </button>
+        <button type="button" class="btn primary"
+          onclick="assessmentBuilderPublish()"
+          ${ready ? '' : 'disabled'}>
+          Save and publish assessment
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+/* ==========================================================
+   CENTRAL RENDERING AND DRAFT INITIALISATION
+   ========================================================== */
+
+function assessmentBuilderRender() {
+  const body = document.getElementById('modalBody');
+  const state = assessmentBuilderState;
+
+  if (!body || !state) return;
+
+  const renderers = {
+    activityDetails: assessmentBuilderRenderDetails,
+    questionBuilder: assessmentBuilderRenderQuestions,
+    assessmentSettings: assessmentBuilderRenderSettings,
+    activityPreview: assessmentBuilderRenderPreviews,
+    publishStage: assessmentBuilderRenderPublication
+  };
+
+  const renderer = renderers[assessmentBuilderActiveStage];
+  if (!renderer) return;
+
+  body.innerHTML = `
+    <div class="assessment-builder">
+      <div id="assessmentBuilderNavigation">
+        ${assessmentBuilderRenderNavigation()}
+      </div>
+      <div class="ab-stage-content">
+        ${renderer()}
+      </div>
+    </div>
+  `;
+
+  body.querySelectorAll('[data-assessment-stage]').forEach(button => {
+    button.addEventListener('click', () => {
+      assessmentBuilderShowStage(button.dataset.assessmentStage);
+    });
+  });
+
+  if (assessmentBuilderActiveStage === 'activityDetails') {
+    assessmentBuilderBindDetails();
+  }
+}
+
+function assessmentBuilderInitialize(activity) {
+  if (!activity || !assessmentBuilderCurrentSession()) return false;
+
+  const data = activity.assessmentData || {};
+
+  const sections = Array.isArray(data.sections)
+    ? data.sections.map(section => ({
+        id: section.id || assessmentBuilderNewId(),
+        title: String(section.title || 'Untitled section'),
+        instructions: String(section.instructions || '')
+      }))
+    : [];
+
+  if (!sections.length) {
+    sections.push({
+      id: assessmentBuilderNewId(),
+      title: 'Section 1',
+      instructions: ''
+    });
+  }
+
+  const sectionIds = new Set(sections.map(section => section.id));
+
+  const questions = Array.isArray(data.questions)
+    ? data.questions.map(question => ({
+        id: question.id || assessmentBuilderNewId(),
+        sectionId: sectionIds.has(question.sectionId)
+          ? question.sectionId
+          : sections[0].id,
+        format: question.format || 'Multiple Choice',
+        text: String(question.text || ''),
+        marks: Number(question.marks) || 1,
+        options: Array.isArray(question.options) ? [...question.options] : [],
+        correctAnswer: question.correctAnswer ?? null
+      }))
+    : [];
+
+  const savedFormats = Array.isArray(data.questionFormats)
+    ? data.questionFormats.filter(format => assessmentBuilderFormats.includes(format))
+    : [];
+
+  const formatsUsed = questions
+    .map(question => question.format)
+    .filter(format => assessmentBuilderFormats.includes(format));
+
+  const questionFormats = [
+    ...new Set([
+      ...savedFormats,
+      ...formatsUsed
+    ])
+  ];
+
+  const savedSettings = data.settings || {};
+  const opensAt = activity.opensAt || savedSettings.opensAt || null;
+  const closesAt = activity.closesAt || savedSettings.closesAt || null;
+
+  assessmentBuilderState = {
+    title: String(activity.title || ''),
+    subject: String(data.subject || ''),
+    instructions: String(data.instructions ?? activity.instructions ?? ''),
+    questionFormats,
+    sections,
+    questions,
+    settings: {
+      ...savedSettings,
+      durationMinutes: Number(savedSettings.durationMinutes) || 30,
+      attemptLimit: Number(savedSettings.attemptLimit) || 1,
+      opensAt,
+      closesAt,
+      allowLateStarts: savedSettings.allowLateStarts === true,
+      scorePolicy: savedSettings.scorePolicy || 'Highest Score',
+      unansweredZero: savedSettings.unansweredZero !== false,
+      shuffleOptions: savedSettings.shuffleOptions === true,
+      allowStudentReview: savedSettings.allowStudentReview === true
+    },
+    opensAt,
+    closesAt,
+    scheduleTimezone: activity.scheduleTimezone || null,
+    studentPreviewViewed: false,
+    teacherReviewViewed: false,
+    previewReviewed: false,
+    previewReviewConfirmed: false,
+    previewReviewedAt: null
+  };
+
+  assessmentBuilderActiveStage = 'activityDetails';
+  assessmentBuilderEditingQuestionId = null;
+  assessmentBuilderResetPreviewReview();
+
+  return true;
+}
+
+async function assessmentBuilderInit(activityId) {
+  const activity = findActivity(activityId);
+  const teacherId = authSession?.user?.id;
+  const authRevision = authStateRevision;
+
+  if (!activity || !teacherId) {
+    alert('The activity or teacher session could not be verified.');
+    return false;
+  }
+
+  if (activity.type !== 'structured_assessment' || activity.status !== 'draft') {
+    alert('Only an existing draft Live Assessment can be opened in this builder.');
+    return false;
+  }
+
+  assessmentBuilderActivityId = activityId;
+  assessmentBuilderTeacherId = teacherId;
+  assessmentBuilderAuthRevision = authRevision;
+
+  assessmentBuilderPreviewMode = 'student';
+  assessmentBuilderStudentPreviewOpened = false;
+  assessmentBuilderTeacherReviewOpened = false;
+
+  let answerKeyQuestions = [];
+
+  if (activity.hasAssessment) {
+    const { data, error } = await supabaseClient
+      .from('class_activity_answer_keys')
+      .select('answer_key')
+      .eq('activity_id', activityId)
+      .eq('teacher_id', teacherId)
+      .maybeSingle();
+
+    if (authSession?.user?.id !== teacherId ||
+        authStateRevision !== authRevision) {
+      return false;
+    }
+
+    if (error) {
+      alert('Could not load the saved answer key: ' + error.message);
+      return false;
+    }
+
+    answerKeyQuestions = data?.answer_key?.questions || [];
+  }
+
+  if (authSession?.user?.id !== teacherId ||
+      authStateRevision !== authRevision) {
+    return false;
+  }
+
+  if (!assessmentBuilderInitialize(activity)) {
+    alert('The assessment draft could not be initialised.');
+    return false;
+  }
+
+  answerKeyQuestions.forEach(item => {
+    const question = assessmentBuilderState.questions.find(
+      candidate => candidate.id === item.questionId
+    );
+
+    if (question) {
+      question.correctAnswer = item.correctAnswer;
+    }
+  });
+
+  assessmentBuilderRender();
+  return true;
+}
+
+let assessmentBuilderPublishing = false;
+
+let assessmentBuilderSavingDraft = false;
+
+async function assessmentBuilderSaveDraft() {
+  const state = assessmentBuilderState;
+  const activityId = assessmentBuilderActivityId;
+  const teacherId = assessmentBuilderTeacherId;
+  const authRevision = assessmentBuilderAuthRevision;
+
+  const isCurrent = () =>
+    authSession?.user?.id === teacherId &&
+    authStateRevision === authRevision;
+
+  if (assessmentBuilderSavingDraft || assessmentBuilderPublishing) return;
+
+  if (!state || !activityId || !isCurrent()) {
+    alert('Your teacher session could not be verified. Sign in again.');
+    return;
+  }
+
+  const activity = findActivity(activityId);
+  if (!activity || activity.type !== 'structured_assessment' || activity.status !== 'draft') {
+    alert('Only an existing draft Live Assessment can be saved here.');
+    return;
+  }
+
+  if (!state.title?.trim() || !state.subject?.trim()) {
+    alert('Enter the assessment title and subject before saving.');
+    return;
+  }
+
+  if (!Array.isArray(state.questions) || !state.questions.length) {
+    alert('Add at least one question before saving this draft.');
+    return;
+  }
+
+  for (let index = 0; index < state.questions.length; index++) {
+    const question = state.questions[index];
+    const label = `Question ${index + 1}`;
+
+    if (!String(question.text || '').trim()) {
+      alert(`${label} needs question text before it can be saved.`);
+      return;
+    }
+
+    if (!Number.isInteger(Number(question.marks)) || Number(question.marks) < 1) {
+      alert(`${label} must have a whole-number mark value of at least 1.`);
+      return;
+    }
+
+    if (!(state.questionFormats || []).includes(question.format)) {
+      alert(`${label} uses a format that is not enabled.`);
+      return;
+    }
+
+    if (question.format === 'Multiple Choice') {
+      const options = (question.options || []).map(option => String(option || '').trim());
+
+      if (options.length !== 4 || options.some(option => !option)) {
+        alert(`${label} must have exactly four complete answer options.`);
+        return;
+      }
+
+      if (!Number.isInteger(Number(question.correctAnswer)) ||
+          Number(question.correctAnswer) < 0 ||
+          Number(question.correctAnswer) > 3) {
+        alert(`${label} needs a valid correct answer.`);
+        return;
+      }
+    } else if (question.format === 'Fill in the Gaps') {
+      if (!String(question.correctAnswer ?? '').trim()) {
+        alert(`${label} needs an expected answer.`);
+        return;
+      }
+    } else if (question.format === 'True/False') {
+      if (!['True', 'False'].includes(question.correctAnswer)) {
+        alert(`${label} needs a True or False answer.`);
+        return;
+      }
+    }
+  }
+
+  const instructions = assessmentBuilderSanitizeInstructions(state.instructions || '');
+
+  const assessmentData = {
+    subject: state.subject.trim(),
+    instructions,
+    questionFormats: [...state.questionFormats],
+    settings: {
+      ...state.settings,
+      opensAt: state.opensAt || null,
+      closesAt: state.closesAt || null
+    },
+    sections: state.sections.map(section => ({
+      id: section.id,
+      title: section.title.trim(),
+      instructions: String(section.instructions || '')
+    })),
+    questions: state.questions.map(question => ({
+      id: question.id,
+      sectionId: question.sectionId,
+      format: question.format,
+      text: question.text.trim(),
+      marks: Number(question.marks),
+      options: question.format === 'Multiple Choice' ? [...question.options] : []
+    }))
+  };
+
+  const answerKey = {
+    questions: state.questions
+      .filter(question => question.format !== 'Descriptive')
+      .map(question => ({
+        questionId: question.id,
+        correctAnswer: question.correctAnswer
+      }))
+  };
+
+  const metadata = {
+    title: state.title.trim(),
+    description: instructions || null,
+    opens_at: state.opensAt || null,
+    closes_at: state.closesAt || null,
+    schedule_timezone: activity.scheduleTimezone ?? null
+  };
+
+  const saveButton = document.querySelector(
+    '.ab-publication button[onclick="assessmentBuilderSaveDraft()"]'
+  );
+
+  assessmentBuilderSavingDraft = true;
+
+  if (saveButton) {
+    saveButton.disabled = true;
+    saveButton.textContent = 'Saving draft...';
+  }
+
+  try {
+    const {error: assessmentError} = await supabaseClient.rpc(
+      'save_teacher_activity_assessment',
+      {
+        p_activity_id: activityId,
+        p_assessment_data: assessmentData,
+        p_answer_key: answerKey
+      }
+    );
+
+    if (!isCurrent()) {
+      alert('Teacher session changed during saving. Verify the draft before retrying.');
+      return;
+    }
+
+    if (assessmentError) {
+      alert('Draft could not be saved: ' + assessmentError.message);
+      return;
+    }
+
+    const {data: updatedActivity, error: metadataError} = await supabaseClient
+      .from('class_activities')
+      .update(metadata)
+      .eq('id', activityId)
+      .eq('teacher_id', teacherId)
+      .eq('status', 'draft')
+      .select('id')
+      .maybeSingle();
+
+    if (!isCurrent()) {
+      alert('Teacher session changed after saving. Verify the draft before retrying.');
+      return;
+    }
+
+    if (metadataError || !updatedActivity) {
+      alert('Assessment content was saved, but activity details could not be confirmed. ' +
+        'The assessment has NOT been launched. ' +
+        (metadataError?.message || 'Please reload and verify the draft.'));
+      return;
+    }
+
+    alert('Draft saved successfully. It remains unpublished. You can continue editing.');
+
+  } catch (error) {
+    alert('Draft-saving error: ' + (error?.message || String(error)));
+  } finally {
+    assessmentBuilderSavingDraft = false;
+
+    if (saveButton) {
+      saveButton.disabled = false;
+      saveButton.textContent = 'Save Draft';
+    }
+  }
+}
+
+async function assessmentBuilderPublish() {
+  const state = assessmentBuilderState;
+  const activityId = assessmentBuilderActivityId;
+  const teacherId = assessmentBuilderTeacherId;
+  const authRevision = assessmentBuilderAuthRevision;
+
+  const isCurrent = () =>
+    authSession?.user?.id === teacherId &&
+    authStateRevision === authRevision;
+
+  if (assessmentBuilderPublishing) return;
+  if (!state || !activityId || !isCurrent()) {
+    alert('Your teacher session could not be verified. Sign in again.');
+    return;
+  }
+
+  const activity = findActivity(activityId);
+  if (!activity || activity.type !== 'structured_assessment' || activity.status !== 'draft') {
+    alert('Only an existing draft Live Assessment can be published.');
+    return;
+  }
+
+  const issues = assessmentBuilderGetIssues();
+  if (issues.length) {
+    alert('Correct all readiness checklist items before publishing.');
+    assessmentBuilderShowStage(issues[0].stage);
+    return;
+  }
+
+  const instructions = assessmentBuilderSanitizeInstructions(state.instructions || '');
+
+  const assessmentData = {
+    subject: state.subject.trim(),
+    instructions,
+    questionFormats: [...state.questionFormats],
+    settings: {...state.settings, opensAt: state.opensAt || null, closesAt: state.closesAt || null},
+    sections: state.sections.map(section => ({
+      id: section.id, title: section.title.trim(), instructions: String(section.instructions || '')
+    })),
+    questions: state.questions.map(question => ({
+      id: question.id,
+      sectionId: question.sectionId,
+      format: question.format,
+      text: question.text.trim(),
+      marks: Number(question.marks),
+      options: question.format === 'Multiple Choice' ? [...question.options] : []
+    }))
+  };
+
+  const answerKey = {
+    questions: state.questions
+      .filter(question => question.format !== 'Descriptive')
+      .map(question => ({
+        questionId: question.id, correctAnswer: question.correctAnswer
+      }))
+  };
+
+  const metadata = {
+    title: state.title.trim(),
+    description: instructions || null,
+    opens_at: state.opensAt || null,
+    closes_at: state.closesAt || null,
+    schedule_timezone: activity.scheduleTimezone ?? null
+  };
+
+  const saveButton = document.querySelector(
+    '.ab-publication button[onclick="assessmentBuilderPublish()"]'
+  );
+
+  assessmentBuilderPublishing = true;
+  if (saveButton) {
+    saveButton.disabled = true;
+    saveButton.textContent = 'Saving assessment...';
+  }
+
+  try {
+    const {error: assessmentError} = await supabaseClient.rpc(
+      'save_teacher_activity_assessment',
+      {
+        p_activity_id: activityId,
+        p_assessment_data: assessmentData,
+        p_answer_key: answerKey
+      }
+    );
+
+    if (!isCurrent()) {
+      alert('Teacher session changed during saving. Verify the draft before retrying.');
+      return;
+    }
+    if (assessmentError) {
+      alert('Assessment could not be saved: ' + assessmentError.message);
+      return;
+    }
+
+    const {data: updatedActivity, error: metadataError} = await supabaseClient
+      .from('class_activities')
+      .update(metadata)
+      .eq('id', activityId)
+      .eq('teacher_id', teacherId)
+      .eq('status', 'draft')
+      .select('id')
+      .maybeSingle();
+
+    if (!isCurrent()) {
+      alert('Teacher session changed after saving. Verify the draft before retrying.');
+      return;
+    }
+    if (metadataError || !updatedActivity) {
+      alert('Assessment data was saved, but activity details could not be confirmed. It has NOT been launched. ' +
+        (metadataError?.message || 'Please reload and verify the draft.'));
+      return;
+    }
+
+    closeModal();
+    await loadCloudActivities();
+
+    if (!isCurrent()) {
+      alert('Teacher session changed. Sign in again and verify the assessment status.');
+      return;
+    }
+
+    await launchActivity(activityId);
+
+  } catch (error) {
+    alert('Publication error: ' + (error?.message || String(error)));
+  } finally {
+    assessmentBuilderPublishing = false;
+    if (saveButton) {
+      saveButton.disabled = false;
+      saveButton.textContent = 'Save and publish assessment';
+    }
+  }
+}
+
+async function openActivityAssessmentBuilder(activityId) {
+  const activity = findActivity(activityId);
+  const teacherId = authSession?.user?.id;
+
+  if (!activity || !teacherId) return;
+
+  if (activity.type !== 'structured_assessment' || activity.status !== 'draft') {
+    return alert('Only an existing draft Live Assessment can be opened in this builder.');
+  }
+
+  openModal(
+    'Build Live Assessment',
+    '<div class="notice">Loading assessment draft...</div>',
+    null,
+    'Save'
+  );
+
+  document.querySelector('#modal .modalbox')
+    ?.classList.add('assessment-builder-modal');
+
+  const saveButton = document.getElementById('modalSave');
+  if (saveButton) saveButton.style.display = 'none';
+
+  const initialized = await assessmentBuilderInit(activityId);
+
+  if (!initialized) {
+    closeModal();
+    return;
+  }
+}
+
 function findActivity(id){return cloudActivities.find(a=>a.id===id)||null}
 async function launchActivity(id){
  const a=findActivity(id),requestedTeacherId=authSession?.user?.id,requestedAuthRevision=authStateRevision;
  if(!a||!requestedTeacherId)return;
  const isCurrentTeacherSession=()=>authSession?.user?.id===requestedTeacherId&&authStateRevision===requestedAuthRevision;
+ if(a.type==='structured_assessment'&&!a.hasAssessment)return alert('Build and save the assessment questions before launching this activity.');
  if(!confirm('Launch "'+a.title+'"? Students will be able to receive the activity when the student portal is connected.')||!isCurrentTeacherSession())return;
  const {error}=await supabaseClient.from('class_activities').update({status:'live'}).eq('id',a.id).eq('teacher_id',requestedTeacherId);
  if(!isCurrentTeacherSession())return alert('Your teacher session changed while launching this activity. It may now be live; sign in again and verify its status before retrying.');if(error)return alert('Could not launch activity: '+error.message);
@@ -2416,6 +5033,34 @@ async function deleteActivity(id){
 }
 function viewActivityDetails(id){const a=findActivity(id);if(!a)return;const cls=cloudClasses.find(c=>c.id===a.classId);openModal(activityTypeLabel(a.type)+' — '+a.title,'<div class="notice"><strong>Status:</strong> '+activityStatusLabel(a.status)+'<br><strong>Class:</strong> '+esc(cls?.name||'')+'<br><strong>Maximum points:</strong> '+a.points+'</div><div class="formrow"><label>Instructions</label><div class="card" style="box-shadow:none;border:1px solid #e1e6ee">'+esc(a.instructions||'No instructions provided.')+'</div></div><div class="small">Created: '+esc(a.createdAt||'')+'</div>',closeModal,'Close')}
 
+
+function renderAssessmentMonitoring(record,activity){
+ const questions=activity.assessmentData?.questions||[];
+ const responses=record.response_data?.answers||[];
+ const grading=record.grading_data||{};
+ if(!questions.length)return '<div class="notice">Assessment question details are unavailable.</div>';
+
+ return '<div style="display:grid;gap:8px;margin-top:10px">'+questions.map((q,i)=>{
+   const response=responses.find(x=>x.questionId===q.id)?.answer;
+   const result=(grading.questions||[]).find(x=>x.questionId===q.id);
+   let answer=response===undefined?'No response':String(response);
+   if(q.format==='Multiple Choice'&&response!==undefined)
+     answer=q.options?.[Number(response)]??'Invalid option';
+   const status=result?.markingStatus==='teacher_marked'?'Teacher marked':
+     result?.markingStatus==='auto_marked'?'Automatically marked':
+     q.format==='Descriptive'?'Awaiting teacher marking':'Not marked';
+   const score=result?.awardedMarks===null||result?.awardedMarks===undefined?
+     'Pending':result.awardedMarks+'/'+q.marks;
+   return '<div class="card" style="box-shadow:none;border:1px solid #e1e6ee;padding:10px">'+
+     '<strong>Question '+(i+1)+' — '+esc(q.format)+'</strong>'+
+     '<div style="margin-top:6px;white-space:pre-wrap">'+esc(q.text)+'</div>'+
+     '<div class="small" style="margin-top:6px"><strong>Response:</strong> '+esc(answer)+'</div>'+
+     '<div class="small"><strong>Mark:</strong> '+score+' • <strong>Status:</strong> '+status+'</div>'+
+     (result?.feedback?'<div class="small"><strong>Feedback:</strong> '+esc(result.feedback)+'</div>':'')+
+     '</div>';
+ }).join('')+'</div>';
+}
+
 async function monitorActivity(id){
  const a=findActivity(id);
  const requestedTeacherId=authSession?.user?.id;
@@ -2424,7 +5069,7 @@ async function monitorActivity(id){
  const isCurrentTeacherSession=()=>authSession?.user?.id===requestedTeacherId&&authStateRevision===requestedAuthRevision;
  const cls=cloudClasses.find(c=>c.id===a.classId);
  const students=cls?.students||[];
- const {data:records,error}=await supabaseClient.from('student_activity_records').select('id,activity_id,student_id,teacher_id,status,answer,points_awarded,completed_at,notes').eq('activity_id',a.id).eq('teacher_id',requestedTeacherId).order('completed_at',{ascending:true});
+ const {data:records,error}=await supabaseClient.from('student_activity_records').select('id,activity_id,student_id,teacher_id,status,answer,response_data,grading_data,points_awarded,completed_at,notes').eq('activity_id',a.id).eq('teacher_id',requestedTeacherId).order('completed_at',{ascending:true});
  if(!isCurrentTeacherSession())return;
  if(error){alert('Could not load activity submissions: '+error.message);return;}
  const byStudent={};
@@ -2432,7 +5077,7 @@ async function monitorActivity(id){
  const submitted=(records||[]).length;
  const body='<div class="notice"><strong>Status:</strong> '+activityStatusLabel(a.status)+'<br><strong>Class:</strong> '+esc(cls?.name||'')+'<br><strong>Maximum points:</strong> '+a.points+'<br><strong>Students:</strong> '+students.length+' &nbsp; • &nbsp; <strong>Submitted:</strong> '+submitted+'</div>'+
    '<div class="small" style="margin:12px 0">Teacher review is required before classroom points are awarded.</div>'+
-   '<div style="display:grid;gap:10px">'+(students.length?[...students].sort((x,y)=>{const rx=byStudent[x.id],ry=byStudent[y.id];const rank=r=>!r?2:r.status==='scored'?0:1;return rank(rx)-rank(ry)||(new Date(ry?.completed_at||0)-new Date(rx?.completed_at||0));}).map(st=>{const r=byStudent[st.id];const state=r?(r.status==='scored'?'Scored':'Submitted'):'Not Submitted';const tag=r&&r.status==='scored'?'plus':r?'':'neutral';const score=r&&r.points_awarded!=null?Number(r.points_awarded):null;return '<div class="card" style="box-shadow:none;border:1px solid #e1e6ee;padding:14px"><div class="summary-title"><div><strong>'+esc(st.name)+'</strong><div class="small">'+state+(score!==null?' • '+score+'/'+a.points+' points':'')+'</div></div><span class="tag '+tag+'">'+state+'</span></div>'+(r?'<div class="small" style="margin-top:10px"><strong>Submitted:</strong> '+esc(r.completed_at||'')+'</div><div style="margin-top:8px;white-space:pre-wrap;background:#f7f9fc;border:1px solid #e1e6ee;border-radius:8px;padding:10px">'+esc(r.answer||'No response text stored.')+'</div>'+(r.status==='scored'?'<div class="notice" style="margin-top:10px"><strong>Teacher Feedback:</strong><br>'+esc(r.notes||'No feedback provided.')+'</div>':'')+'<div class="group-actions" style="margin-top:10px"><button class="btn primary" onclick="reviewActivitySubmission(\''+esc(r.id)+'\',\''+esc(a.id)+'\')">'+(r.status==='scored'?'✏️ Edit Score':'📝 Review & Score')+'</button></div>':'<div class="small" style="margin-top:8px">No submission yet.</div>')+'</div>';}).join(''):'<div class="empty">No students found in this class.</div>')+'</div>';
+   '<div style="display:grid;gap:10px">'+(students.length?[...students].sort((x,y)=>{const rx=byStudent[x.id],ry=byStudent[y.id];const rank=r=>!r?2:r.status==='scored'?1:0;return rank(rx)-rank(ry)||(new Date(rx?.completed_at||0)-new Date(ry?.completed_at||0));}).map(st=>{const r=byStudent[st.id];const state=r?(r.status==='scored'?'Scored':'Submitted'):'Not Submitted';const tag=r&&r.status==='scored'?'plus':r?'':'neutral';const score=r&&r.points_awarded!=null?Number(r.points_awarded):null;return '<div class="card" style="box-shadow:none;border:1px solid #e1e6ee;padding:14px"><div class="summary-title"><div><strong>'+esc(st.name)+'</strong><div class="small">'+state+(score!==null?' • '+score+'/'+a.points+' points':'')+'</div></div><span class="tag '+tag+'">'+state+'</span></div>'+(r?'<div class="small" style="margin-top:10px"><strong>Submitted:</strong> '+esc(r.completed_at||'')+'</div>'+(a.type==='live_assessment'?renderAssessmentMonitoring(r,a):'<div style="margin-top:8px;white-space:pre-wrap;background:#f7f9fc;border:1px solid #e1e6ee;border-radius:8px;padding:10px">'+esc(r.answer||'No response text stored.')+'</div>')+(r.status==='scored'?'<div class="notice" style="margin-top:10px"><strong>Teacher Feedback:</strong><br>'+esc(r.notes||'No feedback provided.')+'</div>':'')+'<div class="group-actions" style="margin-top:10px"><button class="btn primary" onclick="reviewActivitySubmission(\''+esc(r.id)+'\',\''+esc(a.id)+'\')">'+(r.status==='scored'?'✏️ Edit Score':'📝 Review & Score')+'</button></div>':'<div class="small" style="margin-top:8px">No submission yet.</div>')+'</div>';}).join(''):'<div class="empty">No students found in this class.</div>')+'</div>';
  openModal('👀 Monitor — '+a.title,body,closeModal,'Close');
 }
 
@@ -2472,7 +5117,7 @@ async function reviewActivitySubmission(recordId,activityId){
 
  const {data:r,error}=await supabaseClient
    .from('student_activity_records')
-   .select('id,student_id,status,answer,points_awarded,completed_at,notes')
+   .select('id,student_id,status,answer,response_data,grading_data,points_awarded,completed_at,notes')
    .eq('id',recordId)
    .eq('activity_id',activityId)
    .eq('teacher_id',requestedTeacherId)
@@ -2490,6 +5135,32 @@ async function reviewActivitySubmission(recordId,activityId){
  const currentScore=Number(r.points_awarded)||0;
  const displayScore=pending?pending.score:currentScore;
  const displayNotes=pending?(pending.notes||''):(r.notes||'');
+ const isAssessment=a.type==='live_assessment';
+ const assessmentQuestions=a.assessmentData?.questions||[];
+ const gradingData=r.grading_data||{};
+ const responseAnswers=r.response_data?.answers||[];
+ const descriptiveQuestions=assessmentQuestions.filter(q=>q.format==='Descriptive');
+ const assessmentReviewHtml=isAssessment?(
+   '<div class="notice"><strong>Automatic objective score:</strong> '+Number(gradingData.objectiveScore||0)+
+   ' / '+Number(gradingData.totalMarks||a.points)+'</div>'+
+   (descriptiveQuestions.length?descriptiveQuestions.map((q,i)=>{
+     const response=responseAnswers.find(x=>x.questionId===q.id)?.answer??'No response stored.';
+     const marked=(gradingData.questions||[]).find(x=>x.questionId===q.id);
+     const locked=!!pending;
+     return '<div class="card" style="box-shadow:none;border:1px solid #e1e6ee;padding:14px;margin:12px 0">'+
+       '<strong>Descriptive Question '+(i+1)+'</strong>'+
+       '<div style="margin:8px 0;white-space:pre-wrap">'+esc(q.text)+'</div>'+
+       '<div class="notice"><strong>Student response</strong><br>'+esc(response)+'</div>'+
+       '<div class="formrow"><label>Marks (0–'+Number(q.marks)+')</label>'+
+       '<input id="descriptiveMark'+i+'" type="number" min="0" max="'+Number(q.marks)+'" step="1" '+
+       'value="'+(marked?.awardedMarks??'')+'" '+(locked?'disabled':'')+'></div>'+
+       '<div class="formrow"><label>Feedback (optional)</label>'+
+       '<textarea id="descriptiveFeedback'+i+'" rows="2" style="width:100%;padding:9px" '+
+       (locked?'disabled':'')+'>'+esc(marked?.feedback||'')+'</textarea></div></div>';
+   }).join(''):
+     '<div class="notice">No descriptive questions require manual marking.</div>'
+   )
+ ): '';
 
  const body=
    '<div class="notice"><strong>Student:</strong> '+esc(student?.name||'Student')+
@@ -2499,7 +5170,10 @@ async function reviewActivitySubmission(recordId,activityId){
      '<div class="notice"><strong>Pending grading recovery</strong><br>An earlier request has not yet been cleared. The original score and feedback are locked for safe recovery.</div>':
      '')+
    '<div class="formrow"><label>Student response</label><div style="white-space:pre-wrap;background:#f7f9fc;border:1px solid #e1e6ee;border-radius:8px;padding:12px;min-height:80px">'+esc(r.answer||'No response text stored.')+'</div></div>'+
-   '<div class="formrow"><label>Score (0–'+a.points+')</label><input id="activityScore" type="number" min="0" max="'+a.points+'" step="1" value="'+displayScore+'" '+(pending?'disabled':'')+'></div>'+
+   assessmentReviewHtml+
+   (isAssessment?
+     '<div class="notice"><strong>Final score:</strong> Objective marks plus descriptive marks. The total is calculated when you save.</div>':
+     '<div class="formrow"><label>Score (0–'+a.points+')</label><input id="activityScore" type="number" min="0" max="'+a.points+'" step="1" value="'+displayScore+'" '+(pending?'disabled':'')+'></div>')+
    '<div class="formrow"><label>Teacher feedback / notes (optional)</label><textarea id="activityNotes" rows="3" style="width:100%;border:1px solid #ccd5e2;border-radius:8px;padding:10px" '+(pending?'disabled':'')+'>'+esc(displayNotes)+'</textarea></div>'+
    '<div class="notice"><strong>Point rule:</strong> Only the difference between the new score and the previous score will be added or deducted from the student\'s classroom points.</div>';
 
@@ -2517,11 +5191,65 @@ async function reviewActivitySubmission(recordId,activityId){
 
      if(!request){
        const scoreInput=document.getElementById('activityScore')?.value.trim();
-       const score=Number(scoreInput);
+       let score=isAssessment?0:Number(scoreInput);
        const notesInput=document.getElementById('activityNotes')?.value??'';
        const notes=notesInput.trim();
 
-       if(
+       if(isAssessment){
+         const currentGrading=r.grading_data||{};
+         const currentQuestions=Array.isArray(currentGrading.questions)?currentGrading.questions:[];
+         let descriptiveTotal=0;
+         const updatedQuestions=currentQuestions.map(item=>({...item}));
+
+         for(let i=0;i<descriptiveQuestions.length;i++){
+           const q=descriptiveQuestions[i];
+           const input=document.getElementById('descriptiveMark'+i)?.value.trim();
+           const mark=Number(input);
+           if(input===''||!Number.isInteger(mark)||mark<0||mark>Number(q.marks)){
+             alert('Enter a whole-number mark from 0 to '+Number(q.marks)+' for Descriptive Question '+(i+1)+'.');
+             return;
+           }
+           descriptiveTotal+=mark;
+           const feedback=document.getElementById('descriptiveFeedback'+i)?.value.trim()||null;
+           const entry=updatedQuestions.find(item=>item.questionId===q.id);
+           if(!entry){
+             alert('The grading record for a descriptive question is missing. No grade was submitted.');
+             return;
+           }
+           entry.awardedMarks=mark;
+           entry.markingStatus='teacher_marked';
+           entry.feedback=feedback;
+         }
+
+         const objectiveScore=Number(currentGrading.objectiveScore||0);
+         score=objectiveScore+descriptiveTotal;
+         if(!Number.isInteger(score)||score<0||score>a.points){
+           alert('The calculated final score is outside the activity maximum. No grade was submitted.');
+           return;
+         }
+
+         const updatedGrading={
+           ...currentGrading,
+           questions:updatedQuestions,
+           pendingTeacherMarks:0,
+           gradingStatus:'teacher_marked_pending_points'
+         };
+
+         const {error:saveMarksError}=await supabaseClient
+           .from('student_activity_records')
+           .update({grading_data:updatedGrading})
+           .eq('id',r.id)
+           .eq('teacher_id',requestedTeacherId);
+
+         if(!isCurrentTeacherSession()){
+           alert('Your teacher session changed while saving descriptive marks. Verify the submission before grading.');
+           return;
+         }
+         if(saveMarksError){
+           alert('Descriptive marks could not be saved: '+saveMarksError.message+'. No final grade or points were submitted.');
+           return;
+         }
+       }else if(
          scoreInput===''||
          !Number.isFinite(score)||
          !Number.isInteger(score)||
@@ -2645,7 +5373,7 @@ async function reviewActivitySubmission(recordId,activityId){
 }
 
 function renderHistory(){const box=document.getElementById('recentHistory'),list=data.history.filter(h=>h.className===data.currentClass).slice(0,12);const last=data.lastPointAction;if(last&&last.className===data.currentClass)document.getElementById('lastActionBox').innerHTML=`<strong>${esc(last.reason)}</strong><br>${last.deltas.length} student${last.deltas.length===1?'':'s'} • ${esc(last.date)}<br><span class="small">${last.deltas.map(d=>esc(d.name)+' '+(d.delta>=0?'+':'')+d.delta).join(' • ')}</span>`;else document.getElementById('lastActionBox').textContent='No point action recorded for this class.';box.innerHTML=list.length?list.map(h=>`<div style="padding:9px 0;border-bottom:1px solid #edf0f5"><strong>${esc(h.reason)}</strong> <span class="small">• ${esc(h.date)}</span><div class="small">${h.deltas.map(d=>esc(d.name)+' '+(d.delta>=0?'+':'')+d.delta).join(' • ')}</div></div>`).join(''):'<div class="empty">No recent activity.</div>'}
-function openModal(title,body,fn,buttonText='Save',hideCancel=false){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=body;document.getElementById('modalSave').textContent=buttonText;document.getElementById('modalSave').onclick=fn;const cancelBtn=document.querySelector('#modal .formactions .btn:not(#modalSave)');if(cancelBtn)cancelBtn.style.display=hideCancel?'none':'';document.getElementById('modal').classList.remove('hidden')}function closeModal(){document.getElementById('modal').classList.add('hidden')}
+function openModal(title,body,fn,buttonText='Save',hideCancel=false){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=body;document.getElementById('modalSave').textContent=buttonText;document.getElementById('modalSave').onclick=fn;const cancelBtn=document.querySelector('#modal .formactions .btn:not(#modalSave)');if(cancelBtn)cancelBtn.style.display=hideCancel?'none':'';document.getElementById('modal').classList.remove('hidden')}function closeModal(){document.getElementById('modal').classList.add('hidden');document.querySelector('#modal .modalbox')?.classList.remove('assessment-builder-modal');const saveButton=document.getElementById('modalSave');if(saveButton)saveButton.style.display=''}
 function closeAllMenus(){document.querySelectorAll('.menu').forEach(m=>m.classList.add('hidden'))}
 function toggleMenu(id){const target=document.getElementById(id);if(!target)return;const wasHidden=target.classList.contains('hidden');closeAllMenus();if(wasHidden)target.classList.remove('hidden')}
 document.addEventListener('click',e=>{if(!e.target.closest('.menu-wrap'))closeAllMenus()});
@@ -3590,6 +6318,30 @@ let studentPortalGames=[];
 let studentPortalSessionVersion=0;
 let studentMessageRefreshTimer=null;
 let studentActivityRefreshTimer=null;
+
+// Structured Assessment lifecycle state.
+let studentStructuredAssessmentState=null;
+let studentStructuredAssessmentCountdownTimer=null;
+let studentStructuredAssessmentAutosaveTimer=null;
+let studentStructuredAssessmentOperationVersion=0;
+let studentStructuredAssessmentSaving=false;
+
+function stopStudentStructuredAssessment(){
+  if(studentStructuredAssessmentCountdownTimer!==null){
+    clearInterval(studentStructuredAssessmentCountdownTimer);
+    studentStructuredAssessmentCountdownTimer=null;
+  }
+
+  if(studentStructuredAssessmentAutosaveTimer!==null){
+    clearInterval(studentStructuredAssessmentAutosaveTimer);
+    studentStructuredAssessmentAutosaveTimer=null;
+  }
+
+  // Invalidate results from assessment operations already in flight.
+  studentStructuredAssessmentOperationVersion++;
+  studentStructuredAssessmentState=null;
+  studentStructuredAssessmentSaving=false;
+}
 function startStudentActivityAutoRefresh(){
   if(studentActivityRefreshTimer!==null)return;
   studentActivityRefreshTimer=setInterval(()=>{if(studentPortalSession&&document.visibilityState==='visible')loadStudentPortalActivities({silent:true});},15000);
@@ -4236,6 +6988,7 @@ function renderStudentPortalHistory(){
 
   // Starting a new login invalidates all earlier requests and clears the
   // previous student's data before another identity is verified.
+  stopStudentStructuredAssessment();
   stopStudentMessageAutoRefresh();
   const version=++studentPortalSessionVersion;
   studentPortalSession=null;
@@ -4326,6 +7079,606 @@ function renderStudentPortalActivities(){
 
 function findStudentActivity(id){return studentPortalActivities.find(a=>a.id===id)}
 
+
+async function openStudentLiveAssessment(activity, session, version, refreshWarning=''){
+  if(!isCurrentStudentRequest(version,session))return;
+
+  const {data,error}=await supabaseClient.rpc(
+    'get_student_live_assessment',
+    {p_access_code:session.accessCode,p_activity_id:activity.id}
+  );
+
+  if(!isCurrentStudentRequest(version,session))return;
+  if(error){
+    alert('Could not load this assessment: '+error.message);
+    return;
+  }
+
+  const assessment=Array.isArray(data)?data[0]:data;
+  if(!assessment?.assessment_data?.questions){
+    alert('The assessment questions could not be retrieved. Please contact your teacher.');
+    return;
+  }
+
+  const questions=assessment.assessment_data.questions;
+  const sections=assessment.assessment_data.sections||[];
+  const savedAnswers=assessment.response_data?.answers||[];
+  const submitted=!!assessment.record_id||
+    ['submitted','scored'].includes(assessment.record_status);
+  const scored=assessment.record_status==='scored';
+  const answerFor=q=>savedAnswers.find(x=>x.questionId===q.id)?.answer;
+
+  const questionHtml=questions.map((q,i)=>{
+    const saved=answerFor(q);
+    let control='';
+
+    if(submitted){
+      let display=saved===undefined?'No response':String(saved);
+      if(q.format==='Multiple Choice'&&saved!==undefined)
+        display=q.options?.[Number(saved)]??'No response';
+      control=`<div class="notice" style="margin-top:8px"><strong>Your answer:</strong><br>${esc(display)}</div>`;
+    }else if(q.format==='Multiple Choice'){
+      control=`<div style="display:grid;gap:7px;margin-top:10px">
+        ${(q.options||[]).map((option,j)=>`
+          <label style="display:flex;gap:9px;align-items:center;padding:8px;border:1px solid #e1e6ee;border-radius:8px">
+            <input type="radio" name="studentAssessmentQ${i}" value="${j}">
+            ${esc(option)}
+          </label>`).join('')}
+      </div>`;
+    }else if(q.format==='True/False'){
+      control=`<div style="display:flex;gap:18px;margin-top:10px">
+        ${['True','False'].map(value=>`
+          <label><input type="radio" name="studentAssessmentQ${i}" value="${value}"> ${value}</label>
+        `).join('')}
+      </div>`;
+    }else if(q.format==='Fill in the Gaps'){
+      control=`<input id="studentAssessmentQ${i}" type="text"
+        style="width:100%;margin-top:10px;padding:10px;border:1px solid #ccd5e2;border-radius:8px"
+        placeholder="Type your answer">`;
+    }else{
+      control=`<textarea id="studentAssessmentQ${i}" rows="4"
+        style="width:100%;margin-top:10px;padding:10px;border:1px solid #ccd5e2;border-radius:8px"
+        placeholder="Write your answer"></textarea>`;
+    }
+
+    return `<div class="card" style="box-shadow:none;border:1px solid #e1e6ee;padding:14px;margin:12px 0">
+      <div class="summary-title"><strong>Question ${i+1}</strong>
+        <span class="tag">${Number(q.marks)||0} mark(s)</span>
+      </div>
+      <div style="margin-top:10px;white-space:pre-wrap">${esc(q.text)}</div>
+      ${control}
+    </div>`;
+  }).join('');
+
+  const sectionHtml=sections.map(section=>
+    `<div style="margin-top:14px"><h3>${esc(section.title||'')}</h3>
+    ${section.instructions?`<p>${esc(section.instructions)}</p>`:''}</div>`
+  ).join('');
+
+  const totalMarks=questions.reduce((sum,q)=>sum+Number(q.marks||0),0);
+
+  openModal(
+    submitted?'Your Assessment Submission':activity.title,
+    `<div class="notice">
+      <strong>${esc(activity.title)}</strong><br>
+      ${esc(activity.instructions||'Complete all questions.')}<br><br>
+      <strong>Total marks:</strong> ${totalMarks}
+    </div>
+    ${refreshWarning?`<div class="notice">${esc(refreshWarning)}</div>`:''}
+    ${sectionHtml}
+    ${questionHtml}
+    ${submitted?`
+      <div class="notice">
+        <strong>Submission received.</strong><br>
+        ${scored?
+          'Your teacher has completed the marking. Score: '+Number(assessment.points_awarded||0)+' / '+Number(activity.points||totalMarks)+'.':
+          'Your objective answers have been assessed automatically where applicable. Descriptive answers are awaiting teacher marking. Classroom points are not awarded until teacher grading is completed.'}
+        ${assessment.notes?'<br><strong>Teacher feedback:</strong><br>'+esc(assessment.notes):''}
+      </div>`:
+      `<div class="notice">Review your answers before submitting. You can submit this assessment only once. Classroom points are not awarded automatically.</div>`}
+    `,
+    async()=>{
+      if(submitted){closeModal();return;}
+      if(!isCurrentStudentRequest(version,session)){
+        closeModal();
+        alert('Your student session changed. Please sign in again.');
+        return;
+      }
+
+      const answers=[];
+      for(let i=0;i<questions.length;i++){
+        const q=questions[i];
+        let answer;
+
+        if(q.format==='Multiple Choice'){
+          const selected=document.querySelector(`input[name="studentAssessmentQ${i}"]:checked`);
+          answer=selected?Number(selected.value):null;
+        }else if(q.format==='True/False'){
+          answer=document.querySelector(`input[name="studentAssessmentQ${i}"]:checked`)?.value??null;
+        }else{
+          answer=document.getElementById('studentAssessmentQ'+i)?.value.trim()??'';
+        }
+
+        if(answer===null||answer===''){
+          alert('Please answer Question '+(i+1)+' before submitting.');
+          return;
+        }
+        answers.push({questionId:q.id,answer});
+      }
+
+      if(!confirm('CONFIRM ASSESSMENT SUBMISSION\n\nYou can submit this assessment only once. You will not be able to change your answers after submission.\n\nObjective questions will be marked automatically, while descriptive questions will be marked by your teacher.\n\nDo you want to submit now?'))return;
+
+      const saveButton=document.getElementById('modalSave');
+      if(saveButton){saveButton.disabled=true;saveButton.textContent='Submitting...';}
+
+      try{
+        const {data:result,error:submitError}=await supabaseClient.rpc(
+          'submit_student_assessment',
+          {
+            p_access_code:session.accessCode,
+            p_activity_id:activity.id,
+            p_response_data:{answers}
+          }
+        );
+
+        if(!isCurrentStudentRequest(version,session)){
+          closeModal();
+          alert('Your student session changed while submitting. The submission may have succeeded. Sign in again and check your activity history before retrying.');
+          return;
+        }
+        if(submitError){
+          alert('Assessment submission failed: '+submitError.message);
+          return;
+        }
+
+        closeModal();
+        await loadStudentPortalActivities();
+        if(!isCurrentStudentRequest(version,session))return;
+
+        const submission=Array.isArray(result)?result[0]:result;
+        alert('Your assessment was submitted successfully. Automatic objective score: '+
+          Number(submission?.objective_score||0)+' / '+totalMarks+
+          (Number(submission?.pending_teacher_marks||0)>0?
+            '. Descriptive questions are awaiting teacher marking.':'')+
+          ' Classroom points will be handled after teacher grading.');
+      }catch(error){
+        alert('The submission result could not be confirmed: '+(error?.message||String(error))+
+          '. Check your activity history before trying again.');
+      }finally{
+        if(saveButton){saveButton.disabled=false;saveButton.textContent='Submit Assessment';}
+      }
+    },
+    submitted?'Close':'Submit Assessment'
+  );
+}
+
+
+function studentStructuredAssessmentResult(data){
+  return Array.isArray(data) ? data[0] : data;
+}
+
+function studentStructuredAssessmentSnapshot(state){
+  return {
+    answers: state.questions
+      .filter(q => Object.prototype.hasOwnProperty.call(state.answers, q.id) &&
+        state.answers[q.id] !== null &&
+        state.answers[q.id] !== undefined)
+      .map(q => ({questionId:q.id, answer:state.answers[q.id]}))
+  };
+}
+
+function isActiveStudentStructuredAssessment(state){
+  return !!state &&
+    studentStructuredAssessmentState === state &&
+    state.operationVersion === studentStructuredAssessmentOperationVersion &&
+    isCurrentStudentRequest(state.sessionVersion, state.session);
+}
+
+function setStudentStructuredAssessmentSaveStatus(message){
+  const el=document.getElementById('studentStructuredAssessmentSaveStatus');
+  if(el)el.textContent=message;
+}
+
+function renderStudentStructuredAssessment(state){
+  const questions=state.questions;
+  let questionNumber=0;
+
+  const renderQuestion=q=>{
+    const number=++questionNumber;
+    const answer=state.answers[q.id];
+    let control='';
+
+    if(q.format==='Multiple Choice'){
+      control=`<div class="sa-options">
+        ${(q.options||[]).map((option,index)=>`
+          <label class="sa-option">
+            <input type="radio" name="sa_${esc(q.id)}"
+              data-sa-question="${esc(q.id)}" data-sa-kind="choice"
+              value="${index}" ${Number(answer)===index&&answer!==undefined?'checked':''}>
+            <span>${esc(option)}</span>
+          </label>`).join('')}
+      </div>`;
+    }else if(q.format==='True/False'){
+      control=`<div class="sa-options">
+        ${['True','False'].map(value=>`
+          <label class="sa-option">
+            <input type="radio" name="sa_${esc(q.id)}"
+              data-sa-question="${esc(q.id)}" data-sa-kind="boolean"
+              value="${value}" ${answer===value?'checked':''}>
+            <span>${value}</span>
+          </label>`).join('')}
+      </div>`;
+    }else if(q.format==='Fill in the Gaps'){
+      control=`<input class="sa-answer" type="text"
+        data-sa-question="${esc(q.id)}" data-sa-kind="text"
+        value="${esc(answer??'')}" placeholder="Type your answer">`;
+    }else if(q.format==='Descriptive'){
+      control=`<textarea class="sa-answer" rows="5"
+        data-sa-question="${esc(q.id)}" data-sa-kind="text"
+        placeholder="Write your answer">${esc(answer??'')}</textarea>`;
+    }
+
+    return `<article class="sa-question">
+      <div class="sa-question-title">
+        <strong>Question ${number}</strong>
+        <span class="tag">${Number(q.marks)||0} mark(s)</span>
+      </div>
+      <div class="sa-question-text">${esc(q.text||'')}</div>
+      ${control}
+    </article>`;
+  };
+
+  const renderedQuestions=new Set();
+  let content='';
+
+  for(const section of state.sections){
+    const sectionQuestions=questions.filter(q=>String(q.sectionId||'')===String(section.id));
+    if(!sectionQuestions.length)continue;
+    content+=`<section class="sa-section">
+      <strong>${esc(section.title||'Section')}</strong>
+      ${section.instructions?`<div style="margin-top:6px;white-space:pre-wrap">${esc(section.instructions)}</div>`:''}
+    </section>`;
+    for(const q of sectionQuestions){
+      content+=renderQuestion(q);
+      renderedQuestions.add(q.id);
+    }
+  }
+
+  const unsectioned=questions.filter(q=>!renderedQuestions.has(q.id));
+  if(unsectioned.length){
+    if(state.sections.length)content+='<section class="sa-section"><strong>Additional Questions</strong></section>';
+    for(const q of unsectioned)content+=renderQuestion(q);
+  }
+
+  const totalMarks=questions.reduce((sum,q)=>sum+(Number(q.marks)||0),0);
+  const body=`<div class="student-structured-assessment" id="studentStructuredAssessmentRoot">
+    <div class="sa-status">
+      <div>
+        <div><strong>Attempt ${Number(state.attemptNumber)||1}</strong> of ${Number(state.attemptLimit)||1}</div>
+        <div class="sa-save-status" id="studentStructuredAssessmentSaveStatus">Your answers will be saved automatically.</div>
+      </div>
+      <div style="text-align:right">
+        <div class="small">Time remaining</div>
+        <div class="sa-timer" id="studentStructuredAssessmentTimer">--:--</div>
+      </div>
+    </div>
+    <div class="notice">
+      <strong>${esc(state.title)}</strong><br>
+      ${esc(state.instructions||'Complete the questions below.')}<br><br>
+      <strong>Total marks:</strong> ${totalMarks}
+    </div>
+    ${content}
+    <div class="sa-footer-note">Your answers are saved automatically. You may exit and resume this attempt while time remains. Classroom reward points are handled separately from academic marks.</div>
+    <div style="display:flex;justify-content:flex-end">
+      <button type="button" class="btn" onclick="exitStudentStructuredAssessment()">Exit Assessment</button>
+    </div>
+  </div>`;
+
+  openModal(state.title,body,()=>submitStudentStructuredAssessment(false),'Submit Assessment',true);
+
+  document.querySelectorAll('#studentStructuredAssessmentRoot [data-sa-question]').forEach(input=>{
+    const update=()=>{
+      if(!isActiveStudentStructuredAssessment(state)||state.submitting)return;
+      const id=input.dataset.saQuestion;
+      const kind=input.dataset.saKind;
+      if(kind==='choice')state.answers[id]=Number(input.value);
+      else if(kind==='boolean')state.answers[id]=input.value;
+      else state.answers[id]=input.value;
+      state.dirty=JSON.stringify(studentStructuredAssessmentSnapshot(state))!==state.lastSavedSnapshot;
+      setStudentStructuredAssessmentSaveStatus(state.dirty?'Unsaved changes — saving automatically.':'All changes saved.');
+    };
+    input.addEventListener(input.type==='radio'?'change':'input',update);
+  });
+}
+
+function exitStudentStructuredAssessment(){
+  if(!studentStructuredAssessmentState)return;
+  stopStudentStructuredAssessment();
+  closeModal();
+}
+
+async function submitStudentStructuredAssessment(automatic=false){
+  const state=studentStructuredAssessmentState;
+  if(!isActiveStudentStructuredAssessment(state)||state.submitting)return;
+
+  if(!automatic){
+    if(!confirm('Submit this assessment now?\n\nYou will not be able to change your answers after submission. Unanswered questions will be treated according to the assessment settings.'))return;
+  }
+
+  state.submitting=true;
+  const saveButton=document.getElementById('modalSave');
+  if(saveButton){saveButton.disabled=true;saveButton.textContent=automatic?'Finalising...':'Submitting...';}
+  setStudentStructuredAssessmentSaveStatus(automatic?'Time expired — finalising your saved answers...':'Submitting your answers...');
+
+  try{
+    if(state.autosavePromise){
+      await state.autosavePromise;
+      if(!isActiveStudentStructuredAssessment(state))return;
+    }
+
+    const response=automatic?null:studentStructuredAssessmentSnapshot(state);
+    const {data,error}=await supabaseClient.rpc(
+      'submit_student_assessment_attempt',
+      {
+        p_access_code:state.session.accessCode,
+        p_attempt_id:state.attemptId,
+        p_response_data:response
+      }
+    );
+
+    if(!isActiveStudentStructuredAssessment(state))return;
+    const result=studentStructuredAssessmentResult(data);
+
+    if(error||!result?.success){
+      state.submitting=false;
+      if(saveButton){saveButton.disabled=false;saveButton.textContent='Submit Assessment';}
+      setStudentStructuredAssessmentSaveStatus(
+        'Submission could not be confirmed. Please keep this window open and try again.'
+      );
+      alert((automatic?'Automatic finalisation failed: ':'Submission failed: ')+
+        (error?.message||'The server did not confirm submission.'));
+      return;
+    }
+
+    stopStudentStructuredAssessment();
+    closeModal();
+
+    await loadStudentPortalActivities();
+    if(!isCurrentStudentRequest(state.sessionVersion,state.session))return;
+
+    const pending=Number(result.pending_teacher_marks)||0;
+    const score=Number(result.objective_score)||0;
+    const possible=Number(result.objective_possible_marks)||0;
+    const expired=result.status==='expired';
+
+    openModal(
+      expired?'Time Expired — Assessment Finalised':'Assessment Submitted',
+      `<div class="notice">
+        <strong>${expired?'Your time expired. Your last saved answers have been submitted.':'Your assessment was submitted successfully.'}</strong>
+      </div>
+      <div class="card" style="box-shadow:none;border:1px solid #e1e6ee">
+        <p><strong>Objective score:</strong> ${score} / ${possible}</p>
+        <p><strong>Total assessment marks:</strong> ${Number(result.total_marks)||0}</p>
+        <p><strong>Unanswered questions:</strong> ${Number(result.unanswered_count)||0}</p>
+        <p><strong>Descriptive marks awaiting teacher:</strong> ${pending}</p>
+      </div>
+      <div class="notice">Academic marks and classroom reward points are separate. Any required descriptive marking will be completed by your teacher.</div>`,
+      ()=>closeModal(),
+      'Close',
+      true
+    );
+  }catch(error){
+    if(!isActiveStudentStructuredAssessment(state))return;
+    state.submitting=false;
+    if(saveButton){saveButton.disabled=false;saveButton.textContent='Submit Assessment';}
+    setStudentStructuredAssessmentSaveStatus('Submission result is uncertain. Check your activity history before retrying.');
+    alert('The submission result could not be confirmed: '+(error?.message||String(error))+
+      '. Please check your activity history before attempting another submission.');
+  }
+}
+
+async function autosaveStudentStructuredAssessment(){
+  const state=studentStructuredAssessmentState;
+  if(!isActiveStudentStructuredAssessment(state)||state.submitting||state.autosaveInFlight||!state.dirty)return;
+  if(Date.now()+state.serverOffset>=state.expiresAtMs){
+    await submitStudentStructuredAssessment(true);
+    return;
+  }
+
+  const snapshot=studentStructuredAssessmentSnapshot(state);
+  const snapshotText=JSON.stringify(snapshot);
+  state.autosaveInFlight=true;
+  studentStructuredAssessmentSaving=true;
+  setStudentStructuredAssessmentSaveStatus('Saving your answers...');
+
+  let needsFinalization=false;
+  const promise=(async()=>{
+    try{
+      const {data,error}=await supabaseClient.rpc(
+        'autosave_student_assessment_attempt',
+        {
+          p_access_code:state.session.accessCode,
+          p_attempt_id:state.attemptId,
+          p_response_data:snapshot
+        }
+      );
+      if(!isActiveStudentStructuredAssessment(state))return;
+      const result=studentStructuredAssessmentResult(data);
+
+      if(error){
+        setStudentStructuredAssessmentSaveStatus('Save failed — your changes are not yet confirmed as saved.');
+        return;
+      }
+      if(result?.needs_finalization){
+        needsFinalization=true;
+        return;
+      }
+      if(!result?.success){
+        setStudentStructuredAssessmentSaveStatus('Save not confirmed. Retrying automatically.');
+        return;
+      }
+
+      state.lastSavedSnapshot=snapshotText;
+      state.dirty=JSON.stringify(studentStructuredAssessmentSnapshot(state))!==snapshotText;
+      setStudentStructuredAssessmentSaveStatus(state.dirty?
+        'New changes are waiting to be saved.':'All changes saved.');
+    }catch(error){
+      if(isActiveStudentStructuredAssessment(state))
+        setStudentStructuredAssessmentSaveStatus('Connection issue — your latest changes are not confirmed as saved.');
+    }finally{
+      state.autosaveInFlight=false;
+      studentStructuredAssessmentSaving=false;
+      state.autosavePromise=null;
+    }
+  })();
+
+  state.autosavePromise=promise;
+  await promise;
+  if(needsFinalization&&isActiveStudentStructuredAssessment(state)){
+    await submitStudentStructuredAssessment(true);
+  }
+}
+
+function tickStudentStructuredAssessment(){
+  const state=studentStructuredAssessmentState;
+  if(!isActiveStudentStructuredAssessment(state))return;
+
+  const remaining=state.expiresAtMs-(Date.now()+state.serverOffset);
+  const timer=document.getElementById('studentStructuredAssessmentTimer');
+  if(timer){
+    const seconds=Math.max(0,Math.ceil(remaining/1000));
+    const minutes=Math.floor(seconds/60);
+    timer.textContent=String(minutes).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+    timer.classList.toggle('warning',seconds<=300&&seconds>0);
+    timer.classList.toggle('expired',seconds===0);
+  }
+
+  const warnings=[
+    [300,'5 minutes remaining. Please review your answers.'],
+    [120,'2 minutes remaining. Please review your answers.'],
+    [60,'1 minute remaining. Please finish your answers.'],
+    [30,'30 seconds remaining.'],
+    [10,'10 seconds remaining.']
+  ];
+  for(const [threshold,message] of warnings){
+    if(remaining<=threshold*1000&&remaining>0&&!state.warned.has(threshold)){
+      state.warned.add(threshold);
+      alert(message);
+    }
+  }
+
+  if(remaining<=0&&!state.expiryTriggered){
+    state.expiryTriggered=true;
+    setStudentStructuredAssessmentSaveStatus('Time expired. Finalising the last server-saved answers...');
+    submitStudentStructuredAssessment(true);
+  }
+}
+
+async function openStudentStructuredAssessment(activity,session,version,refreshWarning=''){
+  if(!isCurrentStudentRequest(version,session))return;
+  stopStudentStructuredAssessment();
+
+  const operationVersion=studentStructuredAssessmentOperationVersion;
+  const {data,error}=await supabaseClient.rpc(
+    'start_student_assessment_attempt',
+    {p_access_code:session.accessCode,p_activity_id:activity.id}
+  );
+  if(!isCurrentStudentRequest(version,session)||
+     operationVersion!==studentStructuredAssessmentOperationVersion)return;
+
+  if(error){
+    alert('Could not start this assessment: '+error.message);
+    return;
+  }
+
+  const result=studentStructuredAssessmentResult(data);
+  if(result?.needs_finalization&&result.attempt_id){
+    const {data:finalData,error:finalError}=await supabaseClient.rpc(
+      'submit_student_assessment_attempt',
+      {p_access_code:session.accessCode,p_attempt_id:result.attempt_id,p_response_data:null}
+    );
+    if(!isCurrentStudentRequest(version,session)||
+       operationVersion!==studentStructuredAssessmentOperationVersion)return;
+    const finalResult=studentStructuredAssessmentResult(finalData);
+    if(finalError||!finalResult?.success){
+      alert('This assessment has expired, but finalisation could not be confirmed. Please contact your teacher.');
+      return;
+    }
+    await loadStudentPortalActivities();
+    if(!isCurrentStudentRequest(version,session))return;
+    openModal(
+      'Assessment Time Expired',
+      '<div class="notice">Your previous attempt has expired. Your last server-saved answers have been finalised.</div><p>Your teacher can review any descriptive answers that require marking.</p>',
+      ()=>closeModal(),'Close',true
+    );
+    return;
+  }
+
+  if(!result?.success||!result.attempt_id||
+     !Array.isArray(result.assessment_data?.questions)){
+    alert('The assessment questions could not be retrieved. Please contact your teacher.');
+    return;
+  }
+
+  const questions=result.assessment_data.questions;
+  const sections=Array.isArray(result.assessment_data.sections)?result.assessment_data.sections:[];
+  const savedAnswers=Array.isArray(result.response_data?.answers)?result.response_data.answers:[];
+  const answers={};
+  for(const item of savedAnswers){
+    if(item&&typeof item.questionId==='string'&&Object.prototype.hasOwnProperty.call(item,'answer'))
+      answers[item.questionId]=item.answer;
+  }
+
+  const serverTime=Date.parse(result.server_time);
+  const expiresAt=Date.parse(result.expires_at);
+  if(!Number.isFinite(serverTime)||!Number.isFinite(expiresAt)){
+    alert('The assessment timer could not be verified. Please contact your teacher.');
+    return;
+  }
+
+  const state={
+    session,
+    sessionVersion:version,
+    operationVersion,
+    activityId:activity.id,
+    attemptId:result.attempt_id,
+    attemptNumber:result.attempt_number,
+    attemptLimit:result.attempt_limit,
+    title:result.title||activity.title,
+    instructions:result.instructions||activity.instructions||'',
+    points:result.points??activity.points,
+    questions,
+    sections,
+    answers,
+    expiresAtMs:expiresAt,
+    serverOffset:serverTime-Date.now(),
+    warned:new Set(),
+    dirty:false,
+    lastSavedSnapshot:'',
+    autosaveInFlight:false,
+    autosavePromise:null,
+    submitting:false,
+    expiryTriggered:false
+  };
+  state.lastSavedSnapshot=JSON.stringify(studentStructuredAssessmentSnapshot(state));
+  studentStructuredAssessmentState=state;
+
+  renderStudentStructuredAssessment(state);
+  if(refreshWarning){
+    const body=document.getElementById('studentStructuredAssessmentRoot');
+    if(body){
+      const warning=document.createElement('div');
+      warning.className='notice';
+      warning.textContent=refreshWarning;
+      body.prepend(warning);
+    }
+  }
+
+  tickStudentStructuredAssessment();
+  studentStructuredAssessmentCountdownTimer=setInterval(tickStudentStructuredAssessment,1000);
+  studentStructuredAssessmentAutosaveTimer=setInterval(autosaveStudentStructuredAssessment,10000);
+}
+
 async function openStudentActivity(id) {
   let a = findStudentActivity(id);
   if (!a) return;
@@ -4399,6 +7752,16 @@ async function openStudentActivity(id) {
     a.record_status === 'scored' &&
     a.points_awarded !== null &&
     a.points_awarded !== undefined;
+
+  if (a.type === 'live_assessment') {
+    await openStudentLiveAssessment(a, session, version, refreshWarning);
+    return;
+  }
+
+  if (a.type === 'structured_assessment') {
+    await openStudentStructuredAssessment(a, session, version, refreshWarning);
+    return;
+  }
 
   openModal(
     submitted ? 'Your Submission' : a.title,
@@ -4507,7 +7870,8 @@ async function openStudentActivity(id) {
 }
 
 function studentPortalLogout(){
-  // Stop background message checks before clearing the previous student's session.
+  // Stop assessment and background work before clearing the previous student's session.
+  stopStudentStructuredAssessment();
   stopStudentMessageAutoRefresh();
   stopStudentActivityAutoRefresh();
   // Invalidate any in-flight request before clearing the previous student's data.
