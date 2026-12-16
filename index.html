@@ -5251,11 +5251,12 @@ async function reviewActivitySubmission(recordId,activityId){
        const notesInput=document.getElementById('activityNotes')?.value??'';
        const notes=notesInput.trim();
 
+       let gradeRecordId=r.id;
+
        if(isAssessment){
          const currentGrading=r.grading_data||{};
          const currentQuestions=Array.isArray(currentGrading.questions)?currentGrading.questions:[];
-         let descriptiveTotal=0;
-         const updatedQuestions=currentQuestions.map(item=>({...item}));
+         const descriptiveMarks=[];
 
          for(let i=0;i<descriptiveQuestions.length;i++){
            const q=descriptiveQuestions[i];
@@ -5265,47 +5266,56 @@ async function reviewActivitySubmission(recordId,activityId){
              alert('Enter a whole-number mark from 0 to '+Number(q.marks)+' for Descriptive Question '+(i+1)+'.');
              return;
            }
-           descriptiveTotal+=mark;
-           const feedback=document.getElementById('descriptiveFeedback'+i)?.value.trim()||null;
-           const entry=updatedQuestions.find(item=>item.questionId===q.id);
-           if(!entry){
-             alert('The grading record for a descriptive question is missing. No grade was submitted.');
+           if(!currentQuestions.some(item=>item.questionId===q.id&&item.format==='Descriptive')){
+             alert('The grading record for a descriptive question is missing or does not match. No grade was submitted.');
              return;
            }
-           entry.awardedMarks=mark;
-           entry.markingStatus='teacher_marked';
-           entry.feedback=feedback;
+           descriptiveMarks.push({
+             questionId:q.id,
+             awardedMarks:mark,
+             feedback:document.getElementById('descriptiveFeedback'+i)?.value.trim()||null
+           });
          }
 
-         const objectiveScore=Number(currentGrading.objectiveScore||0);
-         score=objectiveScore+descriptiveTotal;
-         if(!Number.isInteger(score)||score<0||score>a.points){
-           alert('The calculated final score is outside the activity maximum. No grade was submitted.');
+         if(!r.structured_attempt_id||!descriptiveMarks.length){
+           alert('The selected structured-assessment attempt or its descriptive marks are missing. No grade was submitted.');
            return;
          }
 
-         const updatedGrading={
-           ...currentGrading,
-           questions:updatedQuestions,
-           pendingTeacherMarks:0,
-           gradingStatus:'teacher_marked_pending_points'
-         };
-
-         const {error:saveMarksError}=await supabaseClient
-           .from('student_activity_records')
-           .update({grading_data:updatedGrading})
-           .eq('id',r.id)
-           .eq('teacher_id',requestedTeacherId);
-
+         const {data:markResult,error:markError}=await supabaseClient.rpc(
+           'mark_structured_assessment_attempt',
+           {p_attempt_id:r.structured_attempt_id,p_marks:descriptiveMarks}
+         );
          if(!isCurrentTeacherSession()){
-           alert('Your teacher session changed while saving descriptive marks. Verify the submission before grading.');
+           alert('Your teacher session changed while saving descriptive marks. Reopen the assessment and verify its marking status before continuing.');
            return;
          }
-         if(saveMarksError){
-           alert('Descriptive marks could not be saved: '+saveMarksError.message+'. No final grade or points were submitted.');
+         if(markError){
+           alert('Descriptive marks could not be saved: '+markError.message+'. No final grade or classroom points were submitted.');
            return;
          }
-       }else if(
+         if(!markResult||markResult.success!==true||!markResult.finalization){
+           alert('The server did not confirm structured-assessment marking and finalization. No classroom points were submitted.');
+           return;
+         }
+
+         const finalization=markResult.finalization;
+         if(finalization.selection_status!=='selected'||
+            finalization.selected_attempt_id!==r.structured_attempt_id||
+            !finalization.official_record_id){
+           closeModal();
+           await monitorActivity(activityId);
+           alert('The descriptive marks were saved successfully. However, this attempt is not yet the selected official result. The assessment score and classroom points have not been submitted. Complete any remaining attempt marking, then review the official result.');
+           return;
+         }
+
+         score=Number(finalization.final_marks);
+         gradeRecordId=finalization.official_record_id;
+         if(!Number.isInteger(score)||score<0||score>a.points){
+           alert('The finalized structured-assessment score is outside the activity maximum. No classroom points were submitted.');
+           return;
+         }
+       }       }else if(
          scoreInput===''||
          !Number.isFinite(score)||
          !Number.isInteger(score)||
@@ -5329,7 +5339,7 @@ async function reviewActivitySubmission(recordId,activityId){
          request=savePendingActivityGradeRequest({
            id:requestId,
            teacherId:requestedTeacherId,
-           recordId:r.id,
+           recordId:gradeRecordId,
            activityId:a.id,
            score:score,
            notes:notes||null,
