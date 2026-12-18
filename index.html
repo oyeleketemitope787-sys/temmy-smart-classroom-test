@@ -839,7 +839,7 @@ html[dir="rtl"] .menu{right:auto;left:0}
     <div class="premium-section-heading">
       <div>
         <h2>Archived Classes</h2>
-        <div class="small">Archived classes are hidden from active class management. Restore them whenever needed. Permanent deletion is not offered here, to protect related records.</div>
+        <div class="small">Archived classes are hidden from active class management. Restore them whenever needed, or permanently delete them and their related Temmy Smart Classroom records.</div>
       </div>
     </div>
     <div id="archivedClassCards" class="classes-grid" style="margin-top:14px"></div>
@@ -5711,6 +5711,7 @@ function renderClasses(){
       <button type="button" class="btn menu-btn" aria-label="Archived class options" onclick="toggleMenu('archivedClassMenu-${esc(c.id)}')">⋮</button>
       <span class="menu hidden" id="archivedClassMenu-${esc(c.id)}">
        <button type="button" onclick="closeAllMenus();restoreCloudClass('${esc(c.id)}')">↩ Restore</button>
+       <button type="button" class="danger" onclick="closeAllMenus();permanentlyDeleteCloudClass('${esc(c.id)}')">🗑 Permanently Delete</button>
       </span>
      </span>
     </div>
@@ -5888,6 +5889,96 @@ async function restoreCloudClass(classId){
  if(!refreshed)return alert('The class was restored, but the class list did not refresh. Refresh the page to verify it.');
  renderAll();
  alert('Class restored successfully.');
+}
+
+async function permanentlyDeleteCloudClass(classId){
+ const cls=cloudArchivedClasses.find(c=>c.id===classId);
+ if(!cls)return alert('This archived class is no longer available. Refresh your classes and try again.');
+
+ const requestedTeacherId=authSession?.user?.id;
+ const requestedAuthRevision=authStateRevision;
+ if(!requestedTeacherId)return showTab('account');
+
+ const isCurrentSession=()=>authSession?.user?.id===requestedTeacherId&&authStateRevision===requestedAuthRevision;
+
+ openModal(
+  'Permanently Delete Class',
+  `<div class="notice" style="border-color:#e6bcbc;background:#fff0f0">
+    <strong>This action cannot be undone.</strong>
+    <p>Permanently deleting this class will remove its students and all related class records from Temmy Smart Classroom.</p>
+    <p>To confirm, type the exact class name:</p>
+    <strong>${esc(cls.name)}</strong>
+   </div>
+   <div class="formrow">
+    <label for="permanentDeleteClassConfirmation">Confirm class name</label>
+    <input id="permanentDeleteClassConfirmation" autocomplete="off" placeholder="Type the exact class name">
+   </div>`,
+  async()=>{
+   if(!isCurrentSession()){
+    closeModal();
+    return alert('Your teacher session has changed. Sign in again before attempting permanent deletion.');
+   }
+
+   const confirmation=document.getElementById('permanentDeleteClassConfirmation')?.value??'';
+   if(confirmation!==cls.name){
+    return alert('The class name does not match. Type the exact class name to confirm deletion.');
+   }
+
+   const saveButton=document.getElementById('modalSave');
+   if(saveButton)saveButton.disabled=true;
+
+   let rpcResponse;
+   try{
+    rpcResponse=await supabaseClient.rpc(
+     'permanently_delete_archived_class',
+     {
+      p_class_id:classId,
+      p_confirmation:confirmation
+     }
+    );
+   }catch(requestError){
+    if(!isCurrentSession()){
+     closeModal();
+     return alert('Your teacher session changed while deletion was processing. Sign in again and verify the class status before retrying.');
+    }
+    if(saveButton)saveButton.disabled=false;
+    return alert('The deletion request could not be completed: '+(requestError?.message||String(requestError)));
+   }
+
+   const {data:result,error}=rpcResponse||{};
+
+   if(!isCurrentSession()){
+    closeModal();
+    return alert('Your teacher session changed while deletion was processing. Sign in again and refresh your classes to verify the result before retrying.');
+   }
+
+   if(error){
+    if(saveButton)saveButton.disabled=false;
+    return alert('Could not permanently delete the class: '+error.message);
+   }
+
+   if(!result?.success){
+    if(saveButton)saveButton.disabled=false;
+    return alert('The database did not confirm permanent deletion. Refresh your classes and verify the class status before retrying.');
+   }
+
+   closeModal();
+
+   const refreshed=await loadCloudClasses();
+
+   if(!isCurrentSession()){
+    return alert('The class was permanently deleted, but your teacher session changed before the class list refreshed. Sign in again and refresh your classes.');
+   }
+
+   if(!refreshed){
+    return alert('The class was permanently deleted, but the class list did not refresh. Refresh the page to verify.');
+   }
+
+   renderAll();
+   alert('Class "'+cls.name+'" and its related Temmy Smart Classroom records were permanently deleted.');
+  },
+  'Permanently Delete'
+ );
 }
 
 function showCloudStatus(msg,isError){const el=document.getElementById('cloudStatus');if(!el)return;el.style.display='block';el.textContent=msg;el.style.background=isError?'#fff0f0':'#eef7ff';el.style.borderColor=isError?'#e6bcbc':'#c8def4';}
