@@ -1636,12 +1636,7 @@ function renderStudents(){
             <td class="points">${Number(s.spendablePoints??s.points)||0}</td>
             <td>${status}
               <span class="menu-wrap">
-                <button class="btn menu-btn" onclick="toggleMenu('studentMenu_${s.id}')">...</button>
-                <span id="studentMenu_${s.id}" class="menu hidden">
-                  <button onclick="openStudentCode('${esc(s.id)}');closeAllMenus()">${tr('generateAccessCode')}</button>
-                  <button onclick="editStudent('${esc(s.id)}');closeAllMenus()">${tr('editStudent')}</button>
-                  <button class="menu-danger" onclick="deactivateStudent('${esc(s.id)}');closeAllMenus()">${tr('deactivateStudent')}</button>
-                </span>
+                <button class="btn menu-btn" onclick="toggleStudentMenu('${esc(s.id)}',this)">...</button>
               </span>
             </td>
           </tr>`;
@@ -1686,36 +1681,81 @@ async function deactivateStudent(id){
  if(error)return alert('Could not deactivate student: '+error.message);
  await loadCloudClasses();if(!isCurrentTeacherSession())return;showTab('students');
 }
- async function openStudentCode(id){
+async function showStudentCode(id, copyToClipboard=false){
   const requestedTeacherId=authSession?.user?.id;
   const requestedAuthRevision=authStateRevision;
   const isRequestedSession=()=>authSession?.user?.id===requestedTeacherId&&authStateRevision===requestedAuthRevision;
   if(!requestedTeacherId)return showTab('account');
 
   const cls=current();
-  if(!cls||!cls.id)return;
+  if(!cls?.id)return;
   const student=cls.students.find(s=>s.id===id);
   if(!student)return;
 
   const {data:rows,error}=await supabaseClient.rpc(
-    'generate_student_access_code',
+    'get_student_access_code',
     {p_student_id:id}
   );
 
-  if(error){
-    if(isRequestedSession())alert('Unable to generate the student access code: '+error.message);
-    return;
-  }
-
-  // The RPC may have rotated the code. Never display it in a different teacher session.
   if(!isRequestedSession()){
-    alert('The student access code may have been regenerated, but the teacher session changed before it could be shown. Sign in again and verify the student before generating another code.');
+    alert('Your teacher session changed while retrieving the code. Sign in again and retry.');
     return;
   }
 
-  const accessCode=rows?.[0]?.student_code;
-  if(!accessCode){
-    alert('No student access code was returned.');
+  if(error){
+    alert('Unable to retrieve the existing student access code: '+error.message);
+    return;
+  }
+
+  const result=rows?.[0];
+  if(!result){
+    alert('No student access record was returned.');
+    return;
+  }
+
+  if(result.recoverable!==true||!result.access_code){
+    alert('This student has an existing access code that cannot be displayed or copied. Use Generate Code only if you intend to replace that code.');
+    return;
+  }
+
+  const accessCode=result.access_code;
+
+  if(copyToClipboard){
+    openModal(
+      'Copy Student Access Code',
+      `<div class="notice">
+        <strong>${esc(student.name)}</strong>
+        <br><br>
+        This is the existing access code. It has not been regenerated.
+      </div>
+      <div style="margin-top:16px;padding:20px;border:2px dashed #c99700;border-radius:12px;text-align:center;background:#fffaf0">
+        <div class="small">Student Access Code</div>
+        <div style="font-size:28px;font-weight:800;letter-spacing:3px;margin-top:8px">${esc(accessCode)}</div>
+      </div>
+      <button type="button" class="btn" id="copyExistingStudentCodeButton" style="margin-top:14px;width:100%">Copy Code</button>`,
+      closeModal,
+      'Done',
+      true
+    );
+
+    document.getElementById('copyExistingStudentCodeButton')?.addEventListener('click',async()=>{
+      if(!isRequestedSession()){
+        alert('Your teacher session changed. Sign in again before copying this code.');
+        return;
+      }
+      try{
+        if(!navigator.clipboard?.writeText)throw new Error('Clipboard access is unavailable. Use Show Code to copy it manually.');
+        const copyPromise=navigator.clipboard.writeText(accessCode);
+        await copyPromise;
+        if(!isRequestedSession()){
+          alert('The code was copied, but your teacher session changed. Sign in again before continuing.');
+          return;
+        }
+        alert('The existing student access code has been copied. It has not been changed.');
+      }catch(error){
+        alert('Could not copy the code: '+error.message);
+      }
+    });
     return;
   }
 
@@ -1724,19 +1764,77 @@ async function deactivateStudent(id){
     `<div class="notice">
       <strong>${esc(student.name)}</strong>
       <br><br>
-      A new access code has been generated.
-      The previous code is no longer valid.
+      This is the student's existing access code. It has not been regenerated.
     </div>
     <div style="margin-top:16px;padding:20px;border:2px dashed #c99700;border-radius:12px;text-align:center;background:#fffaf0">
       <div class="small">Student Access Code</div>
       <div style="font-size:32px;font-weight:800;letter-spacing:4px;margin-top:8px">${esc(accessCode)}</div>
     </div>
-    <div class="footer-note" style="margin-top:14px">Give this code to the student. Keep it private.</div>`,
+    <div class="footer-note" style="margin-top:14px">Keep this code private and share it only with the student.</div>`,
     closeModal,
     'Done',
     true
   );
 }
+
+async function copyStudentCode(id){
+  return showStudentCode(id,true);
+}
+
+async function generateStudentCode(id){
+  const requestedTeacherId=authSession?.user?.id;
+  const requestedAuthRevision=authStateRevision;
+  const isRequestedSession=()=>authSession?.user?.id===requestedTeacherId&&authStateRevision===requestedAuthRevision;
+  if(!requestedTeacherId)return showTab('account');
+
+  const cls=current();
+  if(!cls?.id)return;
+  const student=cls.students.find(s=>s.id===id);
+  if(!student)return;
+
+  if(!confirm(
+    `Generate a replacement access code for ${student.name}?\n\nThe existing code will stop working.`
+  )||!isRequestedSession())return;
+
+  const {data:rows,error}=await supabaseClient.rpc(
+    'regenerate_student_access_code',
+    {p_student_id:id}
+  );
+
+  if(!isRequestedSession()){
+    alert('The code may have been regenerated, but your teacher session changed before it could be displayed. Sign in again and verify the student before generating another code.');
+    return;
+  }
+
+  if(error){
+    alert('Unable to generate a replacement student access code: '+error.message);
+    return;
+  }
+
+  const accessCode=rows?.[0]?.access_code;
+  if(!accessCode){
+    alert('No replacement access code was returned. Verify the student before trying again.');
+    return;
+  }
+
+  openModal(
+    'Student Access Code',
+    `<div class="notice">
+      <strong>${esc(student.name)}</strong>
+      <br><br>
+      A replacement access code has been generated. The previous code is no longer valid.
+    </div>
+    <div style="margin-top:16px;padding:20px;border:2px dashed #c99700;border-radius:12px;text-align:center;background:#fffaf0">
+      <div class="small">New Student Access Code</div>
+      <div style="font-size:32px;font-weight:800;letter-spacing:4px;margin-top:8px">${esc(accessCode)}</div>
+    </div>
+    <div class="footer-note" style="margin-top:14px">Give this new code to the student. Keep it private.</div>`,
+    closeModal,
+    'Done',
+    true
+  );
+}
+
 function setScope(next){scope=next;selectedIds=[];['Individual','Multiple','All'].forEach(x=>{const id='scope'+x;document.getElementById(id).classList.toggle('active',x.toLowerCase()===next)});renderAwardStudents()}
 function renderAwardStudents(){
   const cls=current();
@@ -5638,7 +5736,50 @@ function renderHistory(){const box=document.getElementById('recentHistory'),list
 function openModal(title,body,fn,buttonText='Save',hideCancel=false){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=body;const saveButton=document.getElementById('modalSave');saveButton.textContent=buttonText;saveButton.onclick=fn;saveButton.disabled=false;saveButton.style.display='';const cancelBtn=document.querySelector('#modal .formactions .btn:not(#modalSave)');if(cancelBtn)cancelBtn.style.display=hideCancel?'none':'';document.getElementById('modal').classList.remove('hidden')}function closeModal(){document.getElementById('modal').classList.add('hidden');document.querySelector('#modal .modalbox')?.classList.remove('assessment-builder-modal');const saveButton=document.getElementById('modalSave');if(saveButton){saveButton.style.display='';saveButton.disabled=false}}
 function closeAllMenus(){document.querySelectorAll('.menu').forEach(m=>m.classList.add('hidden'))}
 function toggleMenu(id){const target=document.getElementById(id);if(!target)return;const wasHidden=target.classList.contains('hidden');closeAllMenus();if(wasHidden)target.classList.remove('hidden')}
+window.toggleStudentMenu = function(id,button){
+  if(!button||!id)return;
+  let menu=document.getElementById('studentFloatingMenu');
+  const wasOpen=menu&&!menu.classList.contains('hidden');
+  const sameStudent=wasOpen&&menu.dataset.studentId===id;
+  closeAllMenus();
+  if(sameStudent)return;
+  if(!menu){
+    menu=document.createElement('div');
+    menu.id='studentFloatingMenu';
+    menu.className='menu menu-wrap student-floating-menu hidden';
+    document.body.appendChild(menu);
+  }
+  menu.dataset.studentId=id;
+  const safeId=esc(id);
+  const t=key=>window.TemmyI18n?.t('students.'+key)||key;
+  menu.innerHTML=
+    `<button onclick="showStudentCode('${safeId}');closeAllMenus()">Show Code</button>`+
+    `<button onclick="copyStudentCode('${safeId}');closeAllMenus()">Copy Code</button>`+
+    `<button onclick="generateStudentCode('${safeId}');closeAllMenus()">Generate Code</button>`+
+    `<button onclick="editStudent('${safeId}');closeAllMenus()">${esc(t('editStudent'))}</button>`+
+    `<button class="menu-danger" onclick="deactivateStudent('${safeId}');closeAllMenus()">${esc(t('deactivateStudent'))}</button>`;
+  menu.style.position='fixed';
+  menu.style.zIndex='1000';
+  menu.style.minWidth='190px';
+  menu.style.maxWidth='min(260px, calc(100vw - 16px))';
+  menu.style.maxHeight='min(70vh, 360px)';
+  menu.style.overflowY='auto';
+  const rect=button.getBoundingClientRect();
+  const width=Math.min(260,window.innerWidth-16);
+  const left=Math.max(8,Math.min(rect.right-width,window.innerWidth-width-8));
+  menu.style.left=left+'px';
+  menu.style.right='auto';
+  const estimatedHeight=Math.min(150,window.innerHeight-16);
+  const below=rect.bottom+4;
+  const top=below+estimatedHeight<=window.innerHeight-8
+    ?below
+    :Math.max(8,rect.top-estimatedHeight-4);
+  menu.style.top=top+'px';
+  menu.classList.remove('hidden');
+};
 document.addEventListener('click',e=>{if(!e.target.closest('.menu-wrap'))closeAllMenus()});
+window.addEventListener('scroll',closeAllMenus,true);
+window.addEventListener('resize',closeAllMenus);
 
 function openCreateClass(){
  const requestedTeacherId=authSession?.user?.id,requestedAuthRevision=authStateRevision;
