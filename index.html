@@ -26,7 +26,14 @@
 
 
 /* Student Avatar Library */
-.student-avatar-welcome{display:flex;align-items:center;gap:12px;margin-top:12px}
+.student-avatar-welcome{display:flex;align-items:center;gap:14px;margin-top:12px}
+.student-avatar-name{font-size:18px;font-weight:800;color:#183b6b}
+.student-avatar-details>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;font-weight:800;color:#183b6b;padding:2px 0}
+.student-avatar-details>summary::-webkit-details-marker{display:none}
+.student-avatar-details>summary:after{content:'＋';font-size:20px;color:#2457a6}
+.student-avatar-details[open]>summary:after{content:'−'}
+.student-avatar-details>summary:focus-visible{outline:3px solid #8bb7f0;outline-offset:4px;border-radius:6px}
+.student-avatar-details-content{padding-top:12px}
 .student-avatar-image{width:64px;height:64px;flex:0 0 64px;object-fit:cover;border-radius:50%;border:2px solid #dce6f5;background:#eef4fc}
 .student-avatar-placeholder{display:grid;place-items:center;width:64px;height:64px;flex:0 0 64px;border-radius:50%;background:#eef4fc;border:2px solid #dce6f5;color:#2457a6;font-size:25px}
 .student-avatar-panel{margin-top:16px;padding:20px;border:1px solid #e5ebf4;border-radius:18px;background:#fff}
@@ -7258,22 +7265,19 @@ function getSafeStudentAvatarPath(value){
   return path;
 }
 
-function renderStudentAvatarWelcome(){
+function renderStudentAvatarWelcome(fullName){
   const state=studentAvatarState;
   const avatars=Array.isArray(state?.avatars)?state.avatars:[];
   const selected=avatars.find(a=>a.id===state?.selected_avatar_id);
   const path=getSafeStudentAvatarPath(selected?.asset_path);
   const visual=path
-    ? `<img class="student-avatar-image" src="${esc(path)}" alt="Selected student avatar">`
+    ? `<img class="student-avatar-image" src="${esc(path)}" alt="">`
     : '<div class="student-avatar-placeholder" aria-hidden="true">★</div>';
 
   return `
     <div class="student-avatar-welcome">
       ${visual}
-      <div>
-        <strong>${esc(selected?.display_name||'Your learning profile')}</strong>
-        <div class="small">${selected?'Your selected avatar':'Choose an avatar to personalise your profile.'}</div>
-      </div>
+      <strong class="student-avatar-name">${esc(fullName||'Student')}</strong>
     </div>`;
 }
 
@@ -7390,33 +7394,16 @@ async function saveStudentAvatarSelection(avatarId){
 function renderStudentAvatarPanel(){
   const avatars=Array.isArray(studentAvatarState?.avatars)
     ?studentAvatarState.avatars:[];
+  let content='';
   if(studentAvatarLoadStatus==='loading'){
-    return `
-      <section class="student-avatar-panel">
-        <h3>⭐ My Avatar</h3>
-        <div class="empty" role="status">Loading your avatar collection...</div>
-      </section>`;
-  }
-  if(studentAvatarLoadStatus==='error'){
-    return `
-      <section class="student-avatar-panel">
-        <h3>⭐ My Avatar</h3>
-        <div class="empty" role="status">Your avatars could not be loaded. Please try again.</div>
-        <button type="button" class="btn" onclick="loadStudentAvatarState()">Retry</button>
-      </section>`;
-  }
-  if(!avatars.length){
-    return `
-      <section class="student-avatar-panel">
-        <h3>⭐ My Avatar</h3>
-        <div class="empty">The avatar collection is being prepared. Please check again later.</div>
-      </section>`;
-  }
-
-  return `
-    <section class="student-avatar-panel">
-      <h3>⭐ Choose Your Avatar</h3>
-      <p class="small">Select an avatar for your student profile.</p>
+    content='<div class="empty" role="status">Loading your avatar collection...</div>';
+  }else if(studentAvatarLoadStatus==='error'){
+    content='<div class="empty" role="status">Your avatars could not be loaded. Please try again.</div><button type="button" class="btn" onclick="loadStudentAvatarState()">Retry</button>';
+  }else if(!avatars.length){
+    content='<div class="empty">The avatar collection is being prepared. Please check again later.</div>';
+  }else{
+    content=`
+      <p class="small">Choose a picture for your profile.</p>
       <div class="student-avatar-grid">
         ${avatars.map(avatar=>{
           const path=getSafeStudentAvatarPath(avatar.asset_path);
@@ -7428,16 +7415,24 @@ function renderStudentAvatarPanel(){
               class="student-avatar-option${selected?' selected':''}"
               ${validId?`onclick="saveStudentAvatarSelection('${avatar.id}')"`:''}
               ${selected?'aria-pressed="true"':'aria-pressed="false"'}
+              aria-label="${esc(avatar.display_name||'Avatar')}${selected?', currently selected':''}"
               ${path&&validId&&!studentAvatarSaving?'':'disabled'}>
               ${path
                 ?`<img src="${esc(path)}" alt="">`
                 :'<span class="student-avatar-placeholder" aria-hidden="true">★</span>'}
               <strong>${esc(avatar.display_name||'Avatar')}</strong>
-              ${selected?'<span class="small">Selected</span>':''}
+              ${selected?'<span class="small">✓ Selected</span>':''}
             </button>`;
         }).join('')}
       </div>
-      <div id="studentAvatarMessage" class="small" role="status" aria-live="polite">${studentAvatarSaving?'Saving your avatar...':''}</div>
+      <div id="studentAvatarMessage" class="small" role="status" aria-live="polite">${studentAvatarSaving?'Saving your avatar...':''}</div>`;
+  }
+  return `
+    <section class="student-avatar-panel">
+      <details class="student-avatar-details">
+        <summary><span>⭐ Change Avatar</span><span class="small">Choose a different profile picture</span></summary>
+        <div class="student-avatar-details-content">${content}</div>
+      </details>
     </section>`;
 }
 
@@ -7496,7 +7491,7 @@ function renderPortal(){
   <div class="small" style="margin-top:4px">
     Welcome, <strong>${esc(fullName)}</strong> - your learning, rewards and progress at a glance.
   </div>
-  ${renderStudentAvatarWelcome()}
+  ${renderStudentAvatarWelcome(fullName)}
 </div>
 ${renderStudentAvatarPanel()}
 <div class="notice" style="margin-top:14px;margin-bottom:0">
