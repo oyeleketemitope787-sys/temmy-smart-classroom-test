@@ -712,7 +712,7 @@ html[dir="rtl"] .menu{right:auto;left:0}
   </div>
 </header>
 <div class="wrap">
-<div class="app-shell"><aside class="app-sidebar"><nav class="nav"><button id="studentsTab" class="active" onclick="window.temmyNavigate('students')">🧑‍🎓 <span data-i18n="navigation.students">Students</span></button><button id="classesTab" onclick="window.temmyNavigate('classes')">🏫 <span data-i18n="navigation.classes">My Classes</span></button><button id="groupsTab" onclick="window.temmyNavigate('groups')">👥 <span data-i18n="navigation.groups">Groups</span></button><button id="activitiesTab" onclick="window.temmyNavigate('activities')">📚 <span data-i18n="navigation.activities">Activities</span></button><button id="awardTab" onclick="window.temmyNavigate('award')">⭐ <span data-i18n="navigation.awardPoints">Award Points</span></button><button id="marketTab" onclick="window.temmyNavigate('market')">🛒 <span data-i18n="navigation.marketplace">Marketplace</span></button><button id="purchasesTab" onclick="window.temmyNavigate('purchases')">📜 <span data-i18n="navigation.purchases">Purchases</span></button><button id="reportsTab" onclick="window.temmyNavigate('reports')">📊 <span data-i18n="navigation.reports">Reports</span></button><button id="historyTab" onclick="window.temmyNavigate('history')">👤 <span data-i18n="navigation.studentHistory">Student History</span></button><button id="portalTab" onclick="window.temmyNavigate('portal')">🎓 <span data-i18n="navigation.studentPortal">Student Portal</span></button><button id="accountTab" onclick="window.temmyNavigate('account')">👨‍🏫 <span data-i18n="navigation.teacherAccount">Teacher Account</span></button><button id="messagesTab" onclick="window.temmyNavigate('messages')">💬 <span data-i18n="navigation.messages">Messages</span></button></nav></aside><main class="app-main"><section id="students" class="workspace-page students-page">
+<div class="app-shell"><aside class="app-sidebar"><nav class="nav"><button id="studentsTab" class="active" onclick="window.temmyNavigate('students')">🧑‍🎓 <span data-i18n="navigation.students">Students</span></button><button id="classesTab" onclick="window.temmyNavigate('classes')">🏫 <span data-i18n="navigation.classes">My Classes</span></button><button id="periodsTab" onclick="window.temmyNavigate('periods')">🗓️ Academic Periods &amp; Leadership</button><button id="groupsTab" onclick="window.temmyNavigate('groups')">👥 <span data-i18n="navigation.groups">Groups</span></button><button id="activitiesTab" onclick="window.temmyNavigate('activities')">📚 <span data-i18n="navigation.activities">Activities</span></button><button id="awardTab" onclick="window.temmyNavigate('award')">⭐ <span data-i18n="navigation.awardPoints">Award Points</span></button><button id="marketTab" onclick="window.temmyNavigate('market')">🛒 <span data-i18n="navigation.marketplace">Marketplace</span></button><button id="purchasesTab" onclick="window.temmyNavigate('purchases')">📜 <span data-i18n="navigation.purchases">Purchases</span></button><button id="reportsTab" onclick="window.temmyNavigate('reports')">📊 <span data-i18n="navigation.reports">Reports</span></button><button id="historyTab" onclick="window.temmyNavigate('history')">👤 <span data-i18n="navigation.studentHistory">Student History</span></button><button id="portalTab" onclick="window.temmyNavigate('portal')">🎓 <span data-i18n="navigation.studentPortal">Student Portal</span></button><button id="accountTab" onclick="window.temmyNavigate('account')">👨‍🏫 <span data-i18n="navigation.teacherAccount">Teacher Account</span></button><button id="messagesTab" onclick="window.temmyNavigate('messages')">💬 <span data-i18n="navigation.messages">Messages</span></button></nav></aside><main class="app-main"><section id="students" class="workspace-page students-page">
 <div id="cloudStatus" class="notice" style="display:none"></div>
 <div class="workspace-heading students-heading">
   <div class="workspace-heading-copy">
@@ -863,6 +863,33 @@ html[dir="rtl"] .menu{right:auto;left:0}
       </div>
     </div>
     <div id="archivedClassCards" class="classes-grid" style="margin-top:14px"></div>
+  </div>
+</section>
+
+<section id="periods" class="hidden workspace-page periods-page">
+  <div class="workspace-heading">
+    <div class="workspace-heading-copy">
+      <span class="workspace-eyebrow">CLASS MANAGEMENT</span>
+      <h1>🗓️ Academic Periods &amp; Leadership</h1>
+      <p>Manage class academic periods, period Aggregate Points, leadership appointments and appointment history.</p>
+    </div>
+  </div>
+  <div class="card premium-content-card">
+    <div class="classes-toolbar" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <select id="academicPeriodClassSelect" class="select" aria-label="Select class for academic periods"></select>
+      <button type="button" class="btn primary" onclick="openAcademicPeriodModal()">Create Academic Period</button>
+      <button type="button" class="btn" onclick="loadAcademicPeriods()">Refresh</button>
+    </div>
+    <div id="academicPeriodStatus" class="notice" style="display:none;margin-top:12px" aria-live="polite"></div>
+    <div class="grid2" style="align-items:start;margin-top:16px">
+      <div class="card" style="box-shadow:none;border:1px solid #d9e2ef">
+        <h3>Class academic periods</h3>
+        <div id="academicPeriodList"><div class="empty">Select a class to load academic periods.</div></div>
+      </div>
+      <div id="academicPeriodDetail">
+        <div class="empty">Select an academic period to view scores and leadership.</div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -1252,9 +1279,9 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 function current(){return data.classes[data.currentClass]||null}
 function now(){return new Date().toLocaleString()}
 function showTab(tab){
-const tabs=['students','classes','groups','activities','award','market','purchases','reports','history','portal','account','messages'];
+const tabs=['students','classes','periods','groups','activities','award','market','purchases','reports','history','portal','account','messages'];
 tabs.forEach(t=>{const el=document.getElementById(t);if(el)el.classList.toggle('hidden',t!==tab);});
-const buttons=['studentsTab','classesTab','groupsTab','activitiesTab','awardTab','marketTab','purchasesTab','reportsTab','historyTab','portalTab','accountTab','messagesTab'];
+const buttons=['studentsTab','classesTab','periodsTab','groupsTab','activitiesTab','awardTab','marketTab','purchasesTab','reportsTab','historyTab','portalTab','accountTab','messagesTab'];
 buttons.forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('active');});
 const active=document.getElementById(tab+'Tab');if(active)active.classList.add('active');
 if(tab==='award')syncAwardClass();
@@ -1263,6 +1290,7 @@ if(tab==='activities')loadCloudActivities();
 if(tab==='reports')renderReports();
 if(tab==='history')syncHistorySelectors();
 if(tab==='portal')syncPortalSelectors();
+if(tab==='periods')loadAcademicPeriods();
 if(tab==='messages'){
   loadTeacherMessages();
   startTeacherMessageAutoRefresh();
@@ -9024,10 +9052,11 @@ initCloudTeacher().catch(error=>{console.error('Teacher session initialization f
   else renderLanguageControl();
 })();
 </script>
+<script src="./js/academic-periods.js"></script>
 <script type="module" src="./js/i18n.js"></script>
 <script>
 (function(){
-  const allowed=['students','classes','groups','activities','award','market','purchases','reports','history','portal','account','messages'];
+  const allowed=['students','classes','periods','groups','activities','award','market','purchases','reports','history','portal','account','messages'];
   window.temmyNavigate=function(tab){
     if(!allowed.includes(tab))return false;
     allowed.forEach(function(name){
@@ -9043,6 +9072,7 @@ initCloudTeacher().catch(error=>{console.error('Teacher session initialization f
       if(tab==='reports'&&typeof window.renderReports==='function')window.renderReports();
       if(tab==='history'&&typeof window.syncHistorySelectors==='function')window.syncHistorySelectors();
       if(tab==='portal'&&typeof window.syncPortalSelectors==='function')window.syncPortalSelectors();
+      if(tab==='periods'&&typeof window.loadAcademicPeriods==='function')window.loadAcademicPeriods();
       if(tab==='messages'){
         if(typeof window.loadTeacherMessages==='function')window.loadTeacherMessages();
         if(typeof window.startTeacherMessageAutoRefresh==='function')window.startTeacherMessageAutoRefresh();
