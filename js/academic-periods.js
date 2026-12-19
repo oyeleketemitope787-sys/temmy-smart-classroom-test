@@ -159,13 +159,13 @@ function renderAcademicPeriodDetail() {
       esc(holder.appointment_id) + '\')">End appointment</button>';
     actions += '<button type="button" class="btn" onclick="openLeadershipRoleTitleModal(\'' +
       esc(role.role_key) + '\',\'' + encodeURIComponent(role.title) + '\')">Edit title</button>';
-    return '<div class="card" style="box-shadow:none;border:1px solid #d9e2ef;margin:0">' +
+    return '<div class="card academic-period-role-card" style="box-shadow:none;border:1px solid #d9e2ef;margin:0">' +
       '<div class="summary-title"><div><h3 style="margin:0">' + esc(role.title) + '</h3><div class="small">Role key: ' +
       esc(role.role_key) + '</div></div><span class="tag ' + (holder ? 'plus' : '') + '">' +
       (holder ? 'APPOINTED' : 'VACANT') + '</span></div><div style="margin:10px 0">' +
       (holder ? '<strong>' + esc(holderName || 'Student') + '</strong><div class="small">Period Aggregate: ' +
         (Number(holder.aggregate_points) || 0) + '</div>' : '<span class="small">No current holder.</span>') +
-      '</div><div class="controls" style="margin:0">' + actions + '</div>' +
+      '</div><div class="controls academic-period-role-actions" style="margin:0">' + actions + '</div>' +
       (active && !candidates.length && !holder ? '<div class="small" style="margin-top:8px">No eligible unappointed students are available.</div>' : '') +
       (!active ? '<div class="small" style="margin-top:8px">Appointments are locked because this period is closed.</div>' : '') +
       '</div>';
@@ -180,29 +180,29 @@ function renderAcademicPeriodDetail() {
   }).join('') : '<tr><td colspan="5" class="empty">No appointments recorded yet.</td></tr>';
 
   const auditRows = auditEvents.length ? auditEvents.map(a =>
-    '<div style="padding:10px 0;border-bottom:1px solid #edf0f5"><strong>' +
+    '<div class="academic-period-audit-item" style="padding:10px 0;border-bottom:1px solid #edf0f5"><strong>' +
     esc(a.event_type || 'Event') + '</strong><div class="small">' + esc(a.reason || '') +
     '</div><div class="small">' + esc(a.created_at || '') + '</div></div>'
   ).join('') : '<div class="empty">No audit events recorded.</div>';
 
   el.innerHTML =
-    '<div class="card" style="box-shadow:none;border:1px solid #d9e2ef">' +
-      '<div class="summary-title"><div><h2 style="margin:0">' + esc(period.name) + '</h2>' +
+    '<div class="card academic-period-overview" style="box-shadow:none;border:1px solid #d9e2ef">' +
+      '<div class="summary-title academic-period-overview-heading"><div><h2 style="margin:0">' + esc(period.name) + '</h2>' +
       '<div class="small">' + esc(period.start_date) + ' — ' + esc(period.end_date) + '</div>' +
       '<div class="small">' + students.length + ' student record(s) • ' + activeAppointments.length + ' active leadership appointment(s)</div></div>' +
       '<div class="controls" style="margin:0"><span class="tag ' + (active ? 'plus' : '') + '">' +
       (active ? 'ACTIVE PERIOD' : 'CLOSED PERIOD') + '</span><button type="button" class="btn" onclick="openAcademicPeriodModal(\'' +
       esc(period.id) + '\')">Edit period</button><button type="button" class="btn" onclick="loadSelectedAcademicPeriodSummary()">Refresh</button></div></div>' +
-      '<div class="notice" style="margin-top:12px">Period Aggregate Points are independent of global Aggregate Points and Spendable Points. Class Champion ranking remains separate from leadership appointments.</div></div>' +
-    '<div class="card" style="box-shadow:none;border:1px solid #d9e2ef"><h3>Period Aggregate Points ranking</h3><div style="overflow-x:auto">' +
-      '<table><thead><tr><th>Rank</th><th>Student</th><th>Period Aggregate</th><th>Current leadership role</th></tr></thead><tbody>' +
+      '<div class="notice academic-period-note" style="margin-top:12px">Period Aggregate Points are independent of global Aggregate Points and Spendable Points. Class Champion ranking remains separate from leadership appointments.</div></div>' +
+    '<div class="card academic-period-section academic-period-ranking" style="box-shadow:none;border:1px solid #d9e2ef"><h3>Period Aggregate Points ranking</h3><div class="academic-period-table-wrap">' +
+      '<table class="academic-period-ranking-table"><thead><tr><th>Rank</th><th>Student</th><th>Period Aggregate</th><th>Current leadership role</th></tr></thead><tbody>' +
       scoreRows + '</tbody></table></div></div>' +
-    '<div class="card" style="box-shadow:none;border:1px solid #d9e2ef"><h3>Leadership appointments</h3><div class="grid2">' +
+    '<div class="card academic-period-section academic-period-leadership" style="box-shadow:none;border:1px solid #d9e2ef"><h3>Leadership appointments</h3><div class="academic-period-roles-grid">' +
       roleCards + '</div></div>' +
-    '<div class="card" style="box-shadow:none;border:1px solid #d9e2ef"><h3>Appointment history</h3><div style="overflow-x:auto">' +
-      '<table><thead><tr><th>Student</th><th>Role title snapshot</th><th>Appointed</th><th>Ended</th><th>Reason</th></tr></thead><tbody>' +
+    '<div class="card academic-period-section academic-period-history" style="box-shadow:none;border:1px solid #d9e2ef"><h3>Appointment history</h3><div class="academic-period-table-wrap">' +
+      '<table class="academic-period-history-table"><thead><tr><th>Student</th><th>Role title snapshot</th><th>Appointed</th><th>Ended</th><th>Reason</th></tr></thead><tbody>' +
       appointmentRows + '</tbody></table></div></div>' +
-    '<div class="card" style="box-shadow:none;border:1px solid #d9e2ef"><h3>Audit history</h3>' + auditRows + '</div>';
+    '<div class="card academic-period-section academic-period-audit" style="box-shadow:none;border:1px solid #d9e2ef"><h3>Audit history</h3><div class="academic-period-audit-list">' + auditRows + '</div></div>';
 }
 
 function openAcademicPeriodModal(periodId) {
