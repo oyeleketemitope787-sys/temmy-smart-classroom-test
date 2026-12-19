@@ -2,7 +2,7 @@
 
 **Status:** Audit plan only — NOT launch approval  
 **Scope:** TEST repository documentation and read-only review findings  
-**Safety boundary:** Do not modify Production, run SQL, alter database records, change Supabase settings, create branches/projects, pause/delete projects, or upgrade a plan as part of this plan. The currently inspected Supabase project `askhdgmjqezvwavfhqzj` is dashboard-labelled PRODUCTION, so it is not a safe isolated test database.
+**Safety boundary:** Do not modify the separate Production project or change project settings, create branches/projects, pause/delete projects, or upgrade a plan. The designated TEST project is `temmy-smart-classroom-test` / `askhdgmjqezvwavfhqzj` (`ap-northeast-1`); the separate `temmy-smart-classroom` project in `ap-southeast-1` is paused. TEST SQL and data changes, when part of an approved test step, must target only the exact TEST project and must be preceded by a fresh dashboard/SQL Editor identity check. A `main / PRODUCTION` label on the TEST project's internal database branch is not the separate Production project's identity.
 
 ## Executive decision
 
@@ -15,11 +15,12 @@ The current plan is deliberately split into:
 
 ## P0 — Must be resolved before launch
 
-### P0.1 — Establish a genuinely isolated TEST database
-- [ ] Obtain an explicitly isolated TEST Supabase environment through an approved route that does not require upgrading, creating another project, creating a branch, or changing the existing project.
-- [ ] Before any write test, independently verify the project reference, dashboard environment/branch, app configuration, and target database.
-- [ ] If isolation cannot be established under the current constraints, keep database-dependent checks blocked; do not substitute the existing project labelled PRODUCTION.
-- **Evidence so far:** The TEST site's configuration points at project `askhdgmjqezvwavfhqzj`; the dashboard labels that project PRODUCTION. A prior new-project dialog was cancelled.
+### P0.1 — Identify and recheck the isolated TEST database (project identity confirmed)
+- [x] Identify the separate TEST project: `temmy-smart-classroom-test`, ref `askhdgmjqezvwavfhqzj`, region `ap-northeast-1`.
+- [x] Confirm the TEST site and development source both configure that same ref.
+- [x] Cross-check the Projects page: separate `temmy-smart-classroom` project in `ap-southeast-1` is paused; the TEST project is the second, non-paused project.
+- [ ] Before each manual SQL/write test, recheck the exact project name and ref in the dashboard and SQL Editor; verify that the editor target is `askhdgmjqezvwavfhqzj`.
+- **Evidence:** The 2026-11-25 implementation record confirms five points migrations succeeded in `temmy-smart-classroom-test` and that the live Production project was not selected. The branch selector's `PRODUCTION` label was the TEST project's internal `main` database branch label, not the separate Production project's identity.
 - **Gate:** No SQL or data-mutating test until the isolation gate is satisfied.
 
 ### P0.2 — Make grading and point accounting atomic
@@ -110,7 +111,7 @@ These observations do **not** mean the whole platform has passed launch acceptan
 ## Explicitly out of scope for this plan
 
 - Any change to the Production repository or Production application.
-- Any SQL execution or data mutation against `askhdgmjqezvwavfhqzj`.
+- Any SQL execution or data mutation against the separate paused `temmy-smart-classroom` project or any other Production target.
 - Any Supabase settings, project, branch, billing, pause, or deletion change.
 - Regrading or changing the already-reviewed Student Portal Test record.
 - Claiming security, concurrency, or database integrity tests passed when they have not been run in an isolated environment.
@@ -118,3 +119,8 @@ These observations do **not** mean the whole platform has passed launch acceptan
 ## Release decision rule
 
 **Launch approval remains pending** until the P0 items have been resolved and supported by passing evidence in a verified isolated TEST environment. If the existing account/project constraints prevent safe isolation, preserve the current state and report the blocked tests clearly rather than weakening the safety boundary.
+
+
+## Environment identity correction — 2026-12-19
+
+The project-level evidence and the earlier migration record resolve the apparent conflict: `askhdgmjqezvwavfhqzj` belongs to the separately named TEST project `temmy-smart-classroom-test`; its internal `main` database branch may display a `PRODUCTION` label without making it the separate live Production project. The separate `temmy-smart-classroom` project (`ap-southeast-1`) is shown paused. The TEST project (`ap-northeast-1`) is the active/non-paused project shown in the supplied Projects screenshot. Continue TEST work against the TEST project only, after a fresh identity check. Production release remains separately gated.
