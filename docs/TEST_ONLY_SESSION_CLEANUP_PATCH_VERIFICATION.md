@@ -39,7 +39,7 @@ When a safe TEST environment is available, verify:
 - normal student login and all portal sections after the patch;
 - refresh/back navigation and shared-device behavior.
 
-Do not use the Supabase project currently labelled PRODUCTION for write tests. Do not alter existing student or assessment records to run these checks.
+Run approved write tests only in `temmy-smart-classroom-test` / `askhdgmjqezvwavfhqzj` after confirming the exact project name/ref in the dashboard and SQL Editor. Do not select the separate paused `temmy-smart-classroom` project or alter existing student/assessment records merely to perform these checks.
 
 ## Scope
 
