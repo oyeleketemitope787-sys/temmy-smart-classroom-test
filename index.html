@@ -24,6 +24,26 @@
 .award-balances strong{font-size:14px}
 @media(max-width:620px){.award-student-row{grid-template-columns:28px minmax(0,1fr);gap:7px}.award-student-row .rank{display:none}.award-student-row .student-name{grid-column:2}.award-balances{grid-column:2;justify-content:flex-start;gap:22px}}
 
+
+/* Student Avatar Library */
+.student-avatar-welcome{display:flex;align-items:center;gap:14px;margin-top:12px}
+.student-avatar-name{font-size:18px;font-weight:800;color:#183b6b}
+.student-avatar-details>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;font-weight:800;color:#183b6b;padding:2px 0}
+.student-avatar-details>summary::-webkit-details-marker{display:none}
+.student-avatar-details>summary:after{content:'＋';font-size:20px;color:#2457a6}
+.student-avatar-details[open]>summary:after{content:'−'}
+.student-avatar-details>summary:focus-visible{outline:3px solid #8bb7f0;outline-offset:4px;border-radius:6px}
+.student-avatar-details-content{padding-top:12px}
+.student-avatar-image{width:64px;height:64px;flex:0 0 64px;object-fit:cover;border-radius:50%;border:2px solid #dce6f5;background:#eef4fc}
+.student-avatar-placeholder{display:grid;place-items:center;width:64px;height:64px;flex:0 0 64px;border-radius:50%;background:#eef4fc;border:2px solid #dce6f5;color:#2457a6;font-size:25px}
+.student-avatar-panel{margin-top:16px;padding:20px;border:1px solid #e5ebf4;border-radius:18px;background:#fff}
+.student-avatar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:12px;margin-top:14px}
+.student-avatar-option{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;border:1px solid #e1e6ee;border-radius:13px;background:#fff;color:#172033}
+.student-avatar-option.selected{border:2px solid #2457a6;background:#f3f7ff}
+.student-avatar-option img{width:72px;height:72px;object-fit:cover;border-radius:50%;background:#eef4fc}
+.student-avatar-option:disabled{opacity:.65;cursor:wait}
+@media(max-width:520px){.student-avatar-panel{padding:15px}.student-avatar-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -6958,6 +6978,10 @@ async function renderStudentHistory(){
   }
 }
 let studentPortalSession=null;
+let studentAvatarSessionToken=null;
+let studentAvatarState=null;
+let studentAvatarLoadStatus='idle';
+let studentAvatarSaving=false;
 let studentPortalActivities=[];
 let studentPortalHistory=[];
 let studentPortalBalances=null;
@@ -7232,7 +7256,187 @@ async function sendStudentPortalMessage(){
   input.value='';
 
   await loadStudentMessages();
-}function renderPortal(){
+}
+function getSafeStudentAvatarPath(value){
+  const path=String(value||'');
+  if(!/^assets\/student-avatars\/[a-zA-Z0-9_-]+\.webp$/i.test(path)){
+    return '';
+  }
+  return path;
+}
+
+function renderStudentAvatarWelcome(fullName){
+  const state=studentAvatarState;
+  const avatars=Array.isArray(state?.avatars)?state.avatars:[];
+  const selected=avatars.find(a=>a.id===state?.selected_avatar_id);
+  const path=getSafeStudentAvatarPath(selected?.asset_path);
+  const visual=path
+    ? `<img class="student-avatar-image" src="${esc(path)}" alt="">`
+    : '<div class="student-avatar-placeholder" aria-hidden="true">★</div>';
+
+  return `
+    <div class="student-avatar-welcome">
+      ${visual}
+      <strong class="student-avatar-name">${esc(fullName||'Student')}</strong>
+    </div>`;
+}
+
+async function loadStudentAvatarState(){
+  const session=studentPortalSession;
+  const version=studentPortalSessionVersion;
+  const token=studentAvatarSessionToken;
+
+  if(!session||!token){
+    studentAvatarState=null;
+    studentAvatarLoadStatus='idle';
+    renderPortal();
+    return;
+  }
+
+  studentAvatarLoadStatus='loading';
+  renderPortal();
+
+  let data=null;
+  let error=null;
+
+  try{
+    ({data,error}=await supabaseClient.rpc(
+      'get_student_avatar_state',
+      {p_session_token:token}
+    ));
+  }catch(loadError){
+    error=loadError;
+  }
+
+  if(!isCurrentStudentRequest(version,session)||
+     studentAvatarSessionToken!==token)return;
+
+  if(error||!data){
+    console.warn('Student avatar state could not be loaded.',error);
+    studentAvatarState=null;
+    studentAvatarLoadStatus='error';
+  }else{
+    studentAvatarState=data;
+    studentAvatarLoadStatus='ready';
+  }
+
+  renderPortal();
+}
+
+
+async function saveStudentAvatarSelection(avatarId){
+  const session=studentPortalSession;
+  const version=studentPortalSessionVersion;
+  const token=studentAvatarSessionToken;
+
+  if(!session||!token||typeof avatarId!=='string'||
+     !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(avatarId)){
+    const message=document.getElementById('studentAvatarMessage');
+    if(message)message.textContent='Please sign in again or choose a valid avatar.';
+    return;
+  }
+
+  if(studentAvatarSaving)return;
+
+  const allowed=(studentAvatarState?.avatars||[]).some(
+    avatar=>avatar.id===avatarId
+  );
+  if(!allowed){
+    const message=document.getElementById('studentAvatarMessage');
+    if(message)message.textContent='That avatar is not available.';
+    return;
+  }
+
+  studentAvatarSaving=true;
+  renderPortal();
+
+  let data=null;
+  let error=null;
+
+  try{
+    ({data,error}=await supabaseClient.rpc(
+      'save_student_avatar_selection',
+      {
+        p_session_token:token,
+        p_avatar_id:avatarId
+      }
+    ));
+
+    if(!isCurrentStudentRequest(version,session)||
+       studentAvatarSessionToken!==token)return;
+
+    if(error||!data){
+      console.warn('Student avatar selection failed.',error);
+      const message=document.getElementById('studentAvatarMessage');
+      if(message)message.textContent='Your avatar could not be saved. Please try again.';
+      return;
+    }
+
+    const message=document.getElementById('studentAvatarMessage');
+    if(message)message.textContent='Avatar saved successfully.';
+    await loadStudentAvatarState();
+  }catch(saveError){
+    if(isCurrentStudentRequest(version,session)&&
+       studentAvatarSessionToken===token){
+      console.warn('Student avatar selection failed.',saveError);
+      const message=document.getElementById('studentAvatarMessage');
+      if(message)message.textContent='Your avatar could not be saved. Please try again.';
+    }
+  }finally{
+    if(isCurrentStudentRequest(version,session)&&
+       studentAvatarSessionToken===token){
+      studentAvatarSaving=false;
+      renderPortal();
+    }
+  }
+}
+
+function renderStudentAvatarPanel(){
+  const avatars=Array.isArray(studentAvatarState?.avatars)
+    ?studentAvatarState.avatars:[];
+  let content='';
+  if(studentAvatarLoadStatus==='loading'){
+    content='<div class="empty" role="status">Loading your avatar collection...</div>';
+  }else if(studentAvatarLoadStatus==='error'){
+    content='<div class="empty" role="status">Your avatars could not be loaded. Please try again.</div><button type="button" class="btn" onclick="loadStudentAvatarState()">Retry</button>';
+  }else if(!avatars.length){
+    content='<div class="empty">The avatar collection is being prepared. Please check again later.</div>';
+  }else{
+    content=`
+      <p class="small">Choose a picture for your profile.</p>
+      <div class="student-avatar-grid">
+        ${avatars.map(avatar=>{
+          const path=getSafeStudentAvatarPath(avatar.asset_path);
+          const validId=typeof avatar.id==='string'&&
+            /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(avatar.id);
+          const selected=avatar.id===studentAvatarState?.selected_avatar_id;
+          return `
+            <button type="button"
+              class="student-avatar-option${selected?' selected':''}"
+              ${validId?`onclick="saveStudentAvatarSelection('${avatar.id}')"`:''}
+              ${selected?'aria-pressed="true"':'aria-pressed="false"'}
+              aria-label="${esc(avatar.display_name||'Avatar')}${selected?', currently selected':''}"
+              ${path&&validId&&!studentAvatarSaving?'':'disabled'}>
+              ${path
+                ?`<img src="${esc(path)}" alt="">`
+                :'<span class="student-avatar-placeholder" aria-hidden="true">★</span>'}
+              <strong>${esc(avatar.display_name||'Avatar')}</strong>
+              ${selected?'<span class="small">✓ Selected</span>':''}
+            </button>`;
+        }).join('')}
+      </div>
+      <div id="studentAvatarMessage" class="small" role="status" aria-live="polite">${studentAvatarSaving?'Saving your avatar...':''}</div>`;
+  }
+  return `
+    <section class="student-avatar-panel">
+      <details class="student-avatar-details">
+        <summary><span>⭐ Change Avatar</span><span class="small">Choose a different profile picture</span></summary>
+        <div class="student-avatar-details-content">${content}</div>
+      </details>
+    </section>`;
+}
+
+function renderPortal(){
   const body=document.getElementById('studentPortalBody');
   if(!body)return;
   if(!studentPortalSession){
@@ -7287,7 +7491,9 @@ async function sendStudentPortalMessage(){
   <div class="small" style="margin-top:4px">
     Welcome, <strong>${esc(fullName)}</strong> - your learning, rewards and progress at a glance.
   </div>
+  ${renderStudentAvatarWelcome(fullName)}
 </div>
+${renderStudentAvatarPanel()}
 <div class="notice" style="margin-top:14px;margin-bottom:0">
   <strong>Reward Progress</strong><br>
   ${level==='Champion'
@@ -7629,32 +7835,82 @@ function renderStudentPortalHistory(){
     `:'<div class="empty">No point history recorded yet.</div>'}
   `;
 }
-  async function studentPortalLogin(){
+async function studentPortalLogin(){
   const input=document.getElementById('studentAccessCode');
   const msg=document.getElementById('studentPortalLoginMsg');
   const code=(input?.value||'').trim();
   if(!code){if(msg)msg.textContent='Please enter your student access code.';return;}
 
-  // Starting a new login invalidates all earlier requests and clears the
-  // previous student's data before another identity is verified.
   stopStudentStructuredAssessment();
   stopStudentMessageAutoRefresh();
+  stopStudentActivityAutoRefresh();
+
+  const previousToken=studentAvatarSessionToken;
   const version=++studentPortalSessionVersion;
+
   studentPortalSession=null;
+  studentAvatarSessionToken=null;
+  studentAvatarState=null;
+  studentAvatarLoadStatus='idle';
+  studentAvatarSaving=false;
   clearStudentPortalCaches();
   renderPortal();
+
   if(msg)msg.textContent='Verifying access code...';
 
-  const {data:row,error}=await supabaseClient.rpc(
-    'student_portal_login',{p_access_code:code}
-  );
-  if(version!==studentPortalSessionVersion)return;
+  // Revoke the previous avatar session before issuing another one.
+  if(previousToken){
+    try{
+      const {error:revokeError}=await supabaseClient.rpc(
+        'revoke_student_portal_session',
+        {p_session_token:previousToken}
+      );
+      if(revokeError){
+        console.warn('Previous avatar session revocation could not be confirmed.',revokeError);
+      }
+    }catch(revokeError){
+      console.warn('Previous avatar session revocation could not be confirmed.',revokeError);
+    }
+    if(version!==studentPortalSessionVersion)return;
+  }
+
+  let row=null;
+  let error=null;
+
+  try{
+    ({data:row,error}=await supabaseClient.rpc(
+      'student_portal_login_with_session',
+      {p_access_code:code}
+    ));
+  }catch(loginError){
+    error=loginError;
+  }
+
+  if(version!==studentPortalSessionVersion){
+    const staleToken=row?.[0]?.session_token;
+    if(typeof staleToken==='string'&&/^[0-9a-f]{64}$/.test(staleToken)){
+      try{
+        const {error:revokeError}=await supabaseClient.rpc(
+          'revoke_student_portal_session',
+          {p_session_token:staleToken}
+        );
+        if(revokeError){
+          console.warn('Stale student session revocation could not be confirmed.',revokeError);
+        }
+      }catch(revokeError){
+        console.warn('Stale student session revocation could not be confirmed.',revokeError);
+      }
+    }
+    return;
+  }
 
   if(error){
     if(msg)msg.textContent='Could not verify the access code. Please try again.';
+    console.warn('Student portal login failed.',error);
     renderPortal();
     return;
   }
+
   if(!row||!row.length){
     if(msg)msg.textContent='Access code not found or inactive. Please check with your teacher.';
     renderPortal();
@@ -7662,6 +7918,15 @@ function renderStudentPortalHistory(){
   }
 
   const r=row[0];
+  if(typeof r.session_token!=='string'||!/^[0-9a-f]{64}$/.test(r.session_token)){
+    if(msg)msg.textContent='A secure student session could not be created. Please try again.';
+    console.error('Student login response did not contain a valid session token.');
+    renderPortal();
+    return;
+  }
+
+  studentAvatarSessionToken=r.session_token;
+  studentAvatarLoadStatus='loading';
   studentPortalSession={
     accessCode:code,
     student_id:r.student_id,
@@ -7670,8 +7935,12 @@ function renderStudentPortalHistory(){
     first_name:r.first_name,
     last_name:r.last_name
   };
+
   if(msg)msg.textContent='Access verified successfully.';
   renderPortal();
+
+  await loadStudentAvatarState();
+  if(!isCurrentStudentRequest(version,studentPortalSession))return;
 
   await loadStudentPortalHistory();
   if(!isCurrentStudentRequest(version,studentPortalSession))return;
@@ -7680,13 +7949,12 @@ function renderStudentPortalHistory(){
   startStudentActivityAutoRefresh();
   await loadStudentPortalGames();
   if(!isCurrentStudentRequest(version,studentPortalSession))return;
-  // Load the conversation automatically after portal rendering is complete.
-  // The games loader calls renderPortal(), so messages are fetched after that
-  // final render to prevent the loading placeholder from replacing the results.
+
+  // Load messages after the games loader's final dashboard render.
   await loadStudentMessages();
+  if(!isCurrentStudentRequest(version,studentPortalSession))return;
   startStudentMessageAutoRefresh();
 }
-
 async function loadStudentPortalActivities(options={}){
   const silent=options.silent===true;
   const session=studentPortalSession;
@@ -8518,18 +8786,47 @@ async function openStudentActivity(id) {
   );
 }
 
-function studentPortalLogout(){
-  // Stop assessment and background work before clearing the previous student's session.
+async function studentPortalLogout(){
+  // Keep the token until the server-side revocation request has completed.
+  const tokenToRevoke=studentAvatarSessionToken;
+
+  // Stop background work and invalidate in-flight requests immediately.
   stopStudentStructuredAssessment();
   stopStudentMessageAutoRefresh();
   stopStudentActivityAutoRefresh();
-  // Invalidate any in-flight request before clearing the previous student's data.
   studentPortalSessionVersion++;
+
   studentPortalSession=null;
+  studentAvatarState=null;
+  studentAvatarLoadStatus='idle';
+  studentAvatarSaving=false;
   clearStudentPortalCaches();
-  const input=document.getElementById('studentAccessCode');if(input)input.value='';
-  const msg=document.getElementById('studentPortalLoginMsg');if(msg)msg.textContent='';
+
+  const input=document.getElementById('studentAccessCode');
+  if(input)input.value='';
+  const msg=document.getElementById('studentPortalLoginMsg');
+  if(msg)msg.textContent='';
+
   renderPortal();
+
+  try{
+    if(tokenToRevoke){
+      const {error}=await supabaseClient.rpc(
+        'revoke_student_portal_session',
+        {p_session_token:tokenToRevoke}
+      );
+      if(error){
+        console.warn('Student avatar session revocation could not be confirmed.',error);
+      }
+    }
+  }catch(revokeError){
+    console.warn('Student avatar session revocation request failed.',revokeError);
+  }finally{
+    // Never clear a different token created by a subsequent login.
+    if(studentAvatarSessionToken===tokenToRevoke){
+      studentAvatarSessionToken=null;
+    }
+  }
 }
 
 function renderAwardLock(){awardLocked=!!data.awardLocked;const n=document.getElementById('awardLockNotice'),b=document.getElementById('awardLockBtn');if(!n||!b)return;b.textContent=awardLocked?'🔓 Unlock Award Points':'🔒 Lock Award Points';n.classList.toggle('hidden',!awardLocked);if(awardLocked){n.innerHTML='<strong>🔒 Award Points is locked.</strong> Students cannot select students or award points from this screen. Unlock with the teacher PIN to continue.';}document.querySelectorAll('#award .action,#award .custom input,#award .custom button,#award .scopebar button,#studentSearch,#awardStudents input').forEach(el=>{el.disabled=awardLocked});}
