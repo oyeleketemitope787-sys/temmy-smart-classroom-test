@@ -47,7 +47,7 @@ When an approved isolated TEST database is available, a qualified reviewer shoul
 - constraints/indexes relevant to duplicate submissions and game-session uniqueness;
 - table grants and any views/functions that bypass or supplement RLS.
 
-Until isolation is confirmed, do not use the project currently labelled PRODUCTION to run test writes or migrations. If the only available route requires an upgrade, new project/branch, pause, deletion, or a configuration change the user has ruled out, mark the database audit **blocked** and preserve the current state.
+Environment correction (2026-12-19): project identity is confirmed. Use `temmy-smart-classroom-test` / `askhdgmjqezvwavfhqzj` for approved TEST writes only after a fresh dashboard/SQL Editor identity check. Its internal `main / PRODUCTION` branch badge does not identify the separate paused `temmy-smart-classroom` project. Keep that separate project untouched; production release remains separately gated.
 
 ## Current disposition
 
