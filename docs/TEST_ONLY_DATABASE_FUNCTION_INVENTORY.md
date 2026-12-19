@@ -41,13 +41,13 @@ The TEST repository currently contains two migration files:
 - `202610090001_secure_game_result_recording.sql`
 - `202610090002_harden_grade3_game_result_recording.sql`
 
-Both are code files, not proof of deployment. The second explicitly says **REVIEW FILE ONLY. DO NOT EXECUTE THIS MIGRATION YET**, identifies game `grade3-temmy-number-challenge`, official maximum score 15, and warns never to run it against project `askhdgmjqezvwavfhqzj` or a branch labelled PRODUCTION.
+Both are code files, not proof of deployment. The second explicitly says **REVIEW FILE ONLY. DO NOT EXECUTE THIS MIGRATION YET**, identifies game `grade3-temmy-number-challenge`, official maximum score 15, and requires separate migration review. Environment correction (2026-12-19): `askhdgmjqezvwavfhqzj` is the named TEST project; its internal `main / PRODUCTION` badge is not the separate paused Production project. Any approved test execution must use only the named TEST project.
 
 The second file includes a transaction, fixed `search_path`, explicit argument bounds, student/class revalidation, session locking/consumption, and explicit EXECUTE grants. These are positive design features, but function ownership, actual environment, table constraints, and integration behavior remain unverified.
 
 ## Recommended order of work
 
-1. **Keep current environment unchanged.** Do not run SQL against the project labelled PRODUCTION.
+1. **Keep the separate paused Production project unchanged.** The named TEST project is `temmy-smart-classroom-test` / `askhdgmjqezvwavfhqzj`; perform no SQL until the exact project identity is reconfirmed and the specific migration is reviewed.
 2. **Review read-only policy expressions and deployed function metadata** only when a safe, approved route exists.
 3. **Resolve the isolated TEST environment constraint** without upgrading, creating a new project/branch, pausing, deleting, or changing project settings against the user's stated constraints.
 4. **Only after isolation is verified**, run controlled tests for unauthorized access, expired/used sessions, duplicate/concurrent submissions, score bounds, attendance point deltas, and grading atomicity.
