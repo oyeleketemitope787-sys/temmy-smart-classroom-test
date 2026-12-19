@@ -2,7 +2,7 @@
 
 **Status:** Approved behaviour; implementation design only. Not deployed to the database.
 **Repository:** `oyeleketemitope787-sys/temmy-smart-classroom-test`, branch `main`
-**Environment safety:** The current TEST website has been observed querying Supabase project `askhdgmjqezvwavfhqzj`, whose dashboard label was reported as PRODUCTION. Do not run migrations, alter RPCs, or write credential data against that project. Production remains untouched.
+**Environment safety (corrected 2026-12-19):** The TEST website queries the separate TEST project `temmy-smart-classroom-test` / `askhdgmjqezvwavfhqzj` (`ap-northeast-1`). Its internal `main` branch badge may say `PRODUCTION`; that is not the separate paused `temmy-smart-classroom` project (`ap-southeast-1`). Any execution of this specification still requires its own review and a fresh dashboard/SQL Editor identity check. Keep the separate paused Production project untouched.
 
 ## 1. Required teacher experience
 
@@ -63,7 +63,7 @@ After the backend contract is deployed in an isolated TEST database:
 
 The repository's `docs/TEST_ONLY_DATABASE_FUNCTION_INVENTORY.md` describes a reviewed function named `generate_student_access` that hashes and returns a code once. The current frontend calls `generate_student_access_code`. These names/signatures must be reconciled against the actual deployed function catalog before writing a migration.
 
-The inventory explicitly states that it is a static review, not proof that deployed function definitions or grants match reviewed source. The repository's master audit tracker records the current Supabase reference as `askhdgmjqezvwavfhqzj`, with the dashboard label reported as PRODUCTION, and marks isolated TEST database access as blocked.
+The inventory is a static review, not proof that deployed function definitions or grants match reviewed source. Environment correction (2026-12-19): the master audit now identifies `askhdgmjqezvwavfhqzj` as the separate `temmy-smart-classroom-test` project; earlier blocked status came from misreading that project's internal `main / PRODUCTION` branch badge. Recheck the project name/ref before any approved test execution.
 
 ## 6. Required gate before SQL or UI integration
 
