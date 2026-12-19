@@ -91,7 +91,7 @@ Do not assume the same `anon`/ `authenticated` grants used by the game function 
 
 ## Environment gate — do not bypass
 
-The currently inspected Supabase project ref `askhdgmjqezvwavfhqzj` is dashboard-labelled `PRODUCTION`. It is not an approved target for grading RPC development or write tests.
+Environment correction (2026-12-19): Supabase ref `askhdgmjqezvwavfhqzj` belongs to the separately named TEST project `temmy-smart-classroom-test` (`ap-northeast-1`). Its internal `main` branch badge is not the separate paused `temmy-smart-classroom` Production project. Any grading RPC/write test still requires review and must run only against the named TEST project.
 
 Do not:
 - execute SQL or this proposal against that project;
