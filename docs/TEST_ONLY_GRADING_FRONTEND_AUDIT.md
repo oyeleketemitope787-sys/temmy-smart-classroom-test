@@ -38,6 +38,6 @@ If inserting the point transaction fails, the frontend attempts to restore the p
 
 ## Environment gate
 
-The current Supabase project `askhdgmjqezvwavfhqzj` is not an approved isolated test target for new grading migrations; its dashboard environment label was observed as `PRODUCTION`. The account's Free plan has reached its two-project limit, and the user has ruled out upgrading, creating projects/branches, pausing/deleting projects, or changing existing project configuration.
+Environment correction (2026-12-19): `askhdgmjqezvwavfhqzj` is the separate TEST project `temmy-smart-classroom-test` (`ap-northeast-1`); its internal `main` branch badge was previously misread as the separate Production project's identity. The original `temmy-smart-classroom` project (`ap-southeast-1`) is separate and paused. Approved grading test work may use only the named TEST project after a fresh dashboard/SQL Editor name-and-ref check; no additional project, branch or upgrade is required.
 
 Therefore, these findings remain documentation only. Do not apply migrations, run SQL, perform write tests, or change frontend grading behavior until a genuinely isolated TEST database can be safely provided within the user's constraints.
