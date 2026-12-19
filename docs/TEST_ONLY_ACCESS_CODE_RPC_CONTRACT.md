@@ -2,7 +2,7 @@
 
 **Status:** Design contract only. Not executable SQL and not deployed.
 **Target:** Isolated TEST Supabase project only, after project identity and schema are verified.
-**Production safety:** Do not apply to project ref `askhdgmjqezvwavfhqzj` or any project/branch labelled PRODUCTION.
+**Environment correction (2026-12-19):** Project ref `askhdgmjqezvwavfhqzj` is the separate TEST project `temmy-smart-classroom-test` (`ap-northeast-1`). Its internal `main` branch may carry a `PRODUCTION` badge; that is not the separate paused `temmy-smart-classroom` project (`ap-southeast-1`). Any execution of this contract still requires its own review and must target only the named TEST project.
 
 This contract turns the approved behaviour in `TEST_ONLY_STUDENT_ACCESS_CODE_PERSISTENCE_SPEC.md` into an API boundary. It deliberately does not assume table or column names beyond facts already documented in the repository.
 
