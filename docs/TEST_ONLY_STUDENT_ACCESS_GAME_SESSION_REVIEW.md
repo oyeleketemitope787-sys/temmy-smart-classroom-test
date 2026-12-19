@@ -49,4 +49,4 @@ The player name typed into the game UI is presentation data; it must not be trus
 
 ## 6. Environment gate
 
-The available Supabase project reference `askhdgmjqezvwavfhqzj` was observed with the dashboard environment label `PRODUCTION`. The Free plan is at its two-project limit, and the user has ruled out upgrading, creating a project/branch, pausing/deleting projects, or changing existing project configuration. Therefore this document does not authorize migrations, SQL, live token tests, or any database writes.
+Environment correction (2026-12-19): `askhdgmjqezvwavfhqzj` is the separately named TEST project `temmy-smart-classroom-test` (`ap-northeast-1`). Its internal `main / PRODUCTION` branch badge is not the separate paused `temmy-smart-classroom` project. This review still does not itself authorize migrations or live token tests; separately approved tests must target only the named TEST project after a fresh dashboard/SQL Editor identity check.
