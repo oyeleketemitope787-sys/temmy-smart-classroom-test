@@ -1,5 +1,5 @@
 -- TEST FEATURE — Student Avatar Library
--- REVIEW FILE ONLY. DO NOT EXECUTE THIS MIGRATION.
+-- REVIEWED TEST CANDIDATE. Apply only after the TEST preflight is reviewed and the user explicitly approves execution.
 --
 -- Creates an approved avatar catalogue and one saved avatar selection
 -- per student. Students cannot upload avatar images or access these tables
@@ -12,8 +12,10 @@
 -- No avatar records are seeded by this migration. Configure an approved
 -- default avatar only after the artwork has been added and verified.
 --
--- Existing student login, access-code expiry, lockout, credential issuance,
--- points, games, activities, messages, and marketplace storage are unchanged.
+-- The existing verify_student_access_code() function is called without replacing
+-- it. This migration does not change the established access-code expiry,
+-- lockout, credential issuance, points, games, activities, messages or marketplace
+-- behaviour. Any separate expiry/lockout remediation requires its own approval.
 --
 -- Apply only after separate authorization and a fresh TEST schema review.
 
@@ -100,7 +102,7 @@ REVOKE ALL ON TABLE public.student_avatar_selections
 -- 4. Login and issue a separate short-lived portal session
 -- ---------------------------------------------------------------------
 
-CREATE OR REPLACE FUNCTION public.student_portal_login_with_session(
+CREATE FUNCTION public.student_portal_login_with_session(
     p_access_code text
 )
 RETURNS TABLE (
@@ -259,7 +261,7 @@ $function$;
 -- 5. Internal session validation helper
 -- ---------------------------------------------------------------------
 
-CREATE OR REPLACE FUNCTION public._get_student_id_from_portal_session(
+CREATE FUNCTION public._get_student_id_from_portal_session(
     p_session_token text
 )
 RETURNS uuid
@@ -359,7 +361,7 @@ $function$;
 -- 6. Retrieve approved catalogue and current student's selection
 -- ---------------------------------------------------------------------
 
-CREATE OR REPLACE FUNCTION public.get_student_avatar_state(
+CREATE FUNCTION public.get_student_avatar_state(
     p_session_token text
 )
 RETURNS jsonb
@@ -423,7 +425,7 @@ $function$;
 -- 7. Save the current student's avatar selection
 -- ---------------------------------------------------------------------
 
-CREATE OR REPLACE FUNCTION public.save_student_avatar_selection(
+CREATE FUNCTION public.save_student_avatar_selection(
     p_session_token text,
     p_avatar_id uuid
 )
@@ -489,7 +491,7 @@ $function$;
 -- Revocation is allowed even if the student or class has since become
 -- inactive. Only the matching unrevoked, unexpired token is affected.
 
-CREATE OR REPLACE FUNCTION public.revoke_student_portal_session(
+CREATE FUNCTION public.revoke_student_portal_session(
     p_session_token text
 )
 RETURNS boolean
@@ -536,7 +538,7 @@ $function$;
 -- 9. Revoke sessions when student credentials change
 -- ---------------------------------------------------------------------
 
-CREATE OR REPLACE FUNCTION public.revoke_student_portal_sessions_on_credential_change()
+CREATE FUNCTION public.revoke_student_portal_sessions_on_credential_change()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -556,9 +558,6 @@ BEGIN
 END;
 $function$;
 
-DROP TRIGGER IF EXISTS student_access_revoke_portal_sessions
-ON public.student_access;
-
 CREATE TRIGGER student_access_revoke_portal_sessions
 AFTER UPDATE OF active, code_hash
 ON public.student_access
@@ -567,7 +566,34 @@ EXECUTE FUNCTION public.revoke_student_portal_sessions_on_credential_change();
 
 REVOKE ALL ON FUNCTION
     public.revoke_student_portal_sessions_on_credential_change()
-FROM PUBLIC, anon, authenticated;
+FROM PUBLIC, anon, authenticated, service_role;
+
+-- Revoke sessions when a credential row is deleted as well. This prevents
+-- an unexpired bearer token from becoming usable again if a credential row
+-- is later recreated for the same student.
+CREATE FUNCTION public.revoke_student_portal_sessions_on_credential_delete()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'pg_catalog'
+AS $function$
+BEGIN
+    UPDATE public.student_portal_sessions
+    SET revoked_at = COALESCE(revoked_at, pg_catalog.clock_timestamp())
+    WHERE student_id = OLD.student_id
+      AND revoked_at IS NULL;
+
+    RETURN OLD;
+END;
+$function$;
+
+CREATE TRIGGER student_access_revoke_portal_sessions_on_delete
+AFTER DELETE ON public.student_access
+FOR EACH ROW
+EXECUTE FUNCTION public.revoke_student_portal_sessions_on_credential_delete();
+
+REVOKE ALL ON FUNCTION public.revoke_student_portal_sessions_on_credential_delete()
+    FROM PUBLIC, anon, authenticated, service_role;
 
 -- ---------------------------------------------------------------------
 -- 10. Revoke sessions when a student is deactivated
@@ -576,7 +602,7 @@ FROM PUBLIC, anon, authenticated;
 -- Revoke all avatar sessions when a student is deactivated.
 -- Reactivation does not restore previously issued sessions.
 
-CREATE OR REPLACE FUNCTION public.revoke_student_portal_sessions_on_student_deactivation()
+CREATE FUNCTION public.revoke_student_portal_sessions_on_student_deactivation()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -609,23 +635,23 @@ REVOKE ALL ON FUNCTION public.revoke_student_portal_sessions_on_student_deactiva
 -- Remove default PUBLIC execution and any previous browser-role grants.
 REVOKE ALL ON FUNCTION
     public.student_portal_login_with_session(text)
-    FROM PUBLIC, anon, authenticated;
+    FROM PUBLIC, anon, authenticated, service_role;
 
 REVOKE ALL ON FUNCTION
     public._get_student_id_from_portal_session(text)
-    FROM PUBLIC, anon, authenticated;
+    FROM PUBLIC, anon, authenticated, service_role;
 
 REVOKE ALL ON FUNCTION
     public.get_student_avatar_state(text)
-    FROM PUBLIC, anon, authenticated;
+    FROM PUBLIC, anon, authenticated, service_role;
 
 REVOKE ALL ON FUNCTION
     public.save_student_avatar_selection(text, uuid)
-    FROM PUBLIC, anon, authenticated;
+    FROM PUBLIC, anon, authenticated, service_role;
 
 REVOKE ALL ON FUNCTION
     public.revoke_student_portal_session(text)
-    FROM PUBLIC, anon, authenticated;
+    FROM PUBLIC, anon, authenticated, service_role;
 
 -- Browser roles may log in, use avatar operations, and revoke their
 -- own bearer token. They cannot invoke the internal validation helper.
