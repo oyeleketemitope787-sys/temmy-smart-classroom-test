@@ -3,7 +3,7 @@
 **Status:** Design only — not implemented  
 **Scope:** Teacher-assessed live activities in Temmy Smart Classroom  
 **Environment:** TEST repository documentation only  
-**Hard safety boundary:** Do not execute SQL or modify any Supabase project as part of this design. In particular, never apply a proposed migration to project ref `askhdgmjqezvwavfhqzj` or any Supabase environment labelled PRODUCTION.
+**Hard safety boundary:** This design does not itself authorize SQL execution or modification. Environment correction (2026-12-19): project ref `askhdgmjqezvwavfhqzj` is the separate TEST project `temmy-smart-classroom-test` (`ap-northeast-1`); its internal `main` branch badge is not the separate paused `temmy-smart-classroom` project (`ap-southeast-1`). Any separately approved test execution must target only the named TEST project.
 
 ## 1. Confirmed current behavior
 
