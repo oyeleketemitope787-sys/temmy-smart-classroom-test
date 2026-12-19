@@ -32,7 +32,7 @@
 
 Do not call the grading and game-result flows production-ready until the critical security and accounting checks have passed in a genuinely isolated TEST Supabase project with disposable fixtures.
 
-Current constraints remain: the available project reference `askhdgmjqezvwavfhqzj` was observed with the dashboard label `PRODUCTION`; the Free plan has two existing projects; the user does not want an upgrade, new project/branch, pause/delete operation, or configuration changes. Therefore, use read-only review only until a safe isolated test target is available.
+Environment correction (2026-12-19): `askhdgmjqezvwavfhqzj` is the separately named `temmy-smart-classroom-test` project in `ap-northeast-1`. The `PRODUCTION` label was on that project's internal `main` database branch. The separate `temmy-smart-classroom` project in `ap-southeast-1` is shown paused. The 2026-11-25 implementation record confirms five points migrations were applied to the TEST project and the live Production project was not selected. TEST database verification may proceed only against the exact TEST project ref after a fresh dashboard/SQL Editor identity check; the separate paused Production project remains off-limits.
 
 ## D. Safe next action
 
