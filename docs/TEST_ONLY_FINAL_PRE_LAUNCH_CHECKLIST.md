@@ -9,7 +9,7 @@
 
 **Do not approve Production launch yet.** This is not a claim that the application is unusable or that data has been corrupted. It means critical data-integrity and security controls have not yet been validated with adequate evidence.
 
-The TEST website currently points to Supabase project ref `askhdgmjqezvwavfhqzj`, whose dashboard was reported as labelled **PRODUCTION**. It is not an approved isolated test database. No database write test or migration may be run against it.
+The TEST website points to the separately named TEST Supabase project `temmy-smart-classroom-test`, ref `askhdgmjqezvwavfhqzj`, region `ap-northeast-1`. The separate `temmy-smart-classroom` project in `ap-southeast-1` is shown paused. The earlier `PRODUCTION` label was on the TEST project's internal `main` database branch; it was incorrectly treated as the identity of the separate Production project. The implementation record confirms five points migrations were previously run successfully in the TEST project. Recheck the exact TEST project name/ref in the dashboard and SQL Editor before each manual write.
 
 ## A. Improvements already committed to TEST
 
@@ -28,9 +28,9 @@ The TEST website currently points to Supabase project ref `askhdgmjqezvwavfhqzj`
 ## B. P0 — Required before release approval
 
 ### B1. Safe environment and deployment identity
-- [ ] Identify an approved, genuinely isolated TEST database without violating the user's constraints.
-- [ ] Independently verify app URL/configuration, Supabase project reference, dashboard environment, and target branch before any write test.
-- [ ] If isolation cannot be achieved without an upgrade, new project/branch, pause/deletion, or prohibited settings change, keep database tests blocked. Do not use the current project labelled PRODUCTION as a substitute.
+- [x] Identify the separately named TEST project: `temmy-smart-classroom-test` / `askhdgmjqezvwavfhqzj` (`ap-northeast-1`).
+- [x] Verify the TEST app configuration uses that same project reference and the separate `temmy-smart-classroom` project (`ap-southeast-1`) is paused.
+- [ ] Before any manual database write, recheck the TEST project name and ref in both Dashboard and SQL Editor. Do not select or modify the separate paused Production project.
 
 ### B2. Grading and point-ledger atomicity
 - [ ] Move grading record update and point transaction insertion into one server-side atomic operation.
@@ -48,7 +48,7 @@ The TEST website currently points to Supabase project ref `askhdgmjqezvwavfhqzj`
 - [ ] Verify the session claim and point transaction are atomic.
 - [ ] Review function owner, `SECURITY DEFINER`, fixed search path, schema privileges, table grants, and exact EXECUTE grants.
 - [ ] Review the proposed `anon` and `authenticated` EXECUTE grants against the actual browser authentication flow; justify least privilege before deployment.
-- [ ] Do not execute `202610090002_harden_grade3_game_result_recording.sql` against project `askhdgmjqezvwavfhqzj` or any environment labelled PRODUCTION.
+- [ ] Execute `202610090002_harden_grade3_game_result_recording.sql` only after review and only against `temmy-smart-classroom-test` / `askhdgmjqezvwavfhqzj`; never against the separate paused `temmy-smart-classroom` Production project.
 
 ### B4. Student access and session security
 - [ ] Verify access-code RPC grants, function owner/search path, safe return fields, and protections against brute-force attempts/rate abuse.
@@ -105,4 +105,9 @@ The TEST website currently points to Supabase project ref `askhdgmjqezvwavfhqzj`
 
 ## Next action under current constraints
 
-Continue with read-only source review and browser checks in a disposable profile. Do not write to the database currently labelled PRODUCTION, execute SQL, or claim database controls have passed. The TEST storage correction and teacher class-load session guard are source-verified; browser acceptance remains pending. If a genuinely isolated TEST environment is unavailable under the user's constraints, keep database-dependent release gates explicitly blocked and preserve the current system unchanged.
+Continue source review and TEST verification using only `temmy-smart-classroom-test` / `askhdgmjqezvwavfhqzj`, after a fresh dashboard/SQL Editor target check. The TEST storage correction and teacher class-load session guard are source-verified; browser acceptance and remaining database security/behavioural cases are still pending. Do not select or modify the separate paused `temmy-smart-classroom` Production project. Production release remains unapproved until all required gates pass.
+
+
+## Environment identity correction — 2026-12-19
+
+The project-level screenshots, source configuration, and 2026-11-25 migration record establish `temmy-smart-classroom-test` / `askhdgmjqezvwavfhqzj` as the TEST target. The `PRODUCTION` label referred to the TEST project's internal `main` database branch, not the separate Production project. The separate `temmy-smart-classroom` project in `ap-southeast-1` is shown paused. Database-dependent TEST work may continue against the exact TEST project after rechecking its name/ref; this does not approve a Production release.
