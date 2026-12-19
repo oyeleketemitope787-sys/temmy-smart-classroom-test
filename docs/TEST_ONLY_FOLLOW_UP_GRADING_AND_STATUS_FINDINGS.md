@@ -33,7 +33,7 @@ The score handler uses `Math.floor(Number(input.value))`. This means a fractiona
 
 `openStudentActivity()` captures the current session and generation counter before its RPC and checks them after the awaited call. This is a good stale-response guard in the reviewed path. However, this static inspection does not prove every asynchronous path or browser navigation scenario is race-free.
 
-**Required:** Once safe test access is available, exercise logout/account switch while each request is pending, plus normal activity submission and refresh. Do not use the current Supabase project labelled PRODUCTION for write tests.
+**Required:** Once safe test access is available, exercise logout/account switch while each request is pending, plus normal activity submission and refresh. Use only the separately named TEST project `temmy-smart-classroom-test` / `askhdgmjqezvwavfhqzj` for approved write tests after a fresh dashboard/SQL Editor project-name/ref check. Never use the separate paused `temmy-smart-classroom` project.
 
 ## Evidence boundary
 
