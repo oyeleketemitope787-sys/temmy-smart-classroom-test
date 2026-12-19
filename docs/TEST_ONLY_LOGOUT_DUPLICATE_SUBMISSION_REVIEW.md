@@ -40,4 +40,4 @@ These are useful controls, but a pre-insert existence check can be vulnerable to
 
 ## 5. Environment gate
 
-The currently available Supabase project reference `askhdgmjqezvwavfhqzj` was observed with the dashboard environment label `PRODUCTION`. The account is at the Free plan's two-project limit, and the user has ruled out upgrades, new projects/branches, pausing/deleting projects, and configuration changes. Do not execute SQL, migrations, or write tests against this project. Keep the review at documentation stage until a genuinely isolated TEST database is available.
+Environment correction (2026-12-19): `askhdgmjqezvwavfhqzj` is the separately named TEST project `temmy-smart-classroom-test` (`ap-northeast-1`). Its internal `main` branch badge was previously misread as the identity of the separate Production project. The separate `temmy-smart-classroom` project (`ap-southeast-1`) is paused. Approved tests may use only the named TEST project after a fresh dashboard/SQL Editor name-and-ref check; the separate paused Production project remains off-limits.
