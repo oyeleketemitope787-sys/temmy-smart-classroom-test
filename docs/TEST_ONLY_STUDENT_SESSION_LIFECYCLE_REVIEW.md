@@ -79,7 +79,7 @@ The message loader fetches messages, then calls `mark_student_messages_read`, th
 - A delayed login response cannot overwrite a more recent login attempt.
 - Message responses and read-status calls are ignored if the initiating session is no longer current.
 - Normal login, history, activities, games and messages continue to work for the active student.
-- No tests use the database project currently labelled PRODUCTION for write operations.
+- Approved write tests use only `temmy-smart-classroom-test` / `askhdgmjqezvwavfhqzj` after a fresh dashboard/SQL Editor identity check. The separate paused `temmy-smart-classroom` project is never used.
 
 ## Disposition
 
