@@ -7010,6 +7010,8 @@ let studentAvatarSessionToken=null;
 let studentAvatarState=null;
 let studentAvatarLoadStatus='idle';
 let studentAvatarSaving=false;
+let studentLeadershipRole=null;
+let studentLeadershipLoadStatus='idle';
 let studentPortalActivities=[];
 let studentPortalHistory=[];
 let studentPortalBalances=null;
@@ -7063,6 +7065,8 @@ function stopStudentMessageAutoRefresh(){
   }
 }
 function clearStudentPortalCaches(){
+  studentLeadershipRole=null;
+  studentLeadershipLoadStatus='idle';
   studentPortalActivities=[];
   studentPortalHistory=[];
   studentPortalBalances=null;
@@ -7348,7 +7352,90 @@ async function loadStudentAvatarState(){
     studentAvatarLoadStatus='ready';
   }
 
+
   renderPortal();
+}
+
+async function loadStudentLeadershipRole(){
+  const session=studentPortalSession;
+  const version=studentPortalSessionVersion;
+  const token=studentAvatarSessionToken;
+
+  if(!session||!token){
+    studentLeadershipRole=null;
+    studentLeadershipLoadStatus='idle';
+    renderPortal();
+    return;
+  }
+
+  studentLeadershipLoadStatus='loading';
+  renderPortal();
+
+  let data=null;
+  let error=null;
+  try{
+    ({data,error}=await supabaseClient.rpc(
+      'get_student_my_leadership',
+      {p_session_token:token}
+    ));
+  }catch(loadError){
+    error=loadError;
+  }
+
+  if(!isCurrentStudentRequest(version,session)||
+     studentAvatarSessionToken!==token)return;
+
+  if(error){
+    console.warn('Your leadership appointment could not be loaded.',error);
+    studentLeadershipRole=null;
+    studentLeadershipLoadStatus='error';
+  }else{
+    const role=Array.isArray(data)?data[0]:data;
+    const allowedRoles=[
+      'captain',
+      'disciplinary_prefect',
+      'sanitary_prefect_1',
+      'sanitary_prefect_2'
+    ];
+    studentLeadershipRole=
+      role&&allowedRoles.includes(role.role_key)&&
+      typeof role.title==='string'&&role.title.trim()
+        ?{role_key:role.role_key,title:role.title.trim()}
+        :null;
+    studentLeadershipLoadStatus='ready';
+  }
+
+  renderPortal();
+}
+
+function renderStudentLeadershipCard(){
+  const role=studentLeadershipRole;
+  if(!studentPortalSession||
+     studentLeadershipLoadStatus!=='ready'||
+     !role)return '';
+
+  return `
+    <section class="student-personal-leadership" aria-label="My Leadership Role">
+      <div class="student-personal-leadership-left">
+        <div class="student-personal-leadership-heading">
+          <h3>My Leadership Role</h3>
+          <span class="student-personal-leadership-crown" aria-hidden="true">👑</span>
+        </div>
+        <div class="student-personal-leadership-role">
+          <span class="student-personal-leadership-role-crown" aria-hidden="true">👑</span>
+          <div class="student-personal-leadership-role-copy">
+            <strong>${esc(role.title)}</strong>
+            <span class="small">Your current appointment</span>
+            <span class="student-personal-leadership-active">ACTIVE</span>
+          </div>
+        </div>
+      </div>
+      <div class="student-personal-leadership-quote">
+        <span class="student-personal-leadership-kicker">Leadership is...</span>
+        <p>Doing what is right, showing respect, taking responsibility and setting a good example every day.</p>
+        <strong>A true leader leads by example.</strong>
+      </div>
+    </section>`;
 }
 
 
@@ -7522,6 +7609,7 @@ function renderPortal(){
   ${renderStudentAvatarWelcome(fullName)}
 </div>
 ${renderStudentAvatarPanel()}
+${renderStudentLeadershipCard()}
 <div class="notice" style="margin-top:14px;margin-bottom:0">
   <strong>Reward Progress</strong><br>
   ${level==='Champion'
@@ -7968,6 +8056,9 @@ async function studentPortalLogin(){
   renderPortal();
 
   await loadStudentAvatarState();
+  if(!isCurrentStudentRequest(version,studentPortalSession))return;
+
+  await loadStudentLeadershipRole();
   if(!isCurrentStudentRequest(version,studentPortalSession))return;
 
   await loadStudentPortalHistory();
@@ -9113,6 +9204,25 @@ initCloudTeacher().catch(error=>{console.error('Teacher session initialization f
   .academic-period-overview-heading .controls{width:100%}
   .academic-period-overview-heading .controls .btn{flex:1 1 auto}
 }
+</style>
+<style id="student-personal-leadership-styles">
+/* Private student leadership card: only rendered for the signed-in appointee. */
+.student-personal-leadership{display:grid;grid-template-columns:minmax(250px,.9fr) minmax(320px,1.4fr);align-items:center;gap:clamp(18px,3vw,42px);margin-top:16px;padding:24px 28px;min-width:0;background:#fff;border:1px solid #e0e5ed;border-radius:18px;box-shadow:0 5px 18px rgba(24,45,78,.045)}
+.student-personal-leadership-left{min-width:0}
+.student-personal-leadership-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+.student-personal-leadership-heading h3{margin:0;color:#172e4d;font-size:19px}
+.student-personal-leadership-crown{color:#c99700;font-size:27px;line-height:1}
+.student-personal-leadership-role{display:flex;align-items:center;gap:20px;min-width:0}
+.student-personal-leadership-role-crown{display:grid;place-items:center;flex:0 0 64px;width:64px;height:64px;border-radius:16px;background:#fff8e8;color:#c99700;font-size:38px}
+.student-personal-leadership-role-copy{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}
+.student-personal-leadership-role-copy>strong{color:#172e4d;font-size:21px;line-height:1.3;overflow-wrap:anywhere}
+.student-personal-leadership-active{display:inline-flex;align-items:center;margin-top:2px;padding:4px 10px;border-radius:999px;color:#157347;background:#d9f3e4;font-size:12px;font-weight:800;letter-spacing:.02em}
+.student-personal-leadership-quote{min-width:0;padding:14px 0 14px clamp(18px,2.5vw,34px);border-left:3px solid #c99700}
+.student-personal-leadership-kicker{display:block;margin-bottom:8px;color:#a77900;font-size:16px;font-weight:800;letter-spacing:.015em}
+.student-personal-leadership-quote p{margin:0;color:#1d3555;font-size:clamp(17px,1.45vw,21px);line-height:1.55;font-weight:650}
+.student-personal-leadership-quote>strong{display:block;margin-top:10px;color:#64748b;font-size:13px;line-height:1.5}
+@media(max-width:760px){.student-personal-leadership{grid-template-columns:minmax(0,1fr);gap:15px;padding:19px}.student-personal-leadership-heading{margin-bottom:14px}.student-personal-leadership-quote{padding:14px 0 0;border-left:0;border-top:2px solid #e7d49c}}
+@media(max-width:420px){.student-personal-leadership-role{gap:13px}.student-personal-leadership-role-crown{flex-basis:54px;width:54px;height:54px;font-size:32px}.student-personal-leadership-role-copy>strong{font-size:18px}}
 </style>
 <script src="./js/academic-periods.js"></script>
 <script type="module" src="./js/i18n.js"></script>
