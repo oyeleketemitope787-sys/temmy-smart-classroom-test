@@ -34,7 +34,7 @@ The objective was to prove that two independently connected PostgreSQL sessions 
 | TEST repository | `oyeleketemitope787-sys/temmy-smart-classroom-test` |
 | Local TEST path | `~/projects/temmy-smart-classroom-test` |
 | TEST branch recorded for current repository work | `main` |
-| Dashboard-observed project ref (environment disputed) | `askhdgmjqezvwavfhqzj` — dashboard badge showed `PRODUCTION` |
+| Dashboard-observed project ref | `askhdgmjqezvwavfhqzj` — belongs to the separate `temmy-smart-classroom-test` project; its `PRODUCTION` badge identifies that project's own primary `main` branch |
 | TEST Supabase host | `aws-0-ap-northeast-1.pooler.supabase.com` |
 | Connection method | Session Pooler |
 | Database | `postgres` |
@@ -44,7 +44,7 @@ The objective was to prove that two independently connected PostgreSQL sessions 
 | Production repository | `oyeleketemitope787-sys/temmy-smart-classroom` |
 | Production site | `https://classroom.stgloriousschool.org` |
 
-The database password was reset during connection troubleshooting for the project ref above; because the dashboard later showed `PRODUCTION`, do not assume that this was a TEST database credential. The user retained the generated password and successfully connected afterward. **Never record the password, full connection URI with credentials, or any other secret in this document, GitHub, screenshots, or chat.**
+The database password was reset during connection troubleshooting for the TEST project ref above; the project is `temmy-smart-classroom-test` in `ap-northeast-1`, separate from the paused original project. The user retained the generated password and successfully connected afterward. **Never record the password, full connection URI with credentials, or any other secret in this document, GitHub, screenshots, or chat.**
 
 The successful connection identity query returned database `postgres`, user `postgres`, server version `17.11`, and an IPv6 server address. The Session Pooler host and project-specific username were used. The SQL identity query alone does not prove environment identity. However, the user's 26-Nov dashboard comparison independently confirms that this project ref belongs to the separate TEST project, not the original Temmy project. The `PRODUCTION` badge is the primary branch label within the TEST project.
 
@@ -183,7 +183,7 @@ The TEST Session Pooler connection command used (contains no password):
 psql "host=aws-0-ap-northeast-1.pooler.supabase.com port=5432 dbname=postgres user=postgres.askhdgmjqezvwavfhqzj sslmode=require" -W
 ```
 
-Two PostgreSQL client sessions were previously established using `psql` against the pooler host associated in earlier notes with this project ref. Given the dashboard's `PRODUCTION` badge, do not reconnect to this target for testing:
+Two PostgreSQL client sessions were previously established using `psql` against the pooler host associated with this TEST project ref. The branch-level `PRODUCTION` badge is not the separate paused Production project. Reconnect only after visually confirming `temmy-smart-classroom-test` and ref `askhdgmjqezvwavfhqzj` in the Dashboard; never use the separate `temmy-smart-classroom` project:
 - Parent/Session A backend PID observed: `2623306`
 - Nested child/Session B backend PID observed: `2624059`
 - Both report database `postgres`, role `postgres`.
