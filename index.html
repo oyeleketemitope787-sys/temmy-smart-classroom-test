@@ -44,6 +44,100 @@
 .student-avatar-option:disabled{opacity:.65;cursor:wait}
 @media(max-width:520px){.student-avatar-panel{padding:15px}.student-avatar-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+/* Classroom Rules — isolated interface styles */
+.rules-screen{
+  position:fixed;inset:0;z-index:10050;overflow-y:auto;
+  display:flex;align-items:center;justify-content:center;
+  padding:24px;background:
+  radial-gradient(ellipse at 10% 10%,rgba(255,205,86,.24),transparent 34%),
+  radial-gradient(ellipse at 90% 85%,rgba(74,144,226,.25),transparent 38%),
+  linear-gradient(135deg,#10284f,#174c86 58%,#2866a3);
+}
+.rules-screen.hidden{display:none!important}
+.rules-screen-card{
+  width:min(100%,980px);max-height:calc(100vh - 48px);overflow-y:auto;
+  padding:clamp(22px,4vw,46px);border-radius:28px;background:#fff;
+  box-shadow:0 24px 80px rgba(0,0,0,.28);
+}
+.teacher-rules-screen-card{width:min(100%,900px)}
+.rules-screen-actions,.rules-editor-actions{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:26px;
+}
+.rules-primary-button,.rules-secondary-button{
+  min-height:52px;padding:13px 24px;border:0;border-radius:14px;
+  font-size:16px;font-weight:900;cursor:pointer;
+}
+.rules-primary-button{
+  color:#fff;background:linear-gradient(110deg,#174b91,#2875c7);
+  box-shadow:0 8px 20px rgba(30,79,145,.22);
+}
+.rules-secondary-button{color:#17365f;background:#edf2f8}
+.rules-primary-button:disabled{opacity:.55;cursor:not-allowed}
+#studentRulesStatus,#teacherRulesLandingStatus{
+  min-height:22px;margin-top:14px;text-align:center;font-weight:700;
+}
+.rules-editor-card{
+  padding:clamp(18px,3vw,30px);border:1px solid #e2e9f3;
+  border-radius:22px;background:#fff;box-shadow:0 12px 34px rgba(19,43,79,.07);
+}
+.rules-editor-heading{display:flex;justify-content:space-between;gap:18px;align-items:center}
+.rules-editor-heading h2{margin:5px 0;font-weight:900}
+.rules-editor-heading p{color:#687790}
+.rules-editor-icon{font-size:36px}
+.rules-editor-controls{margin:22px 0}
+.rules-editor-actions{justify-content:flex-start}
+.rules-hero{text-align:center;margin-bottom:26px}
+.rules-hero-kicker{font-size:12px;font-weight:900;letter-spacing:.2em;color:#b17a18}
+.rules-hero h1{font-size:clamp(30px,5vw,48px);line-height:1.1;font-weight:1000;color:#142e55;margin:12px 0}
+.rules-hero-subtitle{font-size:clamp(15px,2vw,20px);font-weight:900;color:#315b8b}
+.rules-hero-message{font-size:17px;font-weight:900;color:#263e60;margin:18px auto 8px}
+.rules-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.rules-card{
+  display:flex;align-items:flex-start;gap:14px;padding:18px;
+  border:1px solid rgba(20,40,75,.08);border-radius:18px;
+  min-height:108px;background:var(--rules-card-bg,#f2f6fc);
+}
+.rules-card-number{
+  flex:0 0 38px;height:38px;border-radius:12px;display:grid;
+  place-items:center;color:#fff;background:var(--rules-card-accent,#2864a5);
+  font-size:17px;font-weight:1000;
+}
+.rules-card strong{display:block;font-size:17px;line-height:1.35;font-weight:950;color:#172b49}
+.rules-card p{margin:5px 0 0;color:#4d5d74;line-height:1.5;font-weight:600}
+.rules-footer-message{
+  margin:22px 0 0;padding:16px;border-radius:15px;text-align:center;
+  background:#fff7e5;color:#684b13;font-weight:900;font-size:17px;
+}
+@media(max-width:650px){
+  .rules-screen{padding:10px;align-items:flex-start}
+  .rules-screen-card{max-height:calc(100vh - 20px);padding:20px 14px;border-radius:20px}
+  .rules-card-grid{grid-template-columns:1fr}
+  .rules-card{min-height:unset;padding:15px}
+  .rules-screen-actions{flex-direction:column}
+  .rules-screen-actions button{width:100%}
+}
+
+
+
+/* Classroom Rules workspace refinement */
+.rules-editor-card{box-shadow:0 8px 24px rgba(16,40,79,.055);border-color:#e6ebf2}
+.rules-page .workspace-heading{margin-bottom:22px}
+.rules-page .workspace-heading-copy h1{margin-top:0}
+.rules-editor-heading h2,.rules-reminder-panel h2{color:#17365f;font-size:21px}
+.rules-editor-heading p,.rules-reminder-panel p{margin:5px 0 0;color:#687790}
+.rules-editor-controls{margin:18px 0}
+.rules-feedback{min-height:20px;margin-top:10px;color:#53647c;font-size:13px;font-weight:650}
+.rules-reminder-panel{margin-top:20px;padding:24px 28px;border:1px solid #e5eaf1;border-radius:20px;background:#fff;box-shadow:0 8px 24px rgba(16,40,79,.045)}
+.rules-reminder-copy{display:flex;align-items:center;gap:14px}
+.rules-reminder-icon{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;border-radius:14px;background:#f7f1e4;font-size:24px}
+.rules-reminder-controls{display:flex;align-items:end;gap:14px;margin-top:18px}
+.rules-reminder-controls .formrow{flex:1;min-width:220px;margin:0}
+.rules-reminder-controls button{min-height:44px;white-space:nowrap}
+.rules-reminder-controls button:disabled{opacity:.5;cursor:not-allowed}
+.rules-editor-actions{margin-top:18px}
+.rules-editor-actions [hidden]{display:none!important}
+@media(max-width:640px){.rules-reminder-panel{padding:20px}.rules-reminder-controls{align-items:stretch;flex-direction:column}.rules-reminder-controls .formrow{min-width:0}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -712,7 +806,7 @@ html[dir="rtl"] .menu{right:auto;left:0}
   </div>
 </header>
 <div class="wrap">
-<div class="app-shell"><aside class="app-sidebar"><nav class="nav"><button id="studentsTab" class="active" onclick="window.temmyNavigate('students')">🧑‍🎓 <span data-i18n="navigation.students">Students</span></button><button id="classesTab" onclick="window.temmyNavigate('classes')">🏫 <span data-i18n="navigation.classes">My Classes</span></button><button id="periodsTab" onclick="window.temmyNavigate('periods')">🗓️ Academic Periods &amp; Leadership</button><button id="groupsTab" onclick="window.temmyNavigate('groups')">👥 <span data-i18n="navigation.groups">Groups</span></button><button id="activitiesTab" onclick="window.temmyNavigate('activities')">📚 <span data-i18n="navigation.activities">Activities</span></button><button id="awardTab" onclick="window.temmyNavigate('award')">⭐ <span data-i18n="navigation.awardPoints">Award Points</span></button><button id="marketTab" onclick="window.temmyNavigate('market')">🛒 <span data-i18n="navigation.marketplace">Marketplace</span></button><button id="purchasesTab" onclick="window.temmyNavigate('purchases')">📜 <span data-i18n="navigation.purchases">Purchases</span></button><button id="reportsTab" onclick="window.temmyNavigate('reports')">📊 <span data-i18n="navigation.reports">Reports</span></button><button id="historyTab" onclick="window.temmyNavigate('history')">👤 <span data-i18n="navigation.studentHistory">Student History</span></button><button id="portalTab" onclick="window.temmyNavigate('portal')">🎓 <span data-i18n="navigation.studentPortal">Student Portal</span></button><button id="accountTab" onclick="window.temmyNavigate('account')">👨‍🏫 <span data-i18n="navigation.teacherAccount">Teacher Account</span></button><button id="messagesTab" onclick="window.temmyNavigate('messages')">💬 <span data-i18n="navigation.messages">Messages</span></button></nav></aside><main class="app-main"><section id="students" class="workspace-page students-page">
+<div class="app-shell"><aside class="app-sidebar"><nav class="nav"><button id="studentsTab" class="active" onclick="window.temmyNavigate('students')">🧑‍🎓 <span data-i18n="navigation.students">Students</span></button><button id="classesTab" onclick="window.temmyNavigate('classes')">🏫 <span data-i18n="navigation.classes">My Classes</span></button><button id="periodsTab" onclick="window.temmyNavigate('periods')">🗓️ Academic Periods &amp; Leadership</button><button id="groupsTab" onclick="window.temmyNavigate('groups')">👥 <span data-i18n="navigation.groups">Groups</span></button><button id="activitiesTab" onclick="window.temmyNavigate('activities')">📚 <span data-i18n="navigation.activities">Activities</span></button><button id="awardTab" onclick="window.temmyNavigate('award')">⭐ <span data-i18n="navigation.awardPoints">Award Points</span></button><button id="marketTab" onclick="window.temmyNavigate('market')">🛒 <span data-i18n="navigation.marketplace">Marketplace</span></button><button id="purchasesTab" onclick="window.temmyNavigate('purchases')">📜 <span data-i18n="navigation.purchases">Purchases</span></button><button id="reportsTab" onclick="window.temmyNavigate('reports')">📊 <span data-i18n="navigation.reports">Reports</span></button><button id="historyTab" onclick="window.temmyNavigate('history')">👤 <span data-i18n="navigation.studentHistory">Student History</span></button><button id="portalTab" onclick="window.temmyNavigate('portal')">🎓 <span data-i18n="navigation.studentPortal">Student Portal</span></button><button id="accountTab" onclick="window.temmyNavigate('account')">👨‍🏫 <span data-i18n="navigation.teacherAccount">Teacher Account</span></button><button id="messagesTab" onclick="window.temmyNavigate('messages')">💬 <span data-i18n="navigation.messages">Messages</span></button><button id="rulesTab" onclick="window.temmyNavigate('rules')">📜 <span>Classroom Rules</span></button></nav></aside><main class="app-main"><section id="students" class="workspace-page students-page">
 <div id="cloudStatus" class="notice" style="display:none"></div>
 <div class="workspace-heading students-heading">
   <div class="workspace-heading-copy">
@@ -957,9 +1051,70 @@ html[dir="rtl"] .menu{right:auto;left:0}
       <div class="portal-security-note">🔒 Your access code keeps your student account private.</div>
     </div>
   </div>
+  <div id="studentRulesLanding" class="rules-screen hidden" role="dialog" aria-modal="true" aria-labelledby="studentRulesTitle">
+    <div class="rules-screen-card">
+      <div id="studentRulesContent"></div>
+      <div class="rules-screen-actions">
+        <button id="studentRulesAcknowledgeButton" class="rules-primary-button" type="button" disabled>I Understand — Continue</button>
+      </div>
+      <div id="studentRulesStatus" role="status" aria-live="polite"></div>
+    </div>
+  </div>
   <div id="studentPortalBody" class="portal-dashboard"></div>
 </section>
 
+<section id="rules" class="hidden workspace-page premium-page rules-page">
+  <div class="workspace-heading">
+    <div class="workspace-heading-copy">
+      <h1>📜 Manage Your Class Rules</h1>
+    </div>
+    <div class="workspace-heading-mark" aria-hidden="true">★</div>
+  </div>
+
+  <div class="rules-editor-card">
+    <div class="rules-editor-heading">
+      <div>
+        <h2>View and Edit Rules</h2>
+        <p>Choose a class to view its rules or make changes.</p>
+      </div>
+      <span class="rules-editor-icon" aria-hidden="true">📚</span>
+    </div>
+    <div class="rules-editor-controls">
+      <div class="formrow">
+        <label for="rulesClassSelect">Class for rule editing</label>
+        <select id="rulesClassSelect" class="select">
+          <option value="">Loading your classes…</option>
+        </select>
+      </div>
+      <div id="rulesEditorStatus" class="rules-feedback" role="status" aria-live="polite"></div>
+    </div>
+    <div id="rulesEditorContent"></div>
+    <div class="rules-editor-actions">
+      <button id="saveClassroomRulesButton" class="btn primary" type="button" hidden disabled>💾 Save Rules</button>
+      <button id="cancelClassroomRulesButton" class="btn" type="button" hidden>Cancel</button>
+    </div>
+  </div>
+
+  <div class="rules-reminder-panel">
+    <div class="rules-reminder-copy">
+      <div class="rules-reminder-icon" aria-hidden="true">📣</div>
+      <div>
+        <h2>Remind a Class</h2>
+        <p>Choose the class that should see the classroom rules again on their next Student Portal visit.</p>
+      </div>
+    </div>
+    <div class="rules-reminder-controls">
+      <div class="formrow">
+        <label for="reminderClassSelect">Class to remind</label>
+        <select id="reminderClassSelect" class="select">
+          <option value="">Select a class to remind…</option>
+        </select>
+      </div>
+      <button id="sendClassroomRulesReminderButton" class="btn" type="button" disabled>📣 Remind Students</button>
+    </div>
+    <div id="classroomRulesReminderStatus" class="rules-feedback" role="status" aria-live="polite"></div>
+  </div>
+</section>
 <section id="account" class="hidden workspace-page premium-page account-page"><div class="workspace-heading account-heading"><div class="workspace-heading-copy"><span class="workspace-eyebrow">TEACHER WORKSPACE & SECURITY</span><h1>👩‍🏫 Teacher Account</h1><p>Manage your teaching profile, secure sign-in and connected classroom workspace.</p></div><div class="workspace-heading-mark" aria-hidden="true">⚙</div></div><div id="authPanel" class="account-panel"><div class="account-loading">Checking your secure teacher session…</div></div></section>
 
 <section id="messages" class="hidden workspace-page premium-page messages-page">
@@ -994,6 +1149,16 @@ html[dir="rtl"] .menu{right:auto;left:0}
 </main></div>
 </div>
 
+<div id="teacherRulesLanding" class="rules-screen hidden" role="dialog" aria-modal="true" aria-labelledby="teacherRulesTitle">
+  <div class="rules-screen-card teacher-rules-screen-card">
+    <div id="teacherRulesContent"></div>
+    <div class="rules-screen-actions teacher-rules-actions">
+      <button id="teacherRulesSkipButton" class="rules-secondary-button" type="button">Skip for now</button>
+      <button id="teacherRulesRemindButton" class="rules-primary-button" type="button">📣 Remind Students</button>
+    </div>
+    <div id="teacherRulesLandingStatus" role="status" aria-live="polite"></div>
+  </div>
+</div>
 <div id="modal" class="modal hidden"><div class="modalbox"><h2 id="modalTitle"></h2><div id="modalBody"></div><div class="formactions"><button class="btn" onclick="closeModal()">Cancel</button><button id="modalSave" class="btn primary">Save</button></div></div></div>
 
 <script>
@@ -1279,9 +1444,9 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 function current(){return data.classes[data.currentClass]||null}
 function now(){return new Date().toLocaleString()}
 function showTab(tab){
-const tabs=['students','classes','periods','groups','activities','award','market','purchases','reports','history','portal','account','messages'];
+const tabs=['students','classes','periods','groups','activities','award','market','purchases','reports','history','portal','account','messages','rules'];
 tabs.forEach(t=>{const el=document.getElementById(t);if(el)el.classList.toggle('hidden',t!==tab);});
-const buttons=['studentsTab','classesTab','periodsTab','groupsTab','activitiesTab','awardTab','marketTab','purchasesTab','reportsTab','historyTab','portalTab','accountTab','messagesTab'];
+const buttons=['studentsTab','classesTab','periodsTab','groupsTab','activitiesTab','awardTab','marketTab','purchasesTab','reportsTab','historyTab','portalTab','accountTab','messagesTab','rulesTab'];
 buttons.forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('active');});
 const active=document.getElementById(tab+'Tab');if(active)active.classList.add('active');
 if(tab==='award')syncAwardClass();
@@ -5980,6 +6145,7 @@ async function loadCloudClasses(){
 
  cloudLoading=false;
  cloudReady=true;
+ initializeTeacherClassroomRules().catch(error=>console.error('Teacher classroom rules initialization failed:',error));
  showCloudStatus(cloudArchivedError?'Active classes and point balances loaded, but archived classes could not be loaded: '+cloudArchivedError:(window.TemmyI18n?.t('classes.cloudConnectedStatus')||'Cloud classes and point balances connected. Points are loaded from Supabase.'),!!cloudArchivedError);
  renderAll();
  if(!isCurrentSession())return false;
@@ -7464,6 +7630,428 @@ function renderStudentAvatarPanel(){
     </section>`;
 }
 
+
+/* CLASSROOM_RULES_INTEGRATION_V1 — TEST only */
+const CLASSROOM_RULE_DEFINITIONS=[
+ {id:'be-kind-and-respectful',emoji:'💛',title:'Be Kind and Respectful',description:'Treat everyone with kindness. Use polite words and good manners.'},
+ {id:'listen-carefully',emoji:'👂',title:'Listen Carefully',description:'Give your full attention when the teacher or a classmate is speaking.'},
+ {id:'be-prepared',emoji:'🎒',title:'Be Prepared',description:'Come to class on time with your books, materials and a positive attitude.'},
+ {id:'participate-actively',emoji:'🙋',title:'Participate Actively',description:'Ask questions, share your ideas and do your best.'},
+ {id:'think-positively',emoji:'🌟',title:'Think Positively',description:'Mistakes are part of learning. Keep trying and never give up.'},
+ {id:'keep-classroom-clean',emoji:'🧹',title:'Keep Our Classroom Clean',description:'Take care of our classroom and use materials responsibly.'},
+ {id:'work-cooperatively',emoji:'🤝',title:'Work Cooperatively',description:'Be a good teammate. Support and encourage your classmates.'},
+ {id:'do-your-best',emoji:'🏆',title:'Do Your Best',description:'Set goals, stay focused and always strive to improve.'}
+];
+let teacherRulesData=null;
+let teacherRulesEditing=false;
+let teacherRulesBusy=false;
+let teacherRulesRequestId=0;
+let teacherRulesLandingRequestId=0;
+let teacherRulesOperationId=0;
+let teacherRulesLoginKey='';
+let teacherRulesLandingShownKey='';
+let teacherRulesLandingClassId='';
+let studentRulesData=null;
+let studentRulesDisplayedRevision=null;
+let studentRulesDisplayedReminderRevision=null;
+let studentRulesViewOnly=false;
+let studentRulesBusy=false;
+
+function classroomRulesEscape(value){return esc(String(value??''));}
+function classroomRulesCardMarkup(rules){
+ const palette=[
+  ['#fff4d8','#d79a20'],['#e8f4ff','#3479bb'],['#f0eaff','#7958b5'],['#e7f8ee','#319365'],
+  ['#fff0eb','#d66a46'],['#e8f8f7','#26918b'],['#fceafa','#b653a0'],['#eef2ff','#536fc2']
+ ];
+ return `<div class="rules-card-grid">${rules.map((rule,index)=>{
+  const fallback=CLASSROOM_RULE_DEFINITIONS[index]||{};
+  const [bg,accent]=palette[index%palette.length];
+  return `<article class="rules-card" style="--rules-card-bg:${bg};--rules-card-accent:${accent}">
+   <span class="rules-card-number">${fallback.emoji||index+1}</span>
+   <div><strong>${classroomRulesEscape(rule.title)}</strong><p>${classroomRulesEscape(rule.description)}</p></div>
+  </article>`;
+ }).join('')}</div>`;
+}
+function classroomRulesHero(rules,role){
+ return `<div class="rules-hero">
+  <div class="rules-hero-kicker">TEMMY SMART CLASSROOM</div>
+  <h1 id="${role}RulesTitle">OUR CLASSROOM RULES</h1>
+  <div class="rules-hero-subtitle">Respect • Learn • Support • Succeed</div>
+  <p class="rules-hero-message">Teacher Cares &amp; Wants The Best for YOU</p>
+ </div>
+ ${classroomRulesCardMarkup(rules)}
+ <div class="rules-footer-message">Good Choices, Bright Futures!<br><span style="font-size:13px;font-weight:800">There's no smart classroom without smart rules.</span></div>`;
+}
+function currentTeacherRulesSession(){
+ return !!authSession?.user?.id && !!teacherRulesLoginKey;
+}
+function clearTeacherClassroomRulesState(){
+ teacherRulesRequestId++;
+ teacherRulesLandingRequestId++;
+ teacherRulesOperationId++;
+ teacherRulesData=null;
+ teacherRulesEditing=false;
+ teacherRulesBusy=false;
+ teacherRulesLoginKey='';
+ teacherRulesLandingShownKey='';
+ teacherRulesLandingClassId='';
+ const landing=document.getElementById('teacherRulesLanding');
+ if(landing)landing.classList.add('hidden');
+}
+function teacherRulesSessionStorageKey(){
+ return 'temmyClassroomRulesTeacherDismissed:'+teacherRulesLoginKey;
+}
+function teacherRulesWasDismissed(){
+ try{return !!teacherRulesLoginKey&&sessionStorage.getItem(teacherRulesSessionStorageKey())==='1';}
+ catch(_){return teacherRulesLandingShownKey===teacherRulesLoginKey;}
+}
+function dismissTeacherRulesLanding(){
+ if(teacherRulesLoginKey){
+  try{sessionStorage.setItem(teacherRulesSessionStorageKey(),'1');}catch(_){}
+ }
+ teacherRulesLandingShownKey=teacherRulesLoginKey;
+ document.getElementById('teacherRulesLanding')?.classList.add('hidden');
+}
+async function fetchTeacherClassroomRules(classId){
+ const teacherId=authSession?.user?.id;
+ const authRevision=authStateRevision;
+ if(!teacherId||!classId)throw new Error('Sign in and select an active class first.');
+ const {data,error}=await supabaseClient.rpc('teacher_get_classroom_rules',{p_class_id:classId});
+ if(authSession?.user?.id!==teacherId||authStateRevision!==authRevision)throw new Error('Your teacher session changed. Please try again.');
+ if(error)throw error;
+ if(!data||!Array.isArray(data.rules)||data.rules.length!==8)throw new Error('The saved classroom rules could not be read correctly.');
+ return data;
+}
+function populateTeacherRulesClassSelect(selectedId=''){
+ const select=document.getElementById('rulesClassSelect');
+ const reminderSelect=document.getElementById('reminderClassSelect');
+ if(select){
+  const previous=selectedId||select.value||'';
+  select.innerHTML='<option value="">Choose a class…</option>'+cloudClasses.map(c=>`<option value="${classroomRulesEscape(c.id)}">${classroomRulesEscape(c.name)}</option>`).join('');
+  if(previous&&cloudClasses.some(c=>c.id===previous))select.value=previous;
+ }
+ if(reminderSelect){
+  const previous=reminderSelect.value||'';
+  reminderSelect.innerHTML='<option value="">Select a class to remind…</option>'+cloudClasses.map(c=>`<option value="${classroomRulesEscape(c.id)}">${classroomRulesEscape(c.name)}</option>`).join('');
+  if(previous&&cloudClasses.some(c=>c.id===previous))reminderSelect.value=previous;
+ }
+}
+function renderTeacherRulesWorkspace(){
+ const content=document.getElementById('rulesEditorContent');
+ const status=document.getElementById('rulesEditorStatus');
+ const saveButton=document.getElementById('saveClassroomRulesButton');
+ const cancelButton=document.getElementById('cancelClassroomRulesButton');
+ if(!content)return;
+ if(!teacherRulesData){
+  content.innerHTML='<div class="empty">Choose a class to load its classroom rules.</div>';
+  if(saveButton){saveButton.hidden=true;saveButton.disabled=true;}
+  if(cancelButton)cancelButton.hidden=true;
+  return;
+ }
+ const rules=teacherRulesData.rules;
+ if(teacherRulesEditing){
+  content.innerHTML=`<div class="rules-edit-list">${rules.map((rule,index)=>`
+   <div class="card" style="box-shadow:none;border:1px solid #e4eaf3;margin:12px 0">
+    <div style="font-weight:900;margin-bottom:8px">${CLASSROOM_RULE_DEFINITIONS[index].emoji} Rule ${index+1}</div>
+    <label for="classroomRuleTitle${index}" style="font-weight:800">Title</label>
+    <input id="classroomRuleTitle${index}" maxlength="80" value="${classroomRulesEscape(rule.title)}" style="width:100%;margin:7px 0 12px">
+    <label for="classroomRuleDescription${index}" style="font-weight:800">Description</label>
+    <textarea id="classroomRuleDescription${index}" maxlength="240" rows="3" style="width:100%;margin-top:7px">${classroomRulesEscape(rule.description)}</textarea>
+   </div>`).join('')}</div>`;
+ }else{
+  content.innerHTML=classroomRulesHero(rules,'teacher')+
+   `<div class="rules-editor-actions"><button type="button" class="btn primary" id="editClassroomRulesButton">✏️ Edit Rules</button></div>`;
+  document.getElementById('editClassroomRulesButton')?.addEventListener('click',()=>{
+   teacherRulesEditing=true;
+   if(status)status.textContent='You are editing the rules for this class.';
+   renderTeacherRulesWorkspace();
+  });
+ }
+ if(saveButton){saveButton.hidden=!teacherRulesEditing;saveButton.disabled=teacherRulesBusy;saveButton.textContent=teacherRulesBusy?'Saving…':'💾 Save Rules';}
+ if(cancelButton)cancelButton.hidden=!teacherRulesEditing;
+}
+async function loadTeacherRulesForClass(classId){
+ const requestId=++teacherRulesRequestId;
+ const teacherId=authSession?.user?.id;
+ const revision=authStateRevision;
+ const status=document.getElementById('rulesEditorStatus');
+ const content=document.getElementById('rulesEditorContent');
+ if(!classId){
+  teacherRulesData=null;
+  teacherRulesEditing=false;
+  renderTeacherRulesWorkspace();
+  return;
+ }
+ if(status)status.textContent='Loading this class’s rules…';
+ if(content)content.innerHTML='<div class="empty">Loading classroom rules…</div>';
+ const isCurrent=()=>requestId===teacherRulesRequestId&&
+  authSession?.user?.id===teacherId&&authStateRevision===revision&&
+  document.getElementById('rulesClassSelect')?.value===classId;
+ try{
+  const result=await fetchTeacherClassroomRules(classId);
+  if(!isCurrent())return;
+  teacherRulesData=result;
+  teacherRulesEditing=false;
+  if(status)status.textContent='Rules loaded for this class.';
+  renderTeacherRulesWorkspace();
+ }catch(error){
+  if(!isCurrent())return;
+  teacherRulesData=null;
+  teacherRulesEditing=false;
+  renderTeacherRulesWorkspace();
+  if(status)status.textContent='Could not load classroom rules: '+(error.message||String(error));
+ }
+}
+function openTeacherRulesWorkspace(classId=''){
+ if(!authSession?.user?.id){showTab('account');return;}
+ showTab('rules');
+ populateTeacherRulesClassSelect(classId);
+ const select=document.getElementById('rulesClassSelect');
+ const chosen=classId||'';
+ if(select)select.value=chosen;
+ loadTeacherRulesForClass(chosen);
+}
+async function saveTeacherClassroomRules(){
+ const select=document.getElementById('rulesClassSelect');
+ const classId=select?.value;
+ const status=document.getElementById('rulesEditorStatus');
+ if(!classId||!teacherRulesData||!teacherRulesEditing)return;
+ if(teacherRulesBusy)return;
+ const rules=teacherRulesData.rules.map((rule,index)=>({
+  id:rule.id,
+  title:document.getElementById('classroomRuleTitle'+index)?.value.trim()||'',
+  description:document.getElementById('classroomRuleDescription'+index)?.value.trim()||''
+ }));
+ if(rules.some(r=>!r.title||r.title.length>80||!r.description||r.description.length>240)){
+  if(status)status.textContent='Every rule needs a title (1–80 characters) and description (1–240 characters).';
+  return;
+ }
+ const teacherId=authSession?.user?.id;
+ const revision=authStateRevision;
+ const operationId=++teacherRulesOperationId;
+ teacherRulesBusy=true;
+ const button=document.getElementById('saveClassroomRulesButton');
+ if(button){button.disabled=true;button.textContent='Saving…';}
+ try{
+  const {data,error}=await supabaseClient.rpc('teacher_save_classroom_rules',{p_class_id:classId,p_rules:rules});
+  if(authSession?.user?.id!==teacherId||authStateRevision!==revision||teacherRulesOperationId!==operationId)return;
+  if(error)throw error;
+  if(data!==true)throw new Error('The database did not confirm the save.');
+  if(document.getElementById('rulesClassSelect')?.value!==classId)return;
+  const refreshedRules=await fetchTeacherClassroomRules(classId);
+  if(authSession?.user?.id!==teacherId||authStateRevision!==revision||
+     teacherRulesOperationId!==operationId||
+     document.getElementById('rulesClassSelect')?.value!==classId)return;
+  teacherRulesData=refreshedRules;
+  teacherRulesEditing=false;
+  if(status)status.textContent='Classroom rules saved successfully.';
+  renderTeacherRulesWorkspace();
+ }catch(error){
+  if(authSession?.user?.id===teacherId&&authStateRevision===revision&&
+     teacherRulesOperationId===operationId&&
+     document.getElementById('rulesClassSelect')?.value===classId&&status){
+   status.textContent='Could not save classroom rules: '+(error.message||String(error));
+  }
+ }finally{
+  if(teacherRulesOperationId===operationId&&
+     authSession?.user?.id===teacherId&&authStateRevision===revision){
+   teacherRulesBusy=false;
+   renderTeacherRulesWorkspace();
+  }
+ }
+}
+async function issueTeacherClassroomRulesReminder(classId,statusElement,buttonId='sendClassroomRulesReminderButton'){
+ if(!classId||teacherRulesBusy)return;
+ const className=cloudClasses.find(c=>c.id===classId)?.name||'the selected class';
+ if(!window.confirm(`Send a classroom-rules reminder to ${className}? Students in this class will see the rules on their next Student Portal visit.`))return;
+ const teacherId=authSession?.user?.id;
+ const revision=authStateRevision;
+ const operationId=++teacherRulesOperationId;
+ teacherRulesBusy=true;
+ const button=document.getElementById(buttonId);
+ if(button){button.disabled=true;button.textContent='Sending reminder…';}
+ if(statusElement)statusElement.textContent='Sending the reminder…';
+ try{
+  const {data,error}=await supabaseClient.rpc('teacher_remind_classroom_rules',{p_class_id:classId});
+  if(authSession?.user?.id!==teacherId||authStateRevision!==revision||
+     teacherRulesOperationId!==operationId)return;
+  if(error)throw error;
+  const count=Number(data?.active_student_count??0);
+  const message=`Reminder sent to ${className}. ${count} active student${count===1?'':'s'} will see the rules on their next Student Portal visit.`;
+  if(statusElement)statusElement.textContent=message;
+ }catch(error){
+  if(authSession?.user?.id===teacherId&&authStateRevision===revision&&
+     teacherRulesOperationId===operationId&&statusElement){
+   statusElement.textContent='Could not send reminder: '+(error.message||String(error));
+  }
+ }finally{
+  if(teacherRulesOperationId===operationId&&
+     authSession?.user?.id===teacherId&&authStateRevision===revision){
+   teacherRulesBusy=false;
+   if(button){button.disabled=false;button.textContent='📣 Remind Students';}
+  }
+ }
+}
+async function initializeTeacherClassroomRules(){
+ if(!authSession?.user?.id||!cloudReady)return;
+ const loginKey=authSession.user.id+':'+authStateRevision;
+ if(teacherRulesLoginKey!==loginKey){
+  clearTeacherClassroomRulesState();
+  teacherRulesLoginKey=loginKey;
+ }
+ populateTeacherRulesClassSelect();
+ const selectedClass=cloudClasses.find(c=>c.name===data.currentClass)||cloudClasses[0];
+ if(!selectedClass)return;
+ if(teacherRulesLandingShownKey===loginKey||teacherRulesWasDismissed())return;
+ if(teacherRulesLandingClassId===selectedClass.id)return;
+ teacherRulesLandingClassId=selectedClass.id;
+ const landingRequestId=++teacherRulesLandingRequestId;
+ const content=document.getElementById('teacherRulesContent');
+ const landing=document.getElementById('teacherRulesLanding');
+ const status=document.getElementById('teacherRulesLandingStatus');
+ if(content)content.innerHTML='<div class="empty">Loading your classroom rules…</div>';
+ if(landing)landing.classList.remove('hidden');
+ try{
+  const result=await fetchTeacherClassroomRules(selectedClass.id);
+  const currentClass=cloudClasses.find(c=>c.name===data.currentClass)||cloudClasses[0];
+  if(teacherRulesLoginKey!==loginKey||
+     landingRequestId!==teacherRulesLandingRequestId||
+     authSession?.user?.id!==loginKey.split(':')[0]||
+     currentClass?.id!==selectedClass.id)return;
+  teacherRulesData=result;
+  if(content)content.innerHTML=classroomRulesHero(result.rules,'teacher')+
+   `<div class="formrow" style="max-width:440px;margin:22px auto 0;text-align:left">
+    <label for="teacherLandingClassSelect" style="font-weight:900">Choose the class for your reminder</label>
+    <select id="teacherLandingClassSelect" class="select" style="width:100%"><option value="">Select a class to remind…</option>${cloudClasses.map(c=>`<option value="${classroomRulesEscape(c.id)}">${classroomRulesEscape(c.name)}</option>`).join('')}</select>
+    <div class="small" style="margin-top:5px">The reminder will go only to the class selected here.</div>
+   </div>`;
+  if(status)status.textContent='';
+  teacherRulesLandingShownKey=loginKey;
+ }catch(error){
+  if(teacherRulesLoginKey!==loginKey||
+     landingRequestId!==teacherRulesLandingRequestId||
+     authSession?.user?.id!==loginKey.split(':')[0])return;
+  if(content)content.innerHTML='<div class="notice">Classroom rules could not be loaded. Please use Classroom Rules in the teacher workspace to retry.</div>';
+  if(status)status.textContent=error.message||String(error);
+ }
+}
+function bindClassroomRulesControls(){
+ const classSelect=document.getElementById('rulesClassSelect');
+ if(classSelect&&!classSelect.dataset.rulesBound){
+  classSelect.dataset.rulesBound='1';
+  classSelect.addEventListener('change',()=>loadTeacherRulesForClass(classSelect.value));
+ }
+ const reminderSelect=document.getElementById('reminderClassSelect');
+ if(reminderSelect&&!reminderSelect.dataset.rulesBound){
+  reminderSelect.dataset.rulesBound='1';
+  reminderSelect.addEventListener('change',()=>{
+   const button=document.getElementById('sendClassroomRulesReminderButton');
+   if(button)button.disabled=!reminderSelect.value||teacherRulesBusy;
+   const status=document.getElementById('classroomRulesReminderStatus');
+   if(status)status.textContent='';
+  });
+ }
+ document.getElementById('saveClassroomRulesButton')?.addEventListener('click',saveTeacherClassroomRules);
+ document.getElementById('cancelClassroomRulesButton')?.addEventListener('click',()=>{
+  teacherRulesEditing=false;
+  const status=document.getElementById('rulesEditorStatus');
+  if(status)status.textContent='Changes discarded.';
+  renderTeacherRulesWorkspace();
+ });
+ document.getElementById('sendClassroomRulesReminderButton')?.addEventListener('click',()=>{
+  const select=document.getElementById('reminderClassSelect');
+  const classId=select?.value;
+  const status=document.getElementById('classroomRulesReminderStatus');
+  if(!classId){if(status)status.textContent='Select the class you want to remind.';return;}
+  issueTeacherClassroomRulesReminder(classId,status);
+ });
+ document.getElementById('teacherRulesSkipButton')?.addEventListener('click',dismissTeacherRulesLanding);
+ document.getElementById('teacherRulesRemindButton')?.addEventListener('click',()=>{
+  const classId=document.getElementById('teacherLandingClassSelect')?.value;
+  if(!classId){const status=document.getElementById('teacherRulesLandingStatus');if(status)status.textContent='Please select a class before sending a reminder.';return;}
+  issueTeacherClassroomRulesReminder(classId,document.getElementById('teacherRulesLandingStatus'),'teacherRulesRemindButton');
+ });
+ document.getElementById('studentRulesAcknowledgeButton')?.addEventListener('click',acknowledgeStudentClassroomRules);
+}
+async function loadStudentClassroomRules(options={}){
+ const session=studentPortalSession,version=studentPortalSessionVersion,token=studentAvatarSessionToken;
+ if(!session||!token)return false;
+ const status=document.getElementById('studentRulesStatus');
+ const landing=document.getElementById('studentRulesLanding');
+ const content=document.getElementById('studentRulesContent');
+ const button=document.getElementById('studentRulesAcknowledgeButton');
+ if(status)status.textContent='Loading your classroom rules…';
+ if(button)button.disabled=true;
+ try{
+  const {data,error}=await supabaseClient.rpc('get_student_classroom_rules',{p_session_token:token});
+  if(!isCurrentStudentRequest(version,session)||studentAvatarSessionToken!==token)return false;
+  if(error)throw error;
+  if(!data||!Array.isArray(data.rules)||data.rules.length!==8)throw new Error('Your classroom rules could not be loaded correctly.');
+  studentRulesData=data;
+  studentRulesDisplayedRevision=Number(data.rules_revision);
+  studentRulesDisplayedReminderRevision=Number(data.reminder_revision);
+  studentRulesViewOnly=options.viewOnly===true;
+  if(content)content.innerHTML=classroomRulesHero(data.rules,'student');
+  if(button){
+   button.textContent=studentRulesViewOnly?'Close Rules':'I Understand — Continue';
+   button.disabled=false;
+  }
+  if(landing)landing.classList.toggle('hidden',!(studentRulesViewOnly||data.needs_landing===true));
+  if(status)status.textContent='';
+  return true;
+ }catch(error){
+  if(!isCurrentStudentRequest(version,session)||studentAvatarSessionToken!==token)return false;
+  if(landing)landing.classList.remove('hidden');
+  if(content)content.innerHTML='<div class="rules-hero"><h1>OUR CLASSROOM RULES</h1><p>We could not load the latest rules. Please retry before continuing.</p></div>';
+  if(status)status.textContent='Rules could not be loaded: '+(error.message||String(error));
+  studentRulesData=null;
+  if(button){button.disabled=false;button.textContent='Retry Loading Rules';}
+  return false;
+ }
+}
+async function acknowledgeStudentClassroomRules(){
+ if(studentRulesBusy||!studentPortalSession||!studentAvatarSessionToken)return;
+ if(!studentRulesData){await loadStudentClassroomRules();return;}
+ if(studentRulesViewOnly){
+  document.getElementById('studentRulesLanding')?.classList.add('hidden');
+  studentRulesViewOnly=false;
+  return;
+ }
+ if(!Number.isFinite(studentRulesDisplayedRevision)||!Number.isFinite(studentRulesDisplayedReminderRevision))return;
+ const session=studentPortalSession,version=studentPortalSessionVersion,token=studentAvatarSessionToken;
+ studentRulesBusy=true;
+ const button=document.getElementById('studentRulesAcknowledgeButton');
+ const status=document.getElementById('studentRulesStatus');
+ if(button){button.disabled=true;button.textContent='Saving…';}
+ try{
+  const {data,error}=await supabaseClient.rpc('acknowledge_student_classroom_rules',{
+   p_session_token:token,
+   p_seen_rules_revision:studentRulesDisplayedRevision,
+   p_seen_reminder_revision:studentRulesDisplayedReminderRevision
+  });
+  if(!isCurrentStudentRequest(version,session)||studentAvatarSessionToken!==token)return;
+  if(error)throw error;
+  if(data!==true)throw new Error('The acknowledgement was not confirmed. Please try again.');
+  document.getElementById('studentRulesLanding')?.classList.add('hidden');
+  studentRulesViewOnly=false;
+ }catch(error){
+  if(isCurrentStudentRequest(version,session)&&studentAvatarSessionToken===token){
+   if(status)status.textContent='Could not save your acknowledgement: '+(error.message||String(error));
+   if(button){button.disabled=false;button.textContent='I Understand — Continue';}
+  }
+ }finally{
+  if(isCurrentStudentRequest(version,session)&&studentAvatarSessionToken===token)studentRulesBusy=false;
+ }
+}
+function viewStudentClassroomRules(){
+ if(!studentPortalSession)return;
+ loadStudentClassroomRules({viewOnly:true});
+}
+bindClassroomRulesControls();
+window.openTeacherRulesWorkspace=openTeacherRulesWorkspace;
+window.viewStudentClassroomRules=viewStudentClassroomRules;
+/* END CLASSROOM_RULES_INTEGRATION_V1 */
+
 function renderPortal(){
   const body=document.getElementById('studentPortalBody');
   if(!body)return;
@@ -7498,6 +8086,9 @@ function renderPortal(){
     return points>0&&!['undo','marketplace_purchase_rollback'].includes(type)?sum+points:sum;
   },0);
   body.innerHTML=`
+   <div style="display:flex;justify-content:flex-end;margin:10px 0 0">
+    <button type="button" class="btn primary" onclick="viewStudentClassroomRules()">📜 View Classroom Rules</button>
+   </div>
    <div class="grid3" style="margin-top:16px">
   <div class="stat">
     <small>Spendable Points</small>
@@ -7877,6 +8468,12 @@ async function studentPortalLogin(){
   const version=++studentPortalSessionVersion;
 
   studentPortalSession=null;
+  studentRulesData=null;
+  studentRulesDisplayedRevision=null;
+  studentRulesDisplayedReminderRevision=null;
+  studentRulesViewOnly=false;
+  studentRulesBusy=false;
+  document.getElementById('studentRulesLanding')?.classList.add('hidden');
   studentAvatarSessionToken=null;
   studentAvatarState=null;
   studentAvatarLoadStatus='idle';
@@ -7968,6 +8565,9 @@ async function studentPortalLogin(){
   renderPortal();
 
   await loadStudentAvatarState();
+  if(!isCurrentStudentRequest(version,studentPortalSession))return;
+
+  await loadStudentClassroomRules();
   if(!isCurrentStudentRequest(version,studentPortalSession))return;
 
   await loadStudentPortalHistory();
@@ -8825,6 +9425,12 @@ async function studentPortalLogout(){
   studentPortalSessionVersion++;
 
   studentPortalSession=null;
+  studentRulesData=null;
+  studentRulesDisplayedRevision=null;
+  studentRulesDisplayedReminderRevision=null;
+  studentRulesViewOnly=false;
+  studentRulesBusy=false;
+  document.getElementById('studentRulesLanding')?.classList.add('hidden');
   studentAvatarState=null;
   studentAvatarLoadStatus='idle';
   studentAvatarSaving=false;
@@ -8884,6 +9490,7 @@ async function sendPasswordRecoveryFromLogin(){const email=document.getElementBy
 async function sendPasswordRecovery(){const requestedUserId=authSession?.user?.id,email=authSession?.user?.email,requestedAuthRevision=authStateRevision;if(!requestedUserId||!email)return;const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:AUTH_REDIRECT_URL});if(authSession?.user?.id!==requestedUserId||authStateRevision!==requestedAuthRevision)return alert('The teacher session changed while the recovery request was processing. Check the intended account email before requesting another link.');if(error)return alert(error.message);alert('Password recovery email sent to '+email+'.')}
 async function signOutTeacher(){
  // Invalidate the UI session before awaiting network sign-out so pending requests cannot repaint teacher data.
+ clearTeacherClassroomRulesState();
  authSession=null;
   clearCloudMarketplaceState();
  cloudReady=false;
@@ -8990,6 +9597,8 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
   authSession = session;
   if (identityChanged || event === 'SIGNED_OUT' || signedInSessionChanged) {
     clearCloudMarketplaceState();
+    clearTeacherClassroomRulesState();
+    if(session?.user?.id)teacherRulesLoginKey=session.user.id+':'+authStateRevision;
   }
 
   if (event === 'PASSWORD_RECOVERY' && session && !passwordFlowActive) {
@@ -9056,7 +9665,7 @@ initCloudTeacher().catch(error=>{console.error('Teacher session initialization f
 <script type="module" src="./js/i18n.js"></script>
 <script>
 (function(){
-  const allowed=['students','classes','periods','groups','activities','award','market','purchases','reports','history','portal','account','messages'];
+  const allowed=['students','classes','periods','groups','activities','award','market','purchases','reports','history','portal','account','messages','rules'];
   window.temmyNavigate=function(tab){
     if(!allowed.includes(tab))return false;
     allowed.forEach(function(name){
@@ -9073,6 +9682,7 @@ initCloudTeacher().catch(error=>{console.error('Teacher session initialization f
       if(tab==='history'&&typeof window.syncHistorySelectors==='function')window.syncHistorySelectors();
       if(tab==='portal'&&typeof window.syncPortalSelectors==='function')window.syncPortalSelectors();
       if(tab==='periods'&&typeof window.loadAcademicPeriods==='function')window.loadAcademicPeriods();
+      if(tab==='rules'&&typeof window.openTeacherRulesWorkspace==='function')window.openTeacherRulesWorkspace();
       if(tab==='messages'){
         if(typeof window.loadTeacherMessages==='function')window.loadTeacherMessages();
         if(typeof window.startTeacherMessageAutoRefresh==='function')window.startTeacherMessageAutoRefresh();
