@@ -6310,13 +6310,13 @@ async function loadCloudClasses(){
  showCloudStatus(cloudArchivedError?'Active classes and point balances loaded, but archived classes could not be loaded: '+cloudArchivedError:(window.TemmyI18n?.t('classes.cloudConnectedStatus')||'Cloud classes and point balances connected. Points are loaded from Supabase.'),!!cloudArchivedError);
  renderAll();
  if(!isCurrentSession())return false;
+ maybeShowTeacherClassroomRulesLanding(requestedUserId,requestedAuthRevision)
+  .catch(error=>console.error('Teacher Classroom Rules landing failed:',error));
  await loadCloudGroups();
  if(!isCurrentSession())return false;
  await loadCloudActivities();
  if(!isCurrentSession())return false;
  await loadCloudMarketplace();
- if(!isCurrentSession())return false;
- await maybeShowTeacherClassroomRulesLanding(requestedUserId,requestedAuthRevision);
 
  return isCurrentSession();
 }
@@ -7783,8 +7783,18 @@ function renderStudentLeadershipCard(){
 }
 
 
+function showStudentClassroomRulesLoading(){
+  const overlay=document.getElementById('studentClassroomRulesLanding');
+  const content=document.getElementById('studentClassroomRulesLandingContent');
+  const actions=document.getElementById('studentClassroomRulesLandingActions');
+  if(content)content.innerHTML='<div class="rules-landing-brand"><span class="rules-landing-eyebrow">TEMMY SMART CLASSROOM</span><h1>OUR CLASSROOM RULES</h1><p>Loading your classroom rules...</p></div>';
+  if(actions)actions.innerHTML='';
+  if(overlay)overlay.classList.remove('hidden');
+}
+
 async function loadStudentClassroomRules(options={}){
   const checkLanding=options.checkLanding===true;
+  if(checkLanding)showStudentClassroomRulesLoading();
   const session=studentPortalSession;
   const version=studentPortalSessionVersion;
   const token=studentAvatarSessionToken;
@@ -7820,8 +7830,12 @@ async function loadStudentClassroomRules(options={}){
     studentClassroomRulesLoadStatus='ready';
   }
   renderPortal();
-  if(checkLanding&&studentClassroomRulesLoadStatus==='ready'&&studentClassroomRulesNeedsLanding){
-    showStudentClassroomRulesLanding('acknowledge');
+  if(checkLanding){
+    if(studentClassroomRulesLoadStatus==='ready'&&studentClassroomRulesNeedsLanding){
+      showStudentClassroomRulesLanding('acknowledge');
+    }else{
+      document.getElementById('studentClassroomRulesLanding')?.classList.add('hidden');
+    }
   }
 }
 
@@ -8523,13 +8537,13 @@ async function studentPortalLogin(){
   if(msg)msg.textContent='Access verified successfully.';
   renderPortal();
 
+  await loadStudentClassroomRules({checkLanding:true});
+  if(!isCurrentStudentRequest(version,studentPortalSession))return;
+
   await loadStudentAvatarState();
   if(!isCurrentStudentRequest(version,studentPortalSession))return;
 
   await loadStudentLeadershipRole();
-  if(!isCurrentStudentRequest(version,studentPortalSession))return;
-
-  await loadStudentClassroomRules({checkLanding:true});
   if(!isCurrentStudentRequest(version,studentPortalSession))return;
 
   await loadStudentPortalHistory();
