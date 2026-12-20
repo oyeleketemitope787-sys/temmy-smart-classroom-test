@@ -780,7 +780,7 @@ html[dir="rtl"] .menu{right:auto;left:0}
     </div>
     <div id="classroomRulesTeacherStatus" class="notice" role="status" aria-live="polite">Select a class to view its rules.</div>
     <div id="classroomRulesTeacherList"></div>
-    <div class="classroom-rules-motto">There's no smart classroom without smart rules.</div>
+    <div class="classroom-rules-motto"><strong>Good Choices, Bright Futures!</strong><span>There's no smart classroom without smart rules.</span></div>
   </div>
 </section>
 
@@ -6054,10 +6054,13 @@ function openClassroomRulesEditor(){
       }
       const saveButton=document.getElementById('modalSave');
       if(saveButton){saveButton.disabled=true;saveButton.textContent='Saving...';}
-      const {data,error}=await supabaseClient.rpc('teacher_save_classroom_rules',{
-        p_class_id:classId,
-        p_rules:next
-      });
+      let data=null,error=null;
+      try{
+        ({data,error}=await supabaseClient.rpc('teacher_save_classroom_rules',{
+          p_class_id:classId,
+          p_rules:next
+        }));
+      }catch(saveError){error=saveError;}
       if(!isCurrent()){closeModal();return alert('The teacher session changed while saving. Sign in again and refresh Classroom Rules to verify the saved result.');}
       if(error||data!==true){
         if(saveButton){saveButton.disabled=false;saveButton.textContent='Save Rules';}
@@ -7646,6 +7649,9 @@ function renderStudentClassroomRules(){
       <div class="student-classroom-rules-heading">
         <div><h3>Our Classroom Rules</h3><p>Respect • Learn • Support • Succeed</p></div>
         <span aria-hidden="true">📜</span>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin:-3px 0 8px">
+        <button type="button" class="btn" onclick="loadStudentClassroomRules()">↻ Refresh Rules</button>
       </div>
       ${renderClassroomRulesGrid(studentClassroomRules)}
       <div class="student-classroom-rules-footer">
