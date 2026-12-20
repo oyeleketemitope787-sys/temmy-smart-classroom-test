@@ -6090,7 +6090,7 @@ function renderClassroomRulesLandingPanel(rules, audience){
     <div class="rules-landing-brand">
       <span class="rules-landing-eyebrow">TEMMY SMART CLASSROOM</span>
       <div class="rules-landing-crown" aria-hidden="true">✦</div>
-      <h1>OUR CLASSROOM RULES</h1>
+      <h1${audience==='student'?' id="studentClassroomRulesLandingTitle"':''}>OUR CLASSROOM RULES</h1>
       <p>Respect • Learn • Support • Succeed</p>
       <div class="rules-landing-teacher-message">Teacher Cares &amp; Wants The Best for YOU.</div>
     </div>
@@ -7799,6 +7799,7 @@ async function loadStudentClassroomRules(options={}){
   const version=studentPortalSessionVersion;
   const token=studentAvatarSessionToken;
   if(!session||!token){
+    if(checkLanding)document.getElementById('studentClassroomRulesLanding')?.classList.add('hidden');
     studentClassroomRules=null;
     studentClassroomRulesLoadStatus='idle';
     studentClassroomRulesNeedsLanding=false;
