@@ -775,7 +775,7 @@ html[dir="rtl"] .menu{right:auto;left:0}
       <div class="controls">
         <select id="classroomRulesClassSelect" class="select" aria-label="Select class for Classroom Rules"></select>
         <button type="button" class="btn" onclick="loadClassroomRules()">↻ Refresh</button>
-        <button type="button" class="btn" onclick="sendClassroomRulesReminder(classroomRulesCurrentClassId)">📣 Remind Students</button>
+        <button id="classroomRulesRemindButton" type="button" class="btn" onclick="sendClassroomRulesReminder(classroomRulesCurrentClassId)">📣 Remind Students</button>
         <button type="button" class="btn primary" onclick="openClassroomRulesEditor()">✏️ Edit Rules</button>
       </div>
     </div>
@@ -5952,6 +5952,7 @@ let classroomRulesCurrent=[];
 let classroomRulesCurrentRevision=1;
 let classroomRulesCurrentReminderRevision=0;
 let classroomRulesLoadStatus='idle';
+let classroomRulesReminderInFlight=false;
 let teacherRulesLandingSessionKey='';
 let teacherRulesLandingRequestVersion=0;
 let teacherRulesLandingClassId='';
@@ -6201,6 +6202,7 @@ async function sendClassroomRulesReminder(classId, fromLanding=false){
   const requestedAuthRevision=authStateRevision;
   const targetClassId=classId||'';
   const cls=cloudClasses.find(item=>item.id===targetClassId);
+  if(classroomRulesReminderInFlight)return;
   if(!requestedUserId||!targetClassId||!cls){
     alert('Select one of your active classes before sending a reminder.');
     return;
@@ -6211,20 +6213,27 @@ async function sendClassroomRulesReminder(classId, fromLanding=false){
     :document.getElementById('classroomRulesTeacherStatus');
   const button=fromLanding
     ?document.getElementById('teacherRulesLandingRemind')
-    :null;
+    :document.getElementById('classroomRulesRemindButton');
+  classroomRulesReminderInFlight=true;
   if(status)status.textContent='Preparing the classroom rules reminder...';
   if(button){button.disabled=true;button.textContent='Sending reminder...';}
   let data=null,error=null;
   try{
     ({data,error}=await supabaseClient.rpc('teacher_remind_classroom_rules',{p_class_id:targetClassId}));
   }catch(reminderError){error=reminderError;}
-  if(authSession?.user?.id!==requestedUserId||authStateRevision!==requestedAuthRevision)return;
+  if(authSession?.user?.id!==requestedUserId||authStateRevision!==requestedAuthRevision){
+    classroomRulesReminderInFlight=false;
+    return;
+  }
   if(error||!data){
+    classroomRulesReminderInFlight=false;
     if(status)status.textContent='The reminder could not be queued. Please refresh and try again.';
     if(button){button.disabled=false;button.textContent='📣 Remind Students';}
     console.error('Classroom Rules reminder failed:',error);
     return;
   }
+  classroomRulesReminderInFlight=false;
+  if(button){button.disabled=false;button.textContent='📣 Remind Students';}
   const count=Number(data.active_student_count)||0;
   const message=count
     ?'Reminder queued for '+count+' active student(s) in '+cls.name+'. They will see the rules the next time they enter the Student Portal.'
@@ -9463,6 +9472,7 @@ async function signOutTeacher(){
  // Invalidate the UI session before awaiting network sign-out so pending requests cannot repaint teacher data.
  const signedOutTeacherId=authSession?.user?.id;
  if(signedOutTeacherId)clearTeacherRulesLandingDismissal(signedOutTeacherId);
+ classroomRulesReminderInFlight=false;
  teacherRulesLandingRequestVersion++;
  document.getElementById('teacherClassroomRulesLanding')?.classList.add('hidden');
  authSession=null;
