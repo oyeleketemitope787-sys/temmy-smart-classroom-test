@@ -712,7 +712,7 @@ html[dir="rtl"] .menu{right:auto;left:0}
   </div>
 </header>
 <div class="wrap">
-<div class="app-shell"><aside class="app-sidebar"><nav class="nav"><button id="studentsTab" class="active" onclick="window.temmyNavigate('students')">🧑‍🎓 <span data-i18n="navigation.students">Students</span></button><button id="classesTab" onclick="window.temmyNavigate('classes')">🏫 <span data-i18n="navigation.classes">My Classes</span></button><button id="periodsTab" onclick="window.temmyNavigate('periods')">🗓️ Academic Periods &amp; Leadership</button><button id="groupsTab" onclick="window.temmyNavigate('groups')">👥 <span data-i18n="navigation.groups">Groups</span></button><button id="activitiesTab" onclick="window.temmyNavigate('activities')">📚 <span data-i18n="navigation.activities">Activities</span></button><button id="awardTab" onclick="window.temmyNavigate('award')">⭐ <span data-i18n="navigation.awardPoints">Award Points</span></button><button id="marketTab" onclick="window.temmyNavigate('market')">🛒 <span data-i18n="navigation.marketplace">Marketplace</span></button><button id="purchasesTab" onclick="window.temmyNavigate('purchases')">📜 <span data-i18n="navigation.purchases">Purchases</span></button><button id="reportsTab" onclick="window.temmyNavigate('reports')">📊 <span data-i18n="navigation.reports">Reports</span></button><button id="historyTab" onclick="window.temmyNavigate('history')">👤 <span data-i18n="navigation.studentHistory">Student History</span></button><button id="portalTab" onclick="window.temmyNavigate('portal')">🎓 <span data-i18n="navigation.studentPortal">Student Portal</span></button><button id="accountTab" onclick="window.temmyNavigate('account')">👨‍🏫 <span data-i18n="navigation.teacherAccount">Teacher Account</span></button><button id="messagesTab" onclick="window.temmyNavigate('messages')">💬 <span data-i18n="navigation.messages">Messages</span></button></nav></aside><main class="app-main"><section id="students" class="workspace-page students-page">
+<div class="app-shell"><aside class="app-sidebar"><nav class="nav"><button id="studentsTab" class="active" onclick="window.temmyNavigate('students')">🧑‍🎓 <span data-i18n="navigation.students">Students</span></button><button id="classesTab" onclick="window.temmyNavigate('classes')">🏫 <span data-i18n="navigation.classes">My Classes</span></button><button id="periodsTab" onclick="window.temmyNavigate('periods')">🗓️ Academic Periods &amp; Leadership</button><button id="rulesTab" onclick="window.temmyNavigate('rules')">📜 Classroom Rules</button><button id="groupsTab" onclick="window.temmyNavigate('groups')">👥 <span data-i18n="navigation.groups">Groups</span></button><button id="activitiesTab" onclick="window.temmyNavigate('activities')">📚 <span data-i18n="navigation.activities">Activities</span></button><button id="awardTab" onclick="window.temmyNavigate('award')">⭐ <span data-i18n="navigation.awardPoints">Award Points</span></button><button id="marketTab" onclick="window.temmyNavigate('market')">🛒 <span data-i18n="navigation.marketplace">Marketplace</span></button><button id="purchasesTab" onclick="window.temmyNavigate('purchases')">📜 <span data-i18n="navigation.purchases">Purchases</span></button><button id="reportsTab" onclick="window.temmyNavigate('reports')">📊 <span data-i18n="navigation.reports">Reports</span></button><button id="historyTab" onclick="window.temmyNavigate('history')">👤 <span data-i18n="navigation.studentHistory">Student History</span></button><button id="portalTab" onclick="window.temmyNavigate('portal')">🎓 <span data-i18n="navigation.studentPortal">Student Portal</span></button><button id="accountTab" onclick="window.temmyNavigate('account')">👨‍🏫 <span data-i18n="navigation.teacherAccount">Teacher Account</span></button><button id="messagesTab" onclick="window.temmyNavigate('messages')">💬 <span data-i18n="navigation.messages">Messages</span></button></nav></aside><main class="app-main"><section id="students" class="workspace-page students-page">
 <div id="cloudStatus" class="notice" style="display:none"></div>
 <div class="workspace-heading students-heading">
   <div class="workspace-heading-copy">
@@ -756,6 +756,33 @@ html[dir="rtl"] .menu{right:auto;left:0}
 </div>
 </section>
 
+
+<section id="rules" class="hidden workspace-page classroom-rules-page">
+  <div class="workspace-heading">
+    <div class="workspace-heading-copy">
+      <span class="workspace-eyebrow">CLASSROOM CULTURE</span>
+      <h1>📜 Our Classroom Rules</h1>
+      <p>Respect • Learn • Support • Succeed</p>
+    </div>
+    <div class="workspace-heading-mark" aria-hidden="true">✦</div>
+  </div>
+  <div class="card premium-content-card classroom-rules-shell">
+    <div class="classroom-rules-toolbar">
+      <div>
+        <strong>Rules for your selected class</strong>
+        <div class="small">These rules are shared with students in this class.</div>
+      </div>
+      <div class="controls">
+        <select id="classroomRulesClassSelect" class="select" aria-label="Select class for Classroom Rules"></select>
+        <button type="button" class="btn" onclick="loadClassroomRules()">↻ Refresh</button>
+        <button type="button" class="btn primary" onclick="openClassroomRulesEditor()">✏️ Edit Rules</button>
+      </div>
+    </div>
+    <div id="classroomRulesTeacherStatus" class="notice" role="status" aria-live="polite">Select a class to view its rules.</div>
+    <div id="classroomRulesTeacherList"></div>
+    <div class="classroom-rules-motto">There's no smart classroom without smart rules.</div>
+  </div>
+</section>
 
 <section id="groups" class="hidden workspace-page groups-page">
   <div class="workspace-heading groups-heading"><div class="workspace-heading-copy"><span class="workspace-eyebrow">COLLABORATIVE LEARNING</span><h1>👥 <span data-i18n="groups.title">Student Groups</span></h1><p data-i18n="groups.description">Create and manage cloud groups within each class for collaborative learning.</p></div><div class="workspace-heading-mark" aria-hidden="true">◎</div></div>
@@ -1279,9 +1306,9 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 function current(){return data.classes[data.currentClass]||null}
 function now(){return new Date().toLocaleString()}
 function showTab(tab){
-const tabs=['students','classes','periods','groups','activities','award','market','purchases','reports','history','portal','account','messages'];
+const tabs=['students','classes','periods','rules','groups','activities','award','market','purchases','reports','history','portal','account','messages'];
 tabs.forEach(t=>{const el=document.getElementById(t);if(el)el.classList.toggle('hidden',t!==tab);});
-const buttons=['studentsTab','classesTab','periodsTab','groupsTab','activitiesTab','awardTab','marketTab','purchasesTab','reportsTab','historyTab','portalTab','accountTab','messagesTab'];
+const buttons=['studentsTab','classesTab','periodsTab','rulesTab','groupsTab','activitiesTab','awardTab','marketTab','purchasesTab','reportsTab','historyTab','portalTab','accountTab','messagesTab'];
 buttons.forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('active');});
 const active=document.getElementById(tab+'Tab');if(active)active.classList.add('active');
 if(tab==='award')syncAwardClass();
@@ -1291,6 +1318,7 @@ if(tab==='reports')renderReports();
 if(tab==='history')syncHistorySelectors();
 if(tab==='portal')syncPortalSelectors();
 if(tab==='periods')loadAcademicPeriods();
+if(tab==='rules')loadClassroomRules();
 if(tab==='messages'){
   loadTeacherMessages();
   startTeacherMessageAutoRefresh();
@@ -5916,6 +5944,135 @@ function selectCloudClass(classId){
  if(!cls)return alert('This class is no longer available. Refresh your classes and try again.');
  selectClass(cls.name);
 }
+const CLASSROOM_RULES_DEFAULTS=[{"id":"be-kind-and-respectful","icon":"💗","title":"Be Kind and Respectful","description":"Treat everyone with kindness. Use polite words and good manners."},{"id":"listen-carefully","icon":"👂","title":"Listen Carefully","description":"Give your full attention when the teacher or a classmate is speaking."},{"id":"be-prepared","icon":"📚","title":"Be Prepared","description":"Come to class on time with your books, materials and a positive attitude."},{"id":"participate-actively","icon":"🙋","title":"Participate Actively","description":"Ask questions, share your ideas and do your best."},{"id":"think-positively","icon":"💡","title":"Think Positively","description":"Mistakes are part of learning. Keep trying and never give up."},{"id":"keep-classroom-clean","icon":"♻️","title":"Keep Our Classroom Clean","description":"Take care of our classroom and use materials responsibly."},{"id":"work-cooperatively","icon":"🤝","title":"Work Cooperatively","description":"Be a good teammate. Support and encourage your classmates."},{"id":"do-your-best","icon":"🎯","title":"Do Your Best","description":"Set goals, stay focused and always strive to improve."}];
+const CLASSROOM_RULE_ICONS=Object.fromEntries(CLASSROOM_RULES_DEFAULTS.map(rule=>[rule.id,rule.icon]));
+let classroomRulesCurrentClassId='';
+let classroomRulesCurrent=[];
+let classroomRulesLoadStatus='idle';
+
+function syncClassroomRulesClassSelect(){
+  const select=document.getElementById('classroomRulesClassSelect');
+  if(!select)return '';
+  const previous=select.value||classroomRulesCurrentClassId;
+  select.innerHTML=cloudClasses.map(cls=>'<option value="'+esc(cls.id)+'">'+esc(cls.name)+'</option>').join('');
+  const wanted=cloudClasses.some(cls=>cls.id===previous)?previous:(current()?.id||cloudClasses[0]?.id||'');
+  if(wanted)select.value=wanted;
+  select.onchange=()=>loadClassroomRules();
+  return wanted;
+}
+
+function renderClassroomRulesGrid(items){
+  const rules=Array.isArray(items)?items:[];
+  if(rules.length!==8)return '<div class="empty">The eight classroom rules are not available yet.</div>';
+  return '<div class="classroom-rules-grid">'+rules.map((rule,index)=>{
+    const icon=CLASSROOM_RULE_ICONS[rule.id]||'📘';
+    return '<article class="classroom-rule-card">'+
+      '<span class="classroom-rule-icon" aria-hidden="true">'+icon+'</span>'+
+      '<h3>'+String(index+1)+'. '+esc(rule.title||'')+'</h3>'+
+      '<p>'+esc(rule.description||'')+'</p>'+
+      '</article>';
+  }).join('')+'</div>';
+}
+
+async function loadClassroomRules(){
+  const status=document.getElementById('classroomRulesTeacherStatus');
+  const list=document.getElementById('classroomRulesTeacherList');
+  const requestedTeacherId=authSession?.user?.id;
+  const requestedAuthRevision=authStateRevision;
+  const isCurrent=()=>authSession?.user?.id===requestedTeacherId&&authStateRevision===requestedAuthRevision;
+  if(!requestedTeacherId){
+    if(status)status.textContent='Sign in as a teacher to manage Classroom Rules.';
+    if(list)list.innerHTML='';
+    return;
+  }
+  if(!cloudClasses.length){
+    if(status)status.textContent='Create or load an active class before managing its rules.';
+    if(list)list.innerHTML='';
+    return;
+  }
+  const classId=syncClassroomRulesClassSelect();
+  if(!classId)return;
+  classroomRulesCurrentClassId=classId;
+  classroomRulesLoadStatus='loading';
+  classroomRulesCurrent=[];
+  if(status)status.textContent='Loading the selected class rules...';
+  if(list)list.innerHTML='<div class="notice">Loading classroom rules...</div>';
+  const {data,error}=await supabaseClient.rpc('teacher_get_classroom_rules',{p_class_id:classId});
+  if(!isCurrent()||classroomRulesCurrentClassId!==classId)return;
+  if(error||!data||!Array.isArray(data.rules)||data.rules.length!==8){
+    classroomRulesLoadStatus='error';
+    classroomRulesCurrent=[];
+    if(status)status.textContent='Classroom Rules could not be loaded. Please refresh and try again.';
+    if(list)list.innerHTML='<div class="notice" style="background:#fff0f0;border-color:#e6bcbc">The saved rules could not be loaded. No local fallback is being presented as saved content.</div>';
+    if(error)console.error('Classroom Rules load failed:',error);
+    return;
+  }
+  const valid=data.rules.every((rule,index)=>rule&&rule.id===CLASSROOM_RULES_DEFAULTS[index].id&&typeof rule.title==='string'&&typeof rule.description==='string');
+  if(!valid){
+    classroomRulesLoadStatus='error';
+    if(status)status.textContent='The saved rules need review. The approved rule order was not changed.';
+    if(list)list.innerHTML='<div class="notice">The saved rule structure does not match the approved eight-rule set.</div>';
+    return;
+  }
+  classroomRulesCurrent=data.rules.map(rule=>({id:rule.id,title:rule.title,description:rule.description}));
+  classroomRulesLoadStatus='ready';
+  const cls=cloudClasses.find(item=>item.id===classId);
+  if(status)status.textContent='Eight classroom rules loaded for '+(cls?.name||'the selected class')+'. Students in this class see the same saved rules.';
+  if(list)list.innerHTML=renderClassroomRulesGrid(classroomRulesCurrent);
+}
+
+function openClassroomRulesEditor(){
+  if(!authSession?.user?.id)return showTab('account');
+  if(classroomRulesLoadStatus!=='ready'||classroomRulesCurrent.length!==8){
+    alert('Load the selected class rules before editing.');
+    return;
+  }
+  const requestedTeacherId=authSession.user.id;
+  const requestedAuthRevision=authStateRevision;
+  const classId=classroomRulesCurrentClassId;
+  const currentRules=classroomRulesCurrent.map(rule=>({...rule}));
+  const fields=currentRules.map((rule,index)=>`
+    <div class="classroom-rule-edit-card">
+      <div class="classroom-rule-edit-heading"><span>${CLASSROOM_RULE_ICONS[rule.id]}</span><strong>${index+1}. ${esc(CLASSROOM_RULE_DEFAULTS_LABELS[rule.id])}</strong></div>
+      <div class="formrow"><label for="classroomRuleTitle${index}">Rule title</label><input id="classroomRuleTitle${index}" maxlength="80" value="${esc(rule.title)}"></div>
+      <div class="formrow"><label for="classroomRuleDescription${index}">Description</label><textarea id="classroomRuleDescription${index}" maxlength="240" rows="2">${esc(rule.description)}</textarea></div>
+    </div>`).join('');
+  openModal('Edit Classroom Rules',
+    '<div class="notice">Edit the wording for this class. The eight approved rules, their order and icons remain fixed.</div>'+
+    '<div class="classroom-rule-editor-grid">'+fields+'</div>'+
+    '<div class="footer-note">Changes are saved for this class and appear in its Student Portal.</div>',
+    async()=>{
+      const isCurrent=()=>authSession?.user?.id===requestedTeacherId&&authStateRevision===requestedAuthRevision;
+      if(!isCurrent()){closeModal();return alert('Your teacher session changed. Sign in again before saving rules.');}
+      const next=currentRules.map((rule,index)=>({
+        id:rule.id,
+        title:document.getElementById('classroomRuleTitle'+index)?.value.trim()||'',
+        description:document.getElementById('classroomRuleDescription'+index)?.value.trim()||''
+      }));
+      if(next.some(rule=>!rule.title||rule.title.length>80||!rule.description||rule.description.length>240)){
+        return alert('Every rule needs a title (1–80 characters) and description (1–240 characters).');
+      }
+      const saveButton=document.getElementById('modalSave');
+      if(saveButton){saveButton.disabled=true;saveButton.textContent='Saving...';}
+      const {data,error}=await supabaseClient.rpc('teacher_save_classroom_rules',{
+        p_class_id:classId,
+        p_rules:next
+      });
+      if(!isCurrent()){closeModal();return alert('The teacher session changed while saving. Sign in again and refresh Classroom Rules to verify the saved result.');}
+      if(error||data!==true){
+        if(saveButton){saveButton.disabled=false;saveButton.textContent='Save Rules';}
+        return alert('Classroom Rules could not be saved. Please refresh and verify the saved rules before trying again.'+(error?.message?'\n'+error.message:''));
+      }
+      closeModal();
+      await loadClassroomRules();
+      if(isCurrent())alert('Classroom Rules saved. Students in this class will now see the updated wording.');
+    },
+    'Save Rules'
+  );
+}
+
+const CLASSROOM_RULE_DEFAULTS_LABELS=Object.fromEntries(CLASSROOM_RULES_DEFAULTS.map(rule=>[rule.id,rule.title]));
+
 async function loadCloudClasses(){
  const requestedUserId=authSession?.user?.id;
  const requestedAuthRevision=authStateRevision;
@@ -7012,6 +7169,8 @@ let studentAvatarLoadStatus='idle';
 let studentAvatarSaving=false;
 let studentLeadershipRole=null;
 let studentLeadershipLoadStatus='idle';
+let studentClassroomRules=null;
+let studentClassroomRulesLoadStatus='idle';
 let studentPortalActivities=[];
 let studentPortalHistory=[];
 let studentPortalBalances=null;
@@ -7067,6 +7226,8 @@ function stopStudentMessageAutoRefresh(){
 function clearStudentPortalCaches(){
   studentLeadershipRole=null;
   studentLeadershipLoadStatus='idle';
+  studentClassroomRules=null;
+  studentClassroomRulesLoadStatus='idle';
   studentPortalActivities=[];
   studentPortalHistory=[];
   studentPortalBalances=null;
@@ -7439,6 +7600,62 @@ function renderStudentLeadershipCard(){
 }
 
 
+async function loadStudentClassroomRules(){
+  const session=studentPortalSession;
+  const version=studentPortalSessionVersion;
+  const token=studentAvatarSessionToken;
+  if(!session||!token){
+    studentClassroomRules=null;
+    studentClassroomRulesLoadStatus='idle';
+    renderPortal();
+    return;
+  }
+  studentClassroomRulesLoadStatus='loading';
+  renderPortal();
+  let data=null,error=null;
+  try{
+    ({data,error}=await supabaseClient.rpc('get_student_classroom_rules',{p_session_token:token}));
+  }catch(loadError){error=loadError;}
+  if(!isCurrentStudentRequest(version,session)||studentAvatarSessionToken!==token)return;
+  const rules=Array.isArray(data?.rules)?data.rules:null;
+  const valid=rules&&rules.length===8&&rules.every((rule,index)=>
+    rule&&rule.id===CLASSROOM_RULES_DEFAULTS[index].id&&
+    typeof rule.title==='string'&&typeof rule.description==='string'
+  );
+  if(error||!valid){
+    studentClassroomRules=null;
+    studentClassroomRulesLoadStatus='error';
+    if(error)console.warn('Your class rules could not be loaded.',error);
+  }else{
+    studentClassroomRules=rules.map(rule=>({id:rule.id,title:rule.title,description:rule.description}));
+    studentClassroomRulesLoadStatus='ready';
+  }
+  renderPortal();
+}
+
+function renderStudentClassroomRules(){
+  if(!studentPortalSession)return '';
+  if(studentClassroomRulesLoadStatus==='loading'){
+    return '<section class="student-classroom-rules"><div class="notice">Loading your classroom rules...</div></section>';
+  }
+  if(studentClassroomRulesLoadStatus!=='ready'||!studentClassroomRules){
+    return '<section class="student-classroom-rules"><div class="notice">Your classroom rules could not be loaded. Please refresh the page or ask your teacher for help.</div><button type="button" class="btn" onclick="loadStudentClassroomRules()">↻ Refresh Rules</button></section>';
+  }
+  return `
+    <section class="student-classroom-rules" aria-label="Our Classroom Rules">
+      <div class="student-classroom-rules-heading">
+        <div><h3>Our Classroom Rules</h3><p>Respect • Learn • Support • Succeed</p></div>
+        <span aria-hidden="true">📜</span>
+      </div>
+      ${renderClassroomRulesGrid(studentClassroomRules)}
+      <div class="student-classroom-rules-footer">
+        <strong>Good Choices, Bright Futures!</strong>
+        <span>There's no smart classroom without smart rules.</span>
+      </div>
+    </section>`;
+}
+
+
 async function saveStudentAvatarSelection(avatarId){
   const session=studentPortalSession;
   const version=studentPortalSessionVersion;
@@ -7610,6 +7827,7 @@ function renderPortal(){
 </div>
 ${renderStudentAvatarPanel()}
 ${renderStudentLeadershipCard()}
+${renderStudentClassroomRules()}
 <div class="notice" style="margin-top:14px;margin-bottom:0">
   <strong>Reward Progress</strong><br>
   ${level==='Champion'
@@ -8059,6 +8277,9 @@ async function studentPortalLogin(){
   if(!isCurrentStudentRequest(version,studentPortalSession))return;
 
   await loadStudentLeadershipRole();
+  if(!isCurrentStudentRequest(version,studentPortalSession))return;
+
+  await loadStudentClassroomRules();
   if(!isCurrentStudentRequest(version,studentPortalSession))return;
 
   await loadStudentPortalHistory();
@@ -9224,11 +9445,50 @@ initCloudTeacher().catch(error=>{console.error('Teacher session initialization f
 @media(max-width:760px){.student-personal-leadership{grid-template-columns:minmax(0,1fr);gap:15px;padding:19px}.student-personal-leadership-heading{margin-bottom:14px}.student-personal-leadership-quote{padding:14px 0 0;border-left:0;border-top:2px solid #e7d49c}}
 @media(max-width:420px){.student-personal-leadership-role{gap:13px}.student-personal-leadership-role-crown{flex-basis:54px;width:54px;height:54px;font-size:32px}.student-personal-leadership-role-copy>strong{font-size:18px}}
 </style>
+<style id="classroom-rules-layout">
+.classroom-rules-page{display:flex;flex-direction:column;gap:18px;min-width:0}
+.classroom-rules-shell{padding:clamp(16px,2vw,28px)}
+.classroom-rules-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.classroom-rules-toolbar>div:first-child strong{color:#18345b;font-size:16px}
+.classroom-rules-toolbar .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.classroom-rules-toolbar .select{min-width:190px}
+.classroom-rules-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;row-gap:12px;margin-top:16px}
+.classroom-rule-card{display:grid;grid-template-columns:1fr;align-content:start;gap:7px;min-width:0;min-height:138px;padding:17px 16px;border:1px solid #edf0f5;border-radius:13px;background:#fff;box-shadow:0 3px 12px rgba(20,39,67,.035)}
+.classroom-rule-icon{display:block;font-size:21px;line-height:1.2;margin-bottom:2px}
+.classroom-rule-card h3{margin:0;color:#182e4d;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.classroom-rule-card p{margin:0;color:#697586;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.classroom-rules-motto,.student-classroom-rules-footer{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;margin-top:20px;padding:14px 8px 2px;border-top:1px solid #f0e7d2}
+.classroom-rules-motto{color:#b58a1e;font-size:17px;font-weight:800}
+.classroom-rule-editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-height:62vh;overflow:auto;padding:2px 4px 6px}
+.classroom-rule-edit-card{min-width:0;padding:12px;border:1px solid #e4eaf2;border-radius:12px;background:#fbfcfe}
+.classroom-rule-edit-heading{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:#18345b}
+.classroom-rule-edit-heading span{font-size:20px}
+.classroom-rule-edit-card .formrow{margin-bottom:9px}
+.classroom-rule-edit-card input,.classroom-rule-edit-card textarea{width:100%;box-sizing:border-box}
+.student-classroom-rules{margin-top:16px;padding:clamp(17px,2vw,26px);border:1px solid #e5eaf2;border-radius:19px;background:#fff;box-shadow:0 8px 24px rgba(19,43,79,.055)}
+.student-classroom-rules-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:12px}
+.student-classroom-rules-heading h3{margin:0;color:#18345b;font-size:21px}
+.student-classroom-rules-heading p{margin:7px 0 0;color:#6b7280;font-size:14px}
+.student-classroom-rules-heading>span{font-size:27px}
+.student-classroom-rules .classroom-rules-grid{margin-top:6px;column-gap:28px;row-gap:12px}
+.student-classroom-rules .classroom-rule-card{border:0;border-radius:10px;padding:14px 12px;background:#fff;box-shadow:none}
+.student-classroom-rules .classroom-rule-card h3{font-size:16px;color:#202938}
+.student-classroom-rules .classroom-rule-card p{font-size:14px;line-height:1.55;color:#68717d}
+.student-classroom-rules-footer strong{color:#c49a20;font-size:18px}
+.student-classroom-rules-footer span{color:#6b7280;font-size:13px}
+@media(max-width:700px){
+ .classroom-rules-grid,.classroom-rule-editor-grid{grid-template-columns:minmax(0,1fr)}
+ .classroom-rule-card{min-height:0}
+ .classroom-rules-toolbar .controls{width:100%}
+ .classroom-rules-toolbar .select{flex:1;min-width:0}
+ .student-classroom-rules .classroom-rules-grid{row-gap:5px}
+}
+</style>
 <script src="./js/academic-periods.js"></script>
 <script type="module" src="./js/i18n.js"></script>
 <script>
 (function(){
-  const allowed=['students','classes','periods','groups','activities','award','market','purchases','reports','history','portal','account','messages'];
+  const allowed=['students','classes','periods','rules','groups','activities','award','market','purchases','reports','history','portal','account','messages'];
   window.temmyNavigate=function(tab){
     if(!allowed.includes(tab))return false;
     allowed.forEach(function(name){
@@ -9245,6 +9505,7 @@ initCloudTeacher().catch(error=>{console.error('Teacher session initialization f
       if(tab==='history'&&typeof window.syncHistorySelectors==='function')window.syncHistorySelectors();
       if(tab==='portal'&&typeof window.syncPortalSelectors==='function')window.syncPortalSelectors();
       if(tab==='periods'&&typeof window.loadAcademicPeriods==='function')window.loadAcademicPeriods();
+      if(tab==='rules'&&typeof window.loadClassroomRules==='function')window.loadClassroomRules();
       if(tab==='messages'){
         if(typeof window.loadTeacherMessages==='function')window.loadTeacherMessages();
         if(typeof window.startTeacherMessageAutoRefresh==='function')window.startTeacherMessageAutoRefresh();
