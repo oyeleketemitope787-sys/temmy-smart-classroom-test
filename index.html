@@ -6168,7 +6168,8 @@ async function maybeShowTeacherClassroomRulesLanding(requestedUserId, requestedA
   if(!sessionKey||session.user?.id!==requestedUserId||
      authStateRevision!==requestedAuthRevision||
      teacherRulesLandingSessionKey===sessionKey||
-     wasTeacherRulesLandingDismissed(requestedUserId))return;
+     wasTeacherRulesLandingDismissed(requestedUserId)||
+     document.getElementById('teacherClassroomRulesLanding')?.classList.contains('hidden')===false)return;
   teacherRulesLandingSessionKey=sessionKey;
   const overlay=document.getElementById('teacherClassroomRulesLanding');
   const select=document.getElementById('teacherRulesLandingClassSelect');
@@ -9446,6 +9447,8 @@ async function signOutTeacher(){
  // Invalidate the UI session before awaiting network sign-out so pending requests cannot repaint teacher data.
  const signedOutTeacherId=authSession?.user?.id;
  if(signedOutTeacherId)clearTeacherRulesLandingDismissal(signedOutTeacherId);
+ teacherRulesLandingRequestVersion++;
+ document.getElementById('teacherClassroomRulesLanding')?.classList.add('hidden');
  authSession=null;
   clearCloudMarketplaceState();
  cloudReady=false;
@@ -9537,6 +9540,8 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
   const identityChanged = previousUserId !== nextUserId;
   if(identityChanged||event==='SIGNED_OUT'){
     if(previousUserId)clearTeacherRulesLandingDismissal(previousUserId);
+    teacherRulesLandingRequestVersion++;
+    document.getElementById('teacherClassroomRulesLanding')?.classList.add('hidden');
   }
   const signedInSessionChanged =
     event === 'SIGNED_IN' &&
