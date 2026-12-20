@@ -775,6 +775,7 @@ html[dir="rtl"] .menu{right:auto;left:0}
       <div class="controls">
         <select id="classroomRulesClassSelect" class="select" aria-label="Select class for Classroom Rules"></select>
         <button type="button" class="btn" onclick="loadClassroomRules()">↻ Refresh</button>
+        <button type="button" class="btn" onclick="sendClassroomRulesReminder(classroomRulesCurrentClassId)">📣 Remind Students</button>
         <button type="button" class="btn primary" onclick="openClassroomRulesEditor()">✏️ Edit Rules</button>
       </div>
     </div>
@@ -5948,7 +5949,14 @@ const CLASSROOM_RULES_DEFAULTS=[{"id":"be-kind-and-respectful","icon":"💗","ti
 const CLASSROOM_RULE_ICONS=Object.fromEntries(CLASSROOM_RULES_DEFAULTS.map(rule=>[rule.id,rule.icon]));
 let classroomRulesCurrentClassId='';
 let classroomRulesCurrent=[];
+let classroomRulesCurrentRevision=1;
+let classroomRulesCurrentReminderRevision=0;
 let classroomRulesLoadStatus='idle';
+let teacherRulesLandingSessionKey='';
+let teacherRulesLandingRequestVersion=0;
+let teacherRulesLandingClassId='';
+let teacherRulesLandingRules=[];
+let teacherRulesLandingReady=false;
 
 function syncClassroomRulesClassSelect(){
   const select=document.getElementById('classroomRulesClassSelect');
@@ -6015,6 +6023,8 @@ async function loadClassroomRules(){
     return;
   }
   classroomRulesCurrent=data.rules.map(rule=>({id:rule.id,title:rule.title,description:rule.description}));
+  classroomRulesCurrentRevision=Number(data.rules_revision)||1;
+  classroomRulesCurrentReminderRevision=Number(data.reminder_revision)||0;
   classroomRulesLoadStatus='ready';
   const cls=cloudClasses.find(item=>item.id===classId);
   if(status)status.textContent='Eight classroom rules loaded for '+(cls?.name||'the selected class')+'. Students in this class see the same saved rules.';
@@ -6068,10 +6078,149 @@ function openClassroomRulesEditor(){
       }
       closeModal();
       await loadClassroomRules();
-      if(isCurrent())alert('Classroom Rules saved. Students in this class will now see the updated wording.');
+      if(isCurrent())alert('Classroom Rules wording saved. Use Remind Students when you want the class to revisit the updated rules.');
     },
     'Save Rules'
   );
+}
+
+
+function renderClassroomRulesLandingPanel(rules, audience){
+  return `
+    <div class="rules-landing-brand">
+      <span class="rules-landing-eyebrow">TEMMY SMART CLASSROOM</span>
+      <div class="rules-landing-crown" aria-hidden="true">✦</div>
+      <h1>OUR CLASSROOM RULES</h1>
+      <p>Respect • Learn • Support • Succeed</p>
+      <div class="rules-landing-teacher-message">Teacher Cares &amp; Wants The Best for YOU.</div>
+    </div>
+    <div class="rules-landing-rule-grid">${renderClassroomRulesGrid(rules)}</div>
+    <div class="rules-landing-footer">
+      <strong>Good Choices, Bright Futures!</strong>
+      <span>There's no smart classroom without smart rules.</span>
+    </div>
+    ${audience==='student'
+      ?'<div class="rules-landing-actions"><button type="button" class="btn primary rules-landing-continue" onclick="acknowledgeStudentClassroomRules()">I Understand — Continue</button></div>'
+      :''}
+  `;
+}
+
+async function loadTeacherRulesLandingClass(classId){
+  const overlay=document.getElementById('teacherClassroomRulesLanding');
+  const status=document.getElementById('teacherRulesLandingStatus');
+  const list=document.getElementById('teacherRulesLandingList');
+  const remindButton=document.getElementById('teacherRulesLandingRemind');
+  const requestVersion=++teacherRulesLandingRequestVersion;
+  const requestedUserId=authSession?.user?.id;
+  const requestedAuthRevision=authStateRevision;
+  teacherRulesLandingClassId=classId||'';
+  teacherRulesLandingRules=[];
+  teacherRulesLandingReady=false;
+  if(remindButton)remindButton.disabled=true;
+  if(list)list.innerHTML='';
+  if(!classId){
+    if(status)status.textContent='Create an active class to set up its Classroom Rules.';
+    return;
+  }
+  if(status)status.textContent='Loading the selected class rules...';
+  let data=null,error=null;
+  try{
+    ({data,error}=await supabaseClient.rpc('teacher_get_classroom_rules',{p_class_id:classId}));
+  }catch(loadError){error=loadError;}
+  if(requestVersion!==teacherRulesLandingRequestVersion||
+     authSession?.user?.id!==requestedUserId||
+     authStateRevision!==requestedAuthRevision||
+     !overlay||overlay.classList.contains('hidden'))return;
+  if(error||!data||!Array.isArray(data.rules)||data.rules.length!==8){
+    if(status)status.textContent='Classroom Rules could not be loaded. Use Refresh after the database setup is complete.';
+    if(error)console.error('Teacher rules landing load failed:',error);
+    return;
+  }
+  const valid=data.rules.every((rule,index)=>rule&&rule.id===CLASSROOM_RULES_DEFAULTS[index].id&&typeof rule.title==='string'&&typeof rule.description==='string');
+  if(!valid){
+    if(status)status.textContent='The saved rules need review before they can be shown.';
+    return;
+  }
+  teacherRulesLandingRules=data.rules.map(rule=>({id:rule.id,title:rule.title,description:rule.description}));
+  teacherRulesLandingReady=true;
+  if(list)list.innerHTML=renderClassroomRulesGrid(teacherRulesLandingRules);
+  const className=cloudClasses.find(c=>c.id===classId)?.name||'selected class';
+  if(status)status.textContent='These are the rules for '+className+'. Choose Remind Students when you want the class to revisit them.';
+  if(remindButton)remindButton.disabled=false;
+}
+
+async function maybeShowTeacherClassroomRulesLanding(requestedUserId, requestedAuthRevision){
+  const session=authSession;
+  const sessionKey=session?.access_token||'';
+  if(!sessionKey||session.user?.id!==requestedUserId||
+     authStateRevision!==requestedAuthRevision||
+     teacherRulesLandingSessionKey===sessionKey)return;
+  teacherRulesLandingSessionKey=sessionKey;
+  const overlay=document.getElementById('teacherClassroomRulesLanding');
+  const select=document.getElementById('teacherRulesLandingClassSelect');
+  const status=document.getElementById('teacherRulesLandingStatus');
+  const remindButton=document.getElementById('teacherRulesLandingRemind');
+  if(!overlay||!select)return;
+  select.innerHTML=cloudClasses.map(cls=>'<option value="'+esc(cls.id)+'">'+esc(cls.name)+'</option>').join('');
+  const selected=cloudClasses.find(c=>c.name===data.currentClass)?.id||cloudClasses[0]?.id||'';
+  if(selected)select.value=selected;
+  select.onchange=()=>loadTeacherRulesLandingClass(select.value);
+  overlay.classList.remove('hidden');
+  if(remindButton)remindButton.disabled=!selected;
+  if(!selected){
+    if(status)status.textContent='Welcome. Create your first active class to add its classroom rules.';
+    return;
+  }
+  await loadTeacherRulesLandingClass(selected);
+}
+
+function skipTeacherClassroomRulesLanding(){
+  document.getElementById('teacherClassroomRulesLanding')?.classList.add('hidden');
+  showTab('students');
+}
+
+async function sendClassroomRulesReminder(classId, fromLanding=false){
+  const requestedUserId=authSession?.user?.id;
+  const requestedAuthRevision=authStateRevision;
+  const targetClassId=classId||'';
+  const cls=cloudClasses.find(item=>item.id===targetClassId);
+  if(!requestedUserId||!targetClassId||!cls){
+    alert('Select one of your active classes before sending a reminder.');
+    return;
+  }
+  if(!fromLanding&&!confirm('Remind students in "'+cls.name+'" to review the Classroom Rules on their next Student Portal entry?'))return;
+  const status=fromLanding
+    ?document.getElementById('teacherRulesLandingStatus')
+    :document.getElementById('classroomRulesTeacherStatus');
+  const button=fromLanding
+    ?document.getElementById('teacherRulesLandingRemind')
+    :null;
+  if(status)status.textContent='Preparing the classroom rules reminder...';
+  if(button){button.disabled=true;button.textContent='Sending reminder...';}
+  let data=null,error=null;
+  try{
+    ({data,error}=await supabaseClient.rpc('teacher_remind_classroom_rules',{p_class_id:targetClassId}));
+  }catch(reminderError){error=reminderError;}
+  if(authSession?.user?.id!==requestedUserId||authStateRevision!==requestedAuthRevision)return;
+  if(error||!data){
+    if(status)status.textContent='The reminder could not be queued. Please refresh and try again.';
+    if(button){button.disabled=false;button.textContent='📣 Remind Students';}
+    console.error('Classroom Rules reminder failed:',error);
+    return;
+  }
+  const count=Number(data.active_student_count)||0;
+  const message=count
+    ?'Reminder queued for '+count+' active student(s) in '+cls.name+'. They will see the rules the next time they enter the Student Portal.'
+    :'Reminder saved for '+cls.name+'. Students will see the rules the next time they enter the Student Portal.';
+  if(status)status.textContent=message;
+  if(fromLanding){
+    document.getElementById('teacherClassroomRulesLanding')?.classList.add('hidden');
+    showTab('students');
+    alert(message);
+  }else{
+    await loadClassroomRules();
+    if(authSession?.user?.id===requestedUserId&&authStateRevision===requestedAuthRevision)alert(message);
+  }
 }
 
 const CLASSROOM_RULE_DEFAULTS_LABELS=Object.fromEntries(CLASSROOM_RULES_DEFAULTS.map(rule=>[rule.id,rule.title]));
@@ -6148,6 +6297,8 @@ async function loadCloudClasses(){
  await loadCloudActivities();
  if(!isCurrentSession())return false;
  await loadCloudMarketplace();
+ if(!isCurrentSession())return false;
+ await maybeShowTeacherClassroomRulesLanding(requestedUserId,requestedAuthRevision);
 
  return isCurrentSession();
 }
@@ -7174,6 +7325,11 @@ let studentLeadershipRole=null;
 let studentLeadershipLoadStatus='idle';
 let studentClassroomRules=null;
 let studentClassroomRulesLoadStatus='idle';
+let studentClassroomRulesRevision=0;
+let studentClassroomReminderRevision=0;
+let studentClassroomRulesNeedsLanding=false;
+let studentClassroomRulesLandingMode='acknowledge';
+let studentClassroomRulesAckInFlight=false;
 let studentPortalActivities=[];
 let studentPortalHistory=[];
 let studentPortalBalances=null;
@@ -7231,6 +7387,12 @@ function clearStudentPortalCaches(){
   studentLeadershipLoadStatus='idle';
   studentClassroomRules=null;
   studentClassroomRulesLoadStatus='idle';
+  studentClassroomRulesRevision=0;
+  studentClassroomReminderRevision=0;
+  studentClassroomRulesNeedsLanding=false;
+  studentClassroomRulesLandingMode='acknowledge';
+  studentClassroomRulesAckInFlight=false;
+  document.getElementById('studentClassroomRulesLanding')?.classList.add('hidden');
   studentPortalActivities=[];
   studentPortalHistory=[];
   studentPortalBalances=null;
@@ -7603,13 +7765,15 @@ function renderStudentLeadershipCard(){
 }
 
 
-async function loadStudentClassroomRules(){
+async function loadStudentClassroomRules(options={}){
+  const checkLanding=options.checkLanding===true;
   const session=studentPortalSession;
   const version=studentPortalSessionVersion;
   const token=studentAvatarSessionToken;
   if(!session||!token){
     studentClassroomRules=null;
     studentClassroomRulesLoadStatus='idle';
+    studentClassroomRulesNeedsLanding=false;
     renderPortal();
     return;
   }
@@ -7628,12 +7792,72 @@ async function loadStudentClassroomRules(){
   if(error||!valid){
     studentClassroomRules=null;
     studentClassroomRulesLoadStatus='error';
+    studentClassroomRulesNeedsLanding=false;
     if(error)console.warn('Your class rules could not be loaded.',error);
   }else{
     studentClassroomRules=rules.map(rule=>({id:rule.id,title:rule.title,description:rule.description}));
+    studentClassroomRulesRevision=Number(data.rules_revision)||1;
+    studentClassroomReminderRevision=Number(data.reminder_revision)||0;
+    studentClassroomRulesNeedsLanding=data.needs_landing===true;
     studentClassroomRulesLoadStatus='ready';
   }
   renderPortal();
+  if(checkLanding&&studentClassroomRulesLoadStatus==='ready'&&studentClassroomRulesNeedsLanding){
+    showStudentClassroomRulesLanding('acknowledge');
+  }
+}
+
+function showStudentClassroomRulesLanding(mode='view'){
+  if(!studentPortalSession||studentClassroomRulesLoadStatus!=='ready'||!studentClassroomRules)return;
+  studentClassroomRulesLandingMode=mode;
+  const overlay=document.getElementById('studentClassroomRulesLanding');
+  const content=document.getElementById('studentClassroomRulesLandingContent');
+  if(!overlay||!content)return;
+  content.innerHTML=renderClassroomRulesLandingPanel(studentClassroomRules,'student');
+  const actions=document.getElementById('studentClassroomRulesLandingActions');
+  if(actions){
+    actions.innerHTML=mode==='acknowledge'
+      ?'<button type="button" class="btn primary rules-landing-continue" onclick="acknowledgeStudentClassroomRules()">I Understand — Continue</button>'
+      :'<button type="button" class="btn primary rules-landing-continue" onclick="closeStudentClassroomRulesView()">Close Rules</button>';
+  }
+  overlay.classList.remove('hidden');
+}
+
+function openStudentClassroomRulesView(){
+  showStudentClassroomRulesLanding('view');
+}
+function closeStudentClassroomRulesView(){
+  if(studentClassroomRulesLandingMode==='acknowledge')return;
+  document.getElementById('studentClassroomRulesLanding')?.classList.add('hidden');
+}
+
+async function acknowledgeStudentClassroomRules(){
+  const session=studentPortalSession;
+  const version=studentPortalSessionVersion;
+  const token=studentAvatarSessionToken;
+  if(!session||!token||studentClassroomRulesLoadStatus!=='ready'||studentClassroomRulesAckInFlight)return;
+  studentClassroomRulesAckInFlight=true;
+  const button=document.querySelector('#studentClassroomRulesLandingActions button');
+  if(button){button.disabled=true;button.textContent='Saving...';}
+  let data=null,error=null;
+  try{
+    ({data,error}=await supabaseClient.rpc('acknowledge_student_classroom_rules',{
+      p_session_token:token,
+      p_seen_rules_revision:studentClassroomRulesRevision,
+      p_seen_reminder_revision:studentClassroomReminderRevision
+    }));
+  }catch(ackError){error=ackError;}
+  if(!isCurrentStudentRequest(version,session)||studentAvatarSessionToken!==token)return;
+  studentClassroomRulesAckInFlight=false;
+  if(error||data!==true){
+    if(button){button.disabled=false;button.textContent='I Understand — Continue';}
+    const message=document.getElementById('studentClassroomRulesLandingMessage');
+    if(message)message.textContent='Your acknowledgement could not be saved. Please try again.';
+    console.error('Classroom Rules acknowledgement failed:',error);
+    return;
+  }
+  studentClassroomRulesNeedsLanding=false;
+  document.getElementById('studentClassroomRulesLanding')?.classList.add('hidden');
 }
 
 function renderStudentClassroomRules(){
@@ -7650,8 +7874,9 @@ function renderStudentClassroomRules(){
         <div><h3>Our Classroom Rules</h3><p>Respect • Learn • Support • Succeed</p></div>
         <span aria-hidden="true">📜</span>
       </div>
-      <div style="display:flex;justify-content:flex-end;margin:-3px 0 8px">
-        <button type="button" class="btn" onclick="loadStudentClassroomRules()">↻ Refresh Rules</button>
+      <div class="student-classroom-rules-actions">
+        <button type="button" class="btn primary" onclick="openStudentClassroomRulesView()">📜 View Classroom Rules</button>
+        <button type="button" class="btn" onclick="loadStudentClassroomRules()">↻ Refresh</button>
       </div>
       ${renderClassroomRulesGrid(studentClassroomRules)}
       <div class="student-classroom-rules-footer">
@@ -8285,7 +8510,7 @@ async function studentPortalLogin(){
   await loadStudentLeadershipRole();
   if(!isCurrentStudentRequest(version,studentPortalSession))return;
 
-  await loadStudentClassroomRules();
+  await loadStudentClassroomRules({checkLanding:true});
   if(!isCurrentStudentRequest(version,studentPortalSession))return;
 
   await loadStudentPortalHistory();
@@ -9488,6 +9713,86 @@ initCloudTeacher().catch(error=>{console.error('Teacher session initialization f
  .classroom-rules-toolbar .controls{width:100%}
  .classroom-rules-toolbar .select{flex:1;min-width:0}
  .student-classroom-rules .classroom-rules-grid{row-gap:5px}
+}
+</style>
+<div id="teacherClassroomRulesLanding" class="rules-landing-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="teacherRulesLandingTitle">
+  <div class="rules-landing-panel">
+    <div class="rules-landing-topbar"><span>📜 TEMMY SMART CLASSROOM</span><span>CLASSROOM CULTURE</span></div>
+    <div class="rules-landing-brand">
+      <span class="rules-landing-eyebrow">RESPECT • LEARN • SUPPORT • SUCCEED</span>
+      <h1 id="teacherRulesLandingTitle">OUR CLASSROOM RULES</h1>
+      <p>There's no smart classroom without smart rules.</p>
+      <div class="rules-landing-teacher-message">Teacher Cares &amp; Wants The Best for YOU.</div>
+    </div>
+    <div class="rules-landing-class-picker">
+      <label for="teacherRulesLandingClassSelect">Choose the class for this reminder</label>
+      <select id="teacherRulesLandingClassSelect" class="select"></select>
+    </div>
+    <div id="teacherRulesLandingStatus" class="notice" role="status" aria-live="polite">Loading your classroom rules...</div>
+    <div id="teacherRulesLandingList"></div>
+    <div class="rules-landing-footer">
+      <strong>Good Choices, Bright Futures!</strong>
+      <span>Teacher cares and wants the best for YOU.</span>
+    </div>
+    <div class="rules-landing-actions">
+      <button type="button" class="btn" onclick="skipTeacherClassroomRulesLanding()">Skip for now</button>
+      <button id="teacherRulesLandingRemind" type="button" class="btn primary" onclick="sendClassroomRulesReminder(teacherRulesLandingClassId,true)" disabled>📣 Remind Students</button>
+    </div>
+  </div>
+</div>
+<div id="studentClassroomRulesLanding" class="rules-landing-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="studentClassroomRulesLandingTitle">
+  <div class="rules-landing-panel student-rules-landing-panel">
+    <div class="rules-landing-topbar"><span>📜 TEMMY SMART CLASSROOM</span><span>YOUR CLASSROOM</span></div>
+    <div id="studentClassroomRulesLandingContent"></div>
+    <div id="studentClassroomRulesLandingMessage" class="rules-landing-inline-message" role="status" aria-live="polite"></div>
+    <div id="studentClassroomRulesLandingActions" class="rules-landing-actions"></div>
+  </div>
+</div>
+<style id="classroom-rules-landing-experience">
+.rules-landing-overlay{position:fixed;inset:0;z-index:20000;display:flex;align-items:stretch;justify-content:center;overflow-y:auto;padding:clamp(8px,2vw,24px);background:rgba(8,20,40,.92);backdrop-filter:blur(8px)}
+.rules-landing-overlay.hidden{display:none!important}
+.rules-landing-panel{width:min(1160px,100%);min-height:100%;margin:auto;padding:clamp(17px,3vw,34px);border-radius:22px;background:#fff;box-shadow:0 24px 90px rgba(0,0,0,.32)}
+.rules-landing-topbar{display:flex;justify-content:space-between;gap:12px;padding:0 0 13px;border-bottom:1px solid #e9edf4;color:#173b70;font-size:11px;font-weight:900;letter-spacing:.12em}
+.rules-landing-brand{position:relative;margin:16px 0 18px;padding:clamp(20px,3vw,34px);border-radius:18px;overflow:hidden;background:linear-gradient(120deg,#10284f 0%,#174d82 65%,#206f91 100%);color:#fff}
+.rules-landing-eyebrow{display:block;color:#f2d17a;font-size:12px;font-weight:900;letter-spacing:.16em}
+.rules-landing-brand h1{margin:9px 0 5px;color:#fff;font-size:clamp(29px,5vw,47px);font-weight:950;line-height:1.08;letter-spacing:.015em}
+.rules-landing-brand p{margin:7px 0 0;color:#e5edf8;font-size:clamp(15px,2vw,19px);font-weight:800}
+.rules-landing-brand .rules-landing-eyebrow{color:#f2d17a}
+.rules-landing-brand:after{content:'✦';position:absolute;right:24px;top:12px;color:rgba(255,220,130,.2);font-size:100px;line-height:1}
+.rules-landing-teacher-message{display:inline-flex;margin-top:17px;padding:9px 14px;border:1px solid rgba(248,218,143,.6);border-radius:999px;background:rgba(255,255,255,.09);color:#ffe5a3;font-size:clamp(14px,1.8vw,18px);font-weight:900}
+.rules-landing-class-picker{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.rules-landing-class-picker label{font-weight:850;color:#173454}
+.rules-landing-class-picker select{min-width:240px;max-width:100%}
+.rules-landing-rule-grid .classroom-rules-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 18px;margin-top:8px}
+.rules-landing-rule-grid .classroom-rule-card{min-height:130px;padding:16px 18px;border:1px solid #e6ebf3;border-left:5px solid #d3a83c;border-radius:14px;background:linear-gradient(135deg,#fff 0%,#f7faff 100%);box-shadow:0 6px 18px rgba(24,47,83,.06)}
+.rules-landing-rule-grid .classroom-rule-card:nth-child(2){border-left-color:#39a4c5;background:linear-gradient(135deg,#fff,#f2fbff)}
+.rules-landing-rule-grid .classroom-rule-card:nth-child(3){border-left-color:#61a66c;background:linear-gradient(135deg,#fff,#f5fff5)}
+.rules-landing-rule-grid .classroom-rule-card:nth-child(4){border-left-color:#de9a39;background:linear-gradient(135deg,#fff,#fff9ef)}
+.rules-landing-rule-grid .classroom-rule-card:nth-child(5){border-left-color:#8b75c8;background:linear-gradient(135deg,#fff,#f8f5ff)}
+.rules-landing-rule-grid .classroom-rule-card:nth-child(6){border-left-color:#35a993;background:linear-gradient(135deg,#fff,#f1fffb)}
+.rules-landing-rule-grid .classroom-rule-card:nth-child(7){border-left-color:#df8a9d;background:linear-gradient(135deg,#fff,#fff5f7)}
+.rules-landing-rule-grid .classroom-rule-card:nth-child(8){border-left-color:#557db9;background:linear-gradient(135deg,#fff,#f4f8ff)}
+.rules-landing-rule-grid .classroom-rule-icon{font-size:27px}
+.rules-landing-rule-grid .classroom-rule-card h3{font-size:clamp(15px,1.8vw,18px);font-weight:950;color:#152d4c}
+.rules-landing-rule-grid .classroom-rule-card p{font-size:14px;font-weight:600;color:#596779;line-height:1.55}
+.rules-landing-footer,.student-classroom-rules-footer{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;margin-top:19px;padding:16px 9px 5px;border-top:1px solid #f0e1bd}
+.rules-landing-footer strong{color:#b18412;font-size:clamp(19px,2.3vw,24px);font-weight:950}
+.rules-landing-footer span{color:#19385d;font-size:clamp(16px,2vw,20px);font-weight:950}
+.rules-landing-actions{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:20px;padding-top:15px;border-top:1px solid #e9edf4}
+.rules-landing-actions .btn{min-width:175px;min-height:48px;font-weight:900}
+.rules-landing-actions .rules-landing-continue{min-width:min(360px,100%);background:#153b7a}
+.rules-landing-inline-message{margin-top:8px;color:#b42318;text-align:center;font-weight:750}
+.student-rules-landing-panel .rules-landing-rule-grid .classroom-rules-grid{margin-top:0}
+.student-rules-landing-panel #studentClassroomRulesLandingContent .rules-landing-brand{margin-top:16px}
+.student-classroom-rules-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:-3px 0 8px}
+@media(max-width:720px){
+ .rules-landing-overlay{padding:0}
+ .rules-landing-panel{border-radius:0;padding:15px;min-height:100dvh}
+ .rules-landing-rule-grid .classroom-rules-grid{grid-template-columns:minmax(0,1fr);gap:9px}
+ .rules-landing-rule-grid .classroom-rule-card{min-height:0;padding:13px 14px}
+ .rules-landing-brand:after{right:5px;font-size:68px}
+ .rules-landing-actions{flex-direction:column-reverse;align-items:stretch}
+ .rules-landing-actions .btn{width:100%}
 }
 </style>
 <script src="./js/academic-periods.js"></script>
