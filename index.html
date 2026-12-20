@@ -6146,12 +6146,29 @@ async function loadTeacherRulesLandingClass(classId){
   if(remindButton)remindButton.disabled=false;
 }
 
+function teacherRulesLandingDismissalKey(userId){
+  return 'temmy_classroom_rules_teacher_dismissed_'+String(userId||'');
+}
+function wasTeacherRulesLandingDismissed(userId){
+  try{return sessionStorage.getItem(teacherRulesLandingDismissalKey(userId))==='1';}
+  catch(error){return false;}
+}
+function markTeacherRulesLandingDismissed(userId){
+  try{sessionStorage.setItem(teacherRulesLandingDismissalKey(userId),'1');}
+  catch(error){console.warn('Teacher Classroom Rules landing dismissal could not be saved for this tab.',error);}
+}
+function clearTeacherRulesLandingDismissal(userId){
+  try{sessionStorage.removeItem(teacherRulesLandingDismissalKey(userId));}
+  catch(error){console.warn('Teacher Classroom Rules landing dismissal could not be cleared for this tab.',error);}
+}
+
 async function maybeShowTeacherClassroomRulesLanding(requestedUserId, requestedAuthRevision){
   const session=authSession;
   const sessionKey=session?.access_token||'';
   if(!sessionKey||session.user?.id!==requestedUserId||
      authStateRevision!==requestedAuthRevision||
-     teacherRulesLandingSessionKey===sessionKey)return;
+     teacherRulesLandingSessionKey===sessionKey||
+     wasTeacherRulesLandingDismissed(requestedUserId))return;
   teacherRulesLandingSessionKey=sessionKey;
   const overlay=document.getElementById('teacherClassroomRulesLanding');
   const select=document.getElementById('teacherRulesLandingClassSelect');
@@ -6172,6 +6189,8 @@ async function maybeShowTeacherClassroomRulesLanding(requestedUserId, requestedA
 }
 
 function skipTeacherClassroomRulesLanding(){
+  const userId=authSession?.user?.id;
+  if(userId)markTeacherRulesLandingDismissed(userId);
   document.getElementById('teacherClassroomRulesLanding')?.classList.add('hidden');
   showTab('students');
 }
@@ -6211,6 +6230,7 @@ async function sendClassroomRulesReminder(classId, fromLanding=false){
     :'Reminder saved for '+cls.name+'. Students will see the rules the next time they enter the Student Portal.';
   if(status)status.textContent=message;
   if(fromLanding){
+    markTeacherRulesLandingDismissed(requestedUserId);
     document.getElementById('teacherClassroomRulesLanding')?.classList.add('hidden');
     showTab('students');
     alert(message);
@@ -9424,6 +9444,8 @@ async function sendPasswordRecoveryFromLogin(){const email=document.getElementBy
 async function sendPasswordRecovery(){const requestedUserId=authSession?.user?.id,email=authSession?.user?.email,requestedAuthRevision=authStateRevision;if(!requestedUserId||!email)return;const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:AUTH_REDIRECT_URL});if(authSession?.user?.id!==requestedUserId||authStateRevision!==requestedAuthRevision)return alert('The teacher session changed while the recovery request was processing. Check the intended account email before requesting another link.');if(error)return alert(error.message);alert('Password recovery email sent to '+email+'.')}
 async function signOutTeacher(){
  // Invalidate the UI session before awaiting network sign-out so pending requests cannot repaint teacher data.
+ const signedOutTeacherId=authSession?.user?.id;
+ if(signedOutTeacherId)clearTeacherRulesLandingDismissal(signedOutTeacherId);
  authSession=null;
   clearCloudMarketplaceState();
  cloudReady=false;
@@ -9513,6 +9535,9 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
   const nextUserId = session?.user?.id ?? null;
 
   const identityChanged = previousUserId !== nextUserId;
+  if(identityChanged||event==='SIGNED_OUT'){
+    if(previousUserId)clearTeacherRulesLandingDismissal(previousUserId);
+  }
   const signedInSessionChanged =
     event === 'SIGNED_IN' &&
     !!session?.access_token &&
@@ -9729,7 +9754,7 @@ initCloudTeacher().catch(error=>{console.error('Teacher session initialization f
     <div id="teacherRulesLandingList" class="rules-landing-rule-grid"></div>
     <div class="rules-landing-footer">
       <strong>Good Choices, Bright Futures!</strong>
-      <span>Teacher cares and wants the best for YOU.</span>
+      <span>Respect • Learn • Support • Succeed</span>
     </div>
     <div class="rules-landing-actions">
       <button type="button" class="btn" onclick="skipTeacherClassroomRulesLanding()">Skip for now</button>
