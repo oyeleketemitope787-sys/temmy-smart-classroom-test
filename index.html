@@ -6099,9 +6099,6 @@ function renderClassroomRulesLandingPanel(rules, audience){
       <strong>Good Choices, Bright Futures!</strong>
       <span>There's no smart classroom without smart rules.</span>
     </div>
-    ${audience==='student'
-      ?'<div class="rules-landing-actions"><button type="button" class="btn primary rules-landing-continue" onclick="acknowledgeStudentClassroomRules()">I Understand — Continue</button></div>'
-      :''}
   `;
 }
 
@@ -9729,7 +9726,7 @@ initCloudTeacher().catch(error=>{console.error('Teacher session initialization f
       <select id="teacherRulesLandingClassSelect" class="select"></select>
     </div>
     <div id="teacherRulesLandingStatus" class="notice" role="status" aria-live="polite">Loading your classroom rules...</div>
-    <div id="teacherRulesLandingList"></div>
+    <div id="teacherRulesLandingList" class="rules-landing-rule-grid"></div>
     <div class="rules-landing-footer">
       <strong>Good Choices, Bright Futures!</strong>
       <span>Teacher cares and wants the best for YOU.</span>
@@ -9764,6 +9761,9 @@ initCloudTeacher().catch(error=>{console.error('Teacher session initialization f
 .rules-landing-class-picker label{font-weight:850;color:#173454}
 .rules-landing-class-picker select{min-width:240px;max-width:100%}
 .rules-landing-rule-grid .classroom-rules-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 18px;margin-top:8px}
+.classroom-rules-page .classroom-rule-card,.student-classroom-rules .classroom-rule-card{border-left:4px solid #d3a83c;background:linear-gradient(135deg,#fff 0%,#f7faff 100%);box-shadow:0 4px 14px rgba(24,47,83,.045)}
+.classroom-rules-page .classroom-rule-card h3,.student-classroom-rules .classroom-rule-card h3{font-weight:900;color:#152d4c}
+
 .rules-landing-rule-grid .classroom-rule-card{min-height:130px;padding:16px 18px;border:1px solid #e6ebf3;border-left:5px solid #d3a83c;border-radius:14px;background:linear-gradient(135deg,#fff 0%,#f7faff 100%);box-shadow:0 6px 18px rgba(24,47,83,.06)}
 .rules-landing-rule-grid .classroom-rule-card:nth-child(2){border-left-color:#39a4c5;background:linear-gradient(135deg,#fff,#f2fbff)}
 .rules-landing-rule-grid .classroom-rule-card:nth-child(3){border-left-color:#61a66c;background:linear-gradient(135deg,#fff,#f5fff5)}
