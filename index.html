@@ -7699,15 +7699,18 @@ function clearTeacherClassroomRulesState(){
  if(landing)landing.classList.add('hidden');
 }
 function teacherRulesSessionStorageKey(){
- return 'temmyClassroomRulesTeacherDismissed:'+teacherRulesLoginKey;
+ return 'temmyClassroomRulesTeacherDismissed:'+String(authSession?.user?.id||'');
 }
 function teacherRulesWasDismissed(){
- try{return !!teacherRulesLoginKey&&sessionStorage.getItem(teacherRulesSessionStorageKey())==='1';}
- catch(_){return teacherRulesLandingShownKey===teacherRulesLoginKey;}
+ try{
+  return !!authSession?.user?.id&&localStorage.getItem(teacherRulesSessionStorageKey())==='1';
+ }catch(_){
+  return teacherRulesLandingShownKey===teacherRulesLoginKey;
+ }
 }
 function dismissTeacherRulesLanding(){
- if(teacherRulesLoginKey){
-  try{sessionStorage.setItem(teacherRulesSessionStorageKey(),'1');}catch(_){}
+ if(authSession?.user?.id){
+  try{localStorage.setItem(teacherRulesSessionStorageKey(),'1');}catch(_){}
  }
  teacherRulesLandingShownKey=teacherRulesLoginKey;
  document.getElementById('teacherRulesLanding')?.classList.add('hidden');
@@ -7879,6 +7882,9 @@ async function issueTeacherClassroomRulesReminder(classId,statusElement,buttonId
   const count=Number(data?.active_student_count??0);
   const message=`Reminder sent to ${className}. ${count} active student${count===1?'':'s'} will see the rules on their next Student Portal visit.`;
   if(statusElement)statusElement.textContent=message;
+  if(buttonId==='teacherRulesRemindButton'){
+   dismissTeacherRulesLanding();
+  }
  }catch(error){
   if(authSession?.user?.id===teacherId&&authStateRevision===revision&&
      teacherRulesOperationId===operationId&&statusElement){
