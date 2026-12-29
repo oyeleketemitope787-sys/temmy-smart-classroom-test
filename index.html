@@ -53,6 +53,9 @@ const AUTH_REDIRECT_URL='https://oyeleketemitope787-sys.github.io/temmy-smart-cl
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 let authSession=null;
 let authStateRevision=0;
+let authBootstrapPending=true;
+let teacherInitializationKey='';
+let teacherInitializationPromise=null;
 let cloudReady=false;
 let cloudGroups=[];
 let cloudClasses=[];
@@ -734,6 +737,16 @@ html[dir="rtl"] .menu{right:auto;left:0}
 .market-item-media img{display:block;}
 
 </style>
+
+<style id="public-access-preview-styles">
+.public-access-private{display:none!important}
+.public-access-preview{margin:18px 0;padding:clamp(20px,3vw,32px);border:1px solid #dce5f1;border-radius:16px;background:linear-gradient(145deg,#fff,#f5f8fd);box-shadow:0 8px 24px rgba(20,45,80,.06)}
+.public-access-preview h2{margin:10px 0;font-size:clamp(21px,2.5vw,28px)}
+.public-access-preview p{max-width:760px;line-height:1.65;color:#536174}
+.public-access-preview ul{display:grid;gap:9px;margin:18px 0;padding-left:22px;color:#34445a}
+.public-access-preview .notice{margin-top:20px}
+</style>
+
 </head>
 <body>
 <header class="top">
@@ -1343,19 +1356,111 @@ function normalize(raw){
  return Object.keys(out.classes).length?out:null;
 }
 function load(){try{const saved=normalize(JSON.parse(localStorage.getItem(TEST_STORAGE_KEY)||'null'));if(saved)return saved}catch(e){}return structuredClone(defaultData)}
-let data=load();
-awardLocked=!!data.awardLocked;
-if(!data.classes[data.currentClass])data.currentClass=Object.keys(data.classes)[0];
-function save(){localStorage.setItem(TEST_STORAGE_KEY,JSON.stringify(data))}
+function createEmptyWorkspaceData(){
+ return {
+  classes:{},currentClass:'',rewards:[],purchases:[],history:[],activity:[],
+  lastPointAction:null,awardLocked:false,awardPin:'',teacherProfile:null,groups:{}
+ };
+}
+let data=createEmptyWorkspaceData();
+awardLocked=false;
+const TEACHER_PREF_KEY_PREFIX='temmySmartClassroomTeacherPrefsV1:';
+function save(){
+ const userId=authSession?.user?.id;
+ if(!userId)return;
+ try{
+  localStorage.setItem(TEACHER_PREF_KEY_PREFIX+userId,JSON.stringify({
+   awardPin:data.awardPin||'',
+   awardLocked:!!data.awardLocked
+  }));
+ }catch(e){}
+}
+function loadTeacherPreferences(userId){
+ data.awardPin='';
+ data.awardLocked=false;
+ awardLocked=false;
+ if(!userId)return;
+ try{
+  const prefs=JSON.parse(localStorage.getItem(TEACHER_PREF_KEY_PREFIX+userId)||'{}')||{};
+  data.awardPin=typeof prefs.awardPin==='string'?prefs.awardPin:'';
+  data.awardLocked=!!prefs.awardLocked;
+  awardLocked=data.awardLocked;
+ }catch(e){
+  console.warn('Teacher preferences could not be read.',e);
+ }
+}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]))}
 function current(){return data.classes[data.currentClass]||null}
 function now(){return new Date().toLocaleString()}
+const PUBLIC_FEATURES={
+ students:{title:'Student Management',description:'Organise learners, monitor their progress and manage classroom participation.',items:['Create and manage student profiles','Track points and learner progress','Review class performance']},
+ classes:{title:'My Classes',description:'Create and organise your teaching classes in one secure workspace.',items:['Create and manage classes','Organise learners by class','Manage active and archived classes']},
+ periods:{title:'Academic Periods & Leadership',description:'Plan academic periods and support classroom leadership throughout the school year.',items:['Organise academic periods','Support leadership activities','Review period information']},
+ rules:{title:'Classroom Rules',description:'Build a positive classroom culture with clear expectations and shared responsibilities.',items:['Create classroom expectations','Manage class rules','Support positive behaviour']},
+ groups:{title:'Student Groups',description:'Organise learners into groups for collaborative classroom activities.',items:['Create student groups','Assign learners to groups','Support teamwork']},
+ activities:{title:'Learning Activities',description:'Prepare and manage engaging classroom activities for your learners.',items:['Create classroom activities','Organise learning tasks','Review activity information']},
+ award:{title:'Award Points',description:'Recognise positive behaviour, effort and achievement through classroom points.',items:['Award and manage points','Use teacher PIN protection','Encourage learner participation']},
+ market:{title:'Classroom Marketplace',description:'Create classroom rewards that learners can work towards.',items:['Manage classroom rewards','Set reward point costs','Encourage positive learning habits']},
+ purchases:{title:'Reward Purchases',description:'Review learners’ reward redemption activity.',items:['Review reward purchases','Monitor redemption records','Keep classroom rewards organised']},
+ reports:{title:'Class Reports',description:'Review classroom performance and learner progress.',items:['Review class summaries','Monitor learner points','Support informed teaching decisions']},
+ history:{title:'Student History',description:'Review individual learner activity and progress over time.',items:['Review learner history','Track point activity','Monitor individual progress']},
+ messages:{title:'Teacher Messages',description:'Communicate with learners through the classroom messaging workspace.',items:['View learner messages','Manage conversations','Support classroom communication']}
+};
+const PUBLIC_PRIVATE_SELECTORS={
+ students:['.students-toolbar','.students-layout'],
+ classes:['.classes-actionbar','#classCards','#archivedClassPanel'],
+ periods:['.academic-period-shell'],
+ rules:['.classroom-rules-shell'],
+ groups:['.groups-workspace'],
+ activities:['.activities-commandbar','.activities-content'],
+ award:['.premium-workspace-body'],
+ market:['.classes-actionbar','.premium-content-card'],
+ purchases:['.premium-content-card'],
+ reports:['.premium-content-card'],
+ history:['.history-filterbar','#studentProfile','.history-ledger-card'],
+ messages:['.workspace-heading-actions','#teacherMessageStatus','.messages-workspace']
+};
+function applyPublicAccessPreviews(show){
+ Object.entries(PUBLIC_FEATURES).forEach(([tab,feature])=>{
+  const section=document.getElementById(tab);
+  if(!section)return;
+  const previewId='publicPreview_'+tab;
+  let preview=document.getElementById(previewId);
+  (PUBLIC_PRIVATE_SELECTORS[tab]||[]).forEach(selector=>{
+   section.querySelectorAll(selector).forEach(el=>el.classList.toggle('public-access-private',show));
+  });
+  if(!show){
+   preview?.remove();
+   return;
+  }
+  if(!preview){
+   preview=document.createElement('div');
+   preview.id=previewId;
+   preview.className='public-access-preview';
+   preview.innerHTML='<span class="account-kicker">EXPLORE TEMMY SMART CLASSROOM</span>'+
+    '<h2>'+feature.title+'</h2>'+
+    '<p>'+feature.description+'</p>'+
+    '<ul>'+feature.items.map(item=>'<li>'+item+'</li>').join('')+'</ul>'+
+    '<div class="notice">Teacher sign-in is required to access this workspace. Visit <strong>Teacher Account</strong> to sign in or create your free teacher account.</div>';
+   const heading=section.querySelector('.workspace-heading');
+   if(heading)heading.insertAdjacentElement('afterend',preview);
+   else section.prepend(preview);
+  }
+ });
+}
 function showTab(tab){
 const tabs=['students','classes','periods','rules','groups','activities','award','market','purchases','reports','history','portal','account','messages'];
+if(!tabs.includes(tab))return;
+const publicTeacherView=!authSession&&!['portal','account'].includes(tab);
+applyPublicAccessPreviews(publicTeacherView);
 tabs.forEach(t=>{const el=document.getElementById(t);if(el)el.classList.toggle('hidden',t!==tab);});
 const buttons=['studentsTab','classesTab','periodsTab','rulesTab','groupsTab','activitiesTab','awardTab','marketTab','purchasesTab','reportsTab','historyTab','portalTab','accountTab','messagesTab'];
 buttons.forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('active');});
 const active=document.getElementById(tab+'Tab');if(active)active.classList.add('active');
+if(publicTeacherView){
+ stopTeacherMessageAutoRefresh();
+ return;
+}
 if(tab==='award')syncAwardClass();
 if(tab==='groups')renderGroups();
 if(tab==='activities')loadCloudActivities();
@@ -1736,8 +1841,48 @@ async function sendTeacherReply(studentId){
     }
   }
 }
-  function renderAll(){
-renderClassSelects();renderStudents();renderClasses();renderGroups();renderActivities();renderAwardStudents();renderAwardLock();renderHistory();renderMarket();renderPurchases();renderReports();syncHistorySelectors();syncPortalSelectors();save();
+function clearTeacherWorkspaceDisplays(){
+ const ids=[
+  'classTitle','classPoints','classSpendablePoints','studentCount','classAverage',
+  'studentRows','classCards','archivedClassCards','groupsList','activitiesList',
+  'awardStudents','selectionInfo','lastActionBox','marketItems','purchaseList',
+  'reportBody','recentHistory','studentProfile','studentHistoryList',
+  'academicPeriodList','academicPeriodDetail','teacherMessageInbox',
+  'teacherConversation','teacherMessageStatus','teacherConversationTitle',
+  'classroomRulesTeacherStatus','classroomRulesTeacherList'
+ ];
+ ids.forEach(id=>{
+  const el=document.getElementById(id);
+  if(!el)return;
+  if(['classTitle'].includes(id))el.textContent='Your classroom';
+  else if(['classPoints','classSpendablePoints','studentCount','classAverage'].includes(id))el.textContent='0';
+  else el.innerHTML='';
+ });
+ teacherMessageRows=[];
+ selectedTeacherStudentId='';
+ selectedIds=[];
+ stopTeacherMessageAutoRefresh();
+}
+function renderAll(){
+ if(authBootstrapPending||!authSession){
+  applyPublicAccessPreviews(true);
+  clearTeacherWorkspaceDisplays();
+  renderClassSelects();
+  syncPortalSelectors();
+  return;
+ }
+ applyPublicAccessPreviews(false);
+ if(!cloudReady){
+  clearTeacherWorkspaceDisplays();
+  renderClassSelects();
+  renderClasses();
+  syncPortalSelectors();
+  return;
+ }
+ renderClassSelects();renderStudents();renderClasses();renderGroups();
+ renderActivities();renderAwardStudents();renderAwardLock();renderHistory();
+ renderMarket();renderPurchases();renderReports();syncHistorySelectors();
+ syncPortalSelectors();save();
 }
 function renderClassSelects(){const opts=Object.keys(data.classes).map(c=>`<option value="${esc(c)}" ${c===data.currentClass?'selected':''}>${esc(c)}</option>`).join('');const a=document.getElementById('classSelect');a.innerHTML=opts;a.onchange=()=>{data.currentClass=a.value;selectedIds=[];renderAll()};const b=document.getElementById('awardClassSelect');b.innerHTML=opts;b.value=data.currentClass;b.onchange=()=>{data.currentClass=b.value;selectedIds=[];renderAll()};const r=document.getElementById('reportClass');r.innerHTML=opts;r.value=data.currentClass;const h=document.getElementById('historyClass');if(h){h.innerHTML=opts;h.value=data.currentClass;h.onchange=()=>syncHistorySelectors()};const pc=document.getElementById('portalClass');if(pc){pc.innerHTML=opts;pc.value=data.currentClass;pc.onchange=()=>syncPortalSelectors()}}
 function renderStudents(){
@@ -6301,11 +6446,36 @@ async function loadCloudClasses(){
  const requestedAuthRevision=authStateRevision;
  if(!requestedUserId)return false;
  const isCurrentSession=()=>authSession?.user?.id===requestedUserId&&authStateRevision===requestedAuthRevision;
- cloudLoading=true;renderClasses();
+ const failCloudLoad=(message)=>{
+  if(!isCurrentSession())return false;
+  cloudLoading=false;
+  cloudReady=false;
+  cloudClasses=[];
+  cloudArchivedClasses=[];
+  cloudArchivedError='';
+  cloudGroups=[];
+  cloudActivities=[];
+  data.classes={};
+  data.currentClass='';
+  data.history=[];
+  data.activity=[];
+  data.lastPointAction=null;
+  selectedIds=[];
+  clearCloudMarketplaceState();
+  clearTeacherClassroomRulesState();
+  clearTeacherWorkspaceDisplays();
+  renderAll();
+  showCloudStatus(message,true);
+  return false;
+ };
+ cloudLoading=true;
+ cloudReady=false;
+ renderClasses();
 
+ try{
  const {data:rows,error}=await supabaseClient.from('classes').select('*').eq('teacher_id',requestedUserId).eq('active',true).order('name');
  if(!isCurrentSession())return false;
- if(error){cloudLoading=false;showCloudStatus('Cloud classes could not be loaded: '+error.message,true);renderClasses();return false;}
+ if(error)return failCloudLoad('Cloud classes could not be loaded: '+error.message);
 
  const {data:archivedRows,error:archivedError}=await supabaseClient.from('classes').select('id,name,description,created_at').eq('teacher_id',requestedUserId).eq('active',false).order('name');
  if(!isCurrentSession())return false;
@@ -6314,11 +6484,11 @@ async function loadCloudClasses(){
 
  const {data:txRows,error:txError}=await supabaseClient.from('point_transactions').select('id,student_id,points,created_at,action_name,action_type,reason,source,reverses_transaction_id,reverses_action_type').eq('teacher_id',requestedUserId).order('created_at',{ascending:false});
  if(!isCurrentSession())return false;
- if(txError){cloudLoading=false;showCloudStatus('Classes loaded, but cloud points could not be loaded: '+txError.message,true);return false;}
+ if(txError)return failCloudLoad('Cloud points could not be loaded: '+txError.message);
 
  const {data:accountRows,error:accountError}=await supabaseClient.rpc('get_teacher_student_point_accounts');
  if(!isCurrentSession())return false;
- if(accountError){cloudLoading=false;showCloudStatus('Classes and history loaded, but student balances could not be loaded: '+accountError.message,true);return false;}
+ if(accountError)return failCloudLoad('Student balances could not be loaded: '+accountError.message);
 
  const accountMap=new Map((accountRows||[]).map(a=>[a.student_id,{
   classId:a.class_id,
@@ -6331,7 +6501,7 @@ async function loadCloudClasses(){
   if(!isCurrentSession())return false;
   const {data:students,error:se}=await supabaseClient.from('students').select('*').eq('class_id',c.id).order('first_name');
   if(!isCurrentSession())return false;
-  if(se){cloudLoading=false;showCloudStatus('Class loaded, but students could not be loaded: '+se.message,true);return false;}
+  if(se)return failCloudLoad('Student records could not be loaded: '+se.message);
   mapped.push({
    id:c.id,
    name:c.name,
@@ -6365,13 +6535,44 @@ async function loadCloudClasses(){
  if(!isCurrentSession())return false;
  maybeShowTeacherClassroomRulesLanding(requestedUserId,requestedAuthRevision)
   .catch(error=>console.error('Teacher Classroom Rules landing failed:',error));
- await loadCloudGroups();
+ try{
+  await loadCloudGroups();
+ }catch(error){
+  if(!isCurrentSession())return false;
+  console.error('Cloud groups could not be loaded:',error);
+  cloudGroups=[];
+  renderGroups();
+  showCloudStatus('Groups could not be loaded: '+(error?.message||String(error)),true);
+ }
  if(!isCurrentSession())return false;
- await loadCloudActivities();
+
+ try{
+  await loadCloudActivities();
+ }catch(error){
+  if(!isCurrentSession())return false;
+  console.error('Cloud activities could not be loaded:',error);
+  cloudActivities=[];
+  renderActivities();
+  showCloudStatus('Activities could not be loaded: '+(error?.message||String(error)),true);
+ }
  if(!isCurrentSession())return false;
- await loadCloudMarketplace();
+
+ try{
+  await loadCloudMarketplace();
+ }catch(error){
+  if(!isCurrentSession())return false;
+  console.error('Cloud marketplace could not be loaded:',error);
+  data.rewards=[];
+  data.purchases=[];
+  renderMarket();
+  renderPurchases();
+  showCloudStatus('Marketplace data could not be loaded: '+(error?.message||String(error)),true);
+ }
 
  return isCurrentSession();
+ }catch(error){
+  return failCloudLoad('Cloud workspace could not be loaded: '+(error?.message||String(error)));
+ }
 }
 async function editCloudClass(classId){
  const cls=cloudClasses.find(c=>c.id===classId);
@@ -6665,6 +6866,44 @@ function clearCloudMarketplaceState(){
   data.purchases=[];
   renderMarket();
   renderPurchases();
+}
+
+function clearTeacherClassroomRulesState(){
+  classroomRulesCurrentClassId='';
+  classroomRulesCurrent=[];
+  classroomRulesCurrentRevision=1;
+  classroomRulesCurrentReminderRevision=0;
+  classroomRulesLoadStatus='idle';
+  classroomRulesReminderInFlight=false;
+  teacherRulesLandingSessionKey='';
+  teacherRulesLandingRequestVersion++;
+  teacherRulesLandingClassId='';
+  teacherRulesLandingRules=[];
+  teacherRulesLandingReady=false;
+
+  const overlay=document.getElementById('teacherClassroomRulesLanding');
+  overlay?.classList.add('hidden');
+
+  const select=document.getElementById('teacherRulesLandingClassSelect');
+  if(select)select.innerHTML='';
+
+  const status=document.getElementById('teacherRulesLandingStatus');
+  if(status)status.textContent='';
+
+  const list=document.getElementById('teacherRulesLandingList');
+  if(list)list.innerHTML='';
+
+  const remindButton=document.getElementById('teacherRulesLandingRemind');
+  if(remindButton)remindButton.disabled=true;
+
+  const rulesSelect=document.getElementById('classroomRulesClassSelect');
+  if(rulesSelect)rulesSelect.innerHTML='';
+
+  const rulesStatus=document.getElementById('classroomRulesTeacherStatus');
+  if(rulesStatus)rulesStatus.textContent='';
+
+  const rulesList=document.getElementById('classroomRulesTeacherList');
+  if(rulesList)rulesList.innerHTML='';
 }
 
 async function loadCloudMarketplace(){
@@ -9993,17 +10232,107 @@ async function saveTeacherProfileCloud(){
 }
 function showPasswordReset(){const recoveryUserId=authSession?.user?.id,requestedAuthRevision=authStateRevision;if(!recoveryUserId){alert('No active teacher recovery session was found. Please request a new password-reset link.');return;}const isCurrentRecoverySession=()=>authSession?.user?.id===recoveryUserId&&authStateRevision===requestedAuthRevision;passwordFlowActive=true;openModal('Reset Your Teacher Password',`<div class="notice"><strong>Secure password setup</strong><br>Create a new private password for your teacher account.</div><div class="formrow"><label>New password</label><input id="newPassword" type="password" minlength="8" placeholder="At least 8 characters"></div><div class="formrow"><label>Confirm password</label><input id="confirmPassword" type="password" minlength="8" placeholder="Enter the password again"></div>`,async()=>{const a=document.getElementById('newPassword').value,b=document.getElementById('confirmPassword').value;if(a.length<8)return alert('Use at least 8 characters.');if(a!==b)return alert('Passwords do not match.');if(!isCurrentRecoverySession()){closeModal();passwordFlowActive=false;alert('Your recovery session changed. Please request a new password-reset link before trying again.');return;}const {error}=await supabaseClient.auth.updateUser({password:a});if(!isCurrentRecoverySession()){closeModal();passwordFlowActive=false;alert('The password update request completed while the recovery session changed. Sign in carefully and verify the account before retrying.');return;}if(error)return alert('Could not set password: '+error.message);closeModal();passwordFlowActive=false;alert('Password reset successfully. Your teacher account is ready.')},'Save')}
 async function initCloudTeacher(){
- // Do not let a delayed initial session lookup overwrite a newer auth event.
  const revisionAtStart=authStateRevision;
- const {data:{session}}=await supabaseClient.auth.getSession();
- if(revisionAtStart!==authStateRevision)return;
+ let sessionResult;
+ try{
+  sessionResult=await supabaseClient.auth.getSession();
+ }catch(error){
+  if(revisionAtStart!==authStateRevision)return false;
+  authSession=null;
+  authBootstrapPending=false;
+  cloudReady=false;
+  cloudLoading=false;
+  data=createEmptyWorkspaceData();
+  loadTeacherPreferences(null);
+  renderAccount();
+  renderAll();
+  showCloudStatus('Your teacher session could not be verified. Please sign in again.',true);
+  return false;
+ }
+ if(revisionAtStart!==authStateRevision)return false;
+ if(sessionResult?.error){
+  authSession=null;
+  authBootstrapPending=false;
+  cloudReady=false;
+  cloudLoading=false;
+  data=createEmptyWorkspaceData();
+  loadTeacherPreferences(null);
+  renderAccount();
+  renderAll();
+  showCloudStatus('Your teacher session could not be verified. Please sign in again.',true);
+  return false;
+ }
+
+ const session=sessionResult?.data?.session||null;
  authSession=session;
- if(!session){renderAccount();return;}
- const profileReady=await ensureTeacherProfileCloud();
- if(revisionAtStart!==authStateRevision)return;
- if(!profileReady)return;
- renderAccount();
- await loadCloudClasses();
+
+ if(!session){
+  authBootstrapPending=false;
+  cloudReady=false;
+  cloudLoading=false;
+  cloudClasses=[];
+  cloudArchivedClasses=[];
+  cloudArchivedError='';
+  cloudGroups=[];
+  cloudActivities=[];
+  data=createEmptyWorkspaceData();
+  loadTeacherPreferences(null);
+  renderAccount();
+  renderAll();
+  return true;
+ }
+
+ const userId=session.user?.id;
+ if(!userId)return false;
+
+ const initKey=userId+':'+revisionAtStart;
+ if(teacherInitializationKey===initKey&&teacherInitializationPromise){
+  return teacherInitializationPromise;
+ }
+
+ teacherInitializationKey=initKey;
+ authBootstrapPending=false;
+ data=createEmptyWorkspaceData();
+ loadTeacherPreferences(userId);
+ cloudReady=false;
+ cloudLoading=true;
+ cloudClasses=[];
+ cloudArchivedClasses=[];
+ cloudArchivedError='';
+ cloudGroups=[];
+ cloudActivities=[];
+
+ const work=(async()=>{
+  renderAccount();
+  renderAll();
+
+  const profileReady=await ensureTeacherProfileCloud();
+  if(revisionAtStart!==authStateRevision||authSession?.user?.id!==userId)return false;
+
+  if(!profileReady){
+   cloudReady=false;
+   cloudLoading=false;
+   data=createEmptyWorkspaceData();
+   loadTeacherPreferences(userId);
+   renderAll();
+   return false;
+  }
+
+  renderAccount();
+  const loaded=await loadCloudClasses();
+  if(revisionAtStart!==authStateRevision||authSession?.user?.id!==userId)return false;
+  return loaded;
+ })();
+
+ teacherInitializationPromise=work;
+ try{
+  return await work;
+ }finally{
+  if(teacherInitializationKey===initKey){
+   teacherInitializationKey='';
+   teacherInitializationPromise=null;
+  }
+ }
 }
 supabaseClient.auth.onAuthStateChange((event, session) => {
   const previousSession = authSession;
@@ -10032,7 +10361,25 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
 
   authSession = session;
   if (identityChanged || event === 'SIGNED_OUT' || signedInSessionChanged) {
+    authBootstrapPending = !!session;
+    teacherInitializationKey = '';
+    teacherInitializationPromise = null;
+
+    cloudReady = false;
+    cloudLoading = false;
+    cloudClasses = [];
+    cloudArchivedClasses = [];
+    cloudArchivedError = '';
+    cloudGroups = [];
+    cloudActivities = [];
+
+    data = createEmptyWorkspaceData();
+    loadTeacherPreferences(session?.user?.id || null);
+    selectedIds = [];
+
     clearCloudMarketplaceState();
+    clearTeacherWorkspaceDisplays();
+    renderAll();
   }
 
   if (event === 'PASSWORD_RECOVERY' && session && !passwordFlowActive) {
@@ -10307,12 +10654,16 @@ initCloudTeacher().catch(error=>{console.error('Teacher session initialization f
   const allowed=['students','classes','periods','rules','groups','activities','award','market','purchases','reports','history','portal','account','messages'];
   window.temmyNavigate=function(tab){
     if(!allowed.includes(tab))return false;
+    const publicTeacherView=!authSession&&!['portal','account'].includes(tab);
+    applyPublicAccessPreviews(publicTeacherView);
+    if(publicTeacherView&&typeof window.stopTeacherMessageAutoRefresh==='function')window.stopTeacherMessageAutoRefresh();
     allowed.forEach(function(name){
       const section=document.getElementById(name);
       if(section)section.classList.toggle('hidden',name!==tab);
       const button=document.getElementById(name+'Tab');
       if(button){button.classList.toggle('active',name===tab);button.setAttribute('aria-current',name===tab?'page':'false');}
     });
+    if(publicTeacherView)return true;
     try{
       if(tab==='award'&&typeof window.syncAwardClass==='function')window.syncAwardClass();
       if(tab==='groups'&&typeof window.renderGroups==='function')window.renderGroups();
