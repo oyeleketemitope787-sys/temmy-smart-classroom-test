@@ -238,6 +238,50 @@ html[dir="rtl"] .menu{right:auto;left:0}
 @media(max-width:850px){.account-auth-layout{grid-template-columns:1fr}.account-welcome{min-height:210px}.account-stats{grid-template-columns:1fr}}@media(max-width:600px){.account-welcome,.account-login-card{padding:22px}.account-profile-grid{grid-template-columns:1fr;gap:0}.account-session-banner,.account-security-actions{align-items:flex-start;flex-direction:column}.account-security-actions .controls{width:100%}}
 
 
+/* Teacher self-registration — Stage 1 interface */
+.account-registration-card{width:100%;max-width:760px;margin:0 auto;padding:28px;border:1px solid #e4eaf3;border-radius:20px;background:#fff;box-shadow:0 12px 30px rgba(21,59,122,.07)}
+.account-registration-card h2{margin:10px 0 5px;color:#163b70}
+.account-registration-card>p{color:#718096;font-size:13px}
+.account-registration-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.account-registration-grid .formrow{min-width:0}
+.account-registration-grid input{width:100%;min-height:46px;padding:11px 13px;border:1px solid #d9e2ef;border-radius:11px;background:#fbfcfe}
+.account-registration-grid .account-registration-full{grid-column:1/-1}
+.account-registration-password{display:flex;gap:8px;align-items:center}
+.account-registration-password input{flex:1;min-width:0}
+.account-registration-password button{flex:0 0 auto;min-height:42px}
+.account-registration-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.account-registration-actions .btn.primary{flex:1}
+.account-registration-note{margin-top:15px;padding-top:13px;border-top:1px solid #edf1f6;color:#7b8799;font-size:11px}
+.account-registration-error{min-height:20px;margin-top:8px;color:#b42318;font-size:12px}
+.account-registration-success{color:#176b45}
+.account-registration-card input:focus{outline:3px solid rgba(40,100,197,.15);border-color:#2864c5}
+.account-country-picker{position:relative}
+.account-country-picker #registerCountrySearch{padding-right:42px}
+.account-country-options{position:absolute;z-index:1000;top:calc(100% - 2px);left:0;right:0;max-height:250px;overflow-y:auto;background:#fff;border:1px solid #cbd7e7;border-radius:0 0 12px 12px;box-shadow:0 12px 25px rgba(20,45,80,.16)}
+.account-country-options[hidden]{display:none}
+.account-country-option{display:block;width:100%;padding:11px 13px;border:0;border-bottom:1px solid #edf1f6;background:#fff;text-align:left;color:#24364b;cursor:pointer;font:inherit}
+.account-country-option:hover,.account-country-option[aria-selected="true"]{background:#edf4ff;color:#153b7a}
+.account-country-empty{padding:12px 13px;color:#718096;font-size:13px}
+.account-country-picker #registerCountrySearch[aria-expanded="true"]{border-color:#2864c5;border-bottom-left-radius:0;border-bottom-right-radius:0}
+@media(max-width:600px){.account-country-options{max-height:210px}}
+@media(max-width:600px){.account-registration-card{padding:22px}.account-registration-grid{grid-template-columns:1fr}.account-registration-grid .account-registration-full{grid-column:auto}.account-registration-actions{align-items:stretch;flex-direction:column}.account-registration-actions .btn{width:100%}}
+
+/* TEMMY REGISTRATION INTERNATIONAL LAYOUT */
+.account-registration-card,
+.account-registration-card *{box-sizing:border-box}
+.account-registration-card{min-width:0}
+.account-registration-card h2,
+.account-registration-card p,
+.account-registration-card label{text-align:start;overflow-wrap:anywhere}
+.account-registration-password{min-width:0}
+.account-registration-password button{white-space:normal}
+.account-country-option{text-align:start}
+.account-country-picker #registerCountrySearch{padding-inline:13px 42px}
+.account-registration-card[dir="rtl"] .account-country-picker #registerCountrySearch{padding-inline:42px 13px}
+.account-registration-card[dir="rtl"] .account-country-option{text-align:right}
+.account-registration-card[dir="rtl"] .account-registration-password{flex-direction:row-reverse}
+.account-registration-card[dir="rtl"] .account-registration-note{text-align:right}
+
 /* TEMMY AWARD WORKSPACE LAYOUT REFINEMENT */
 #award.award-page{display:flex;flex-direction:column;align-items:stretch;width:100%;max-width:100%;min-width:0;direction:ltr}
 #award.award-page>.workspace-heading,#award.award-page>.premium-workspace-body{width:100%;min-width:0;max-width:100%;align-self:stretch}
@@ -9460,8 +9504,356 @@ resetAwardAutoLock();
 ['click','keydown','touchstart'].forEach(evt=>document.addEventListener(evt,()=>{if(!data.awardLocked&&document.getElementById('award')&&!document.getElementById('award').classList.contains('hidden'))resetAwardAutoLock();},{passive:true}));
 </script>
 
+<script src="./js/countries.js"></script>
 <script>
-function authRequiredHTML(){return `<div class="account-auth-layout"><div class="account-welcome"><span class="account-kicker">WELCOME BACK</span><h2>Your classroom, securely connected.</h2><p>Sign in to manage your classes, learners, activities and rewards from one teaching workspace.</p><div class="account-benefits"><span>✦ Manage your classes</span><span>✦ Support learner progress</span><span>✦ Access your cloud workspace</span></div></div><div class="account-login-card"><h2>Teacher sign in</h2><p>Use your registered teacher account.</p><div class="formrow"><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="username" placeholder="Teacher email"></div><div class="formrow"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Password"></div><div class="account-auth-actions"><button class="btn primary" onclick="signInTeacher()">Sign In</button><button class="btn" onclick="sendPasswordRecoveryFromLogin()">Forgot Password?</button></div><div class="account-security-note">🔒 Your account is protected by secure authentication.</div></div></div>`}
+const REGISTRATION_EN = {
+ createAccount:"Create Free Teacher Account",
+ eyebrow:"WELCOME TO TEMMY SMART CLASSROOM",
+ title:"Create Your Teacher Account",
+ description:"Join educators around the world. Registration is free.",
+ firstName:"First name",lastName:"Last name",email:"Email address",
+ country:"Country",countrySearch:"Search for your country",
+ password:"Password",confirmPassword:"Confirm password",
+ showPassword:"Show password",hidePassword:"Hide password",
+ continue:"Create account",back:"Back to sign in",
+ freeNote:"Free for educators. No invitation required.",
+ allFieldsRequired:"Please complete all required fields.",
+ invalidEmail:"Enter a valid email address.",
+ selectCountry:"Please select a country from the list.",
+ passwordTooShort:"Password must contain at least 8 characters.",
+ passwordsMismatch:"The passwords do not match.",
+ detailsValid:"Your details are ready for the next step.",
+ noMatchingCountry:"No matching country found.",
+ registrationInProgress:"Creating your teacher account...",
+ verificationEmailSent:"Registration received. Please check your email and follow the verification link before signing in.",
+ registrationFailed:"We could not complete registration. Please check your details and try again.",
+ registrationSessionPending:"Your account was created, but the session could not yet be confirmed. Please verify your email and sign in."
+};
+
+function registrationText(key){
+ const api=window.TemmyI18n;
+ if(api&&typeof api.t==="function"){
+  const value=api.t("registration."+key);
+  if(value&&value!=="Text unavailable")return value;
+ }
+ return REGISTRATION_EN[key]||key;
+}
+
+function renderRegistrationTranslations(){
+ const card=document.querySelector(".account-registration-card");
+ if(!card)return;
+ const direction=window.TemmyI18n?.getDirection?.()||"ltr";
+ card.setAttribute("dir",direction);
+ card.querySelectorAll("[data-reg-key]").forEach(element=>{
+  element.textContent=registrationText(element.dataset.regKey);
+ });
+ card.querySelectorAll("[data-reg-placeholder]").forEach(element=>{
+  element.placeholder=registrationText(element.dataset.regPlaceholder);
+ });
+ const list=document.getElementById("registerCountryOptions");
+ if(list)list.setAttribute("aria-label",registrationText("country"));
+ card.querySelectorAll("[data-reg-password-toggle]").forEach(button=>{
+  const input=document.getElementById(button.dataset.regPasswordToggle);
+  const key=input?.type==="text"?"hidePassword":"showPassword";
+  button.textContent=registrationText(key);
+  button.setAttribute("aria-label",registrationText(key));
+ });
+ const message=document.getElementById("teacherRegistrationMessage");
+ if(message?.dataset.regMessageKey){
+  message.textContent=registrationText(message.dataset.regMessageKey);
+ }
+}
+
+function teacherRegistrationHTML(){
+ return `<div class="account-registration-card" dir="ltr">
+  <span class="account-kicker" data-reg-key="eyebrow">WELCOME TO TEMMY SMART CLASSROOM</span>
+  <h2 data-reg-key="title">Create Your Teacher Account</h2>
+  <p data-reg-key="description">Join educators around the world. Registration is free.</p>
+  <form id="teacherRegistrationForm" novalidate onsubmit="return validateTeacherRegistration(event)">
+   <div class="account-registration-grid">
+    <div class="formrow"><label for="registerFirstName" data-reg-key="firstName">First name</label><input id="registerFirstName" name="firstName" type="text" autocomplete="given-name" maxlength="80" required></div>
+    <div class="formrow"><label for="registerLastName" data-reg-key="lastName">Last name</label><input id="registerLastName" name="lastName" type="text" autocomplete="family-name" maxlength="80" required></div>
+    <div class="formrow account-registration-full"><label for="registerEmail" data-reg-key="email">Email address</label><input id="registerEmail" name="email" type="email" autocomplete="email" maxlength="254" required></div>
+    <div class="formrow account-registration-full account-country-picker">
+     <label for="registerCountrySearch" data-reg-key="country">Country</label>
+     <input id="registerCountrySearch" type="text" role="combobox" aria-autocomplete="list" aria-controls="registerCountryOptions" aria-expanded="false" aria-haspopup="listbox" autocomplete="off" data-reg-placeholder="countrySearch" placeholder="Search for your country" required>
+     <input id="registerCountry" name="country" type="hidden">
+     <input id="registerCountryCode" name="countryCode" type="hidden">
+     <div id="registerCountryOptions" class="account-country-options" role="listbox" aria-label="Country" hidden></div>
+    </div>
+    <div class="formrow"><label for="registerPassword" data-reg-key="password">Password</label><div class="account-registration-password"><input id="registerPassword" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required><button class="btn" type="button" data-reg-password-toggle="registerPassword" onclick="toggleRegistrationPassword('registerPassword',this)" aria-label="Show password">Show password</button></div></div>
+    <div class="formrow"><label for="registerConfirmPassword" data-reg-key="confirmPassword">Confirm password</label><div class="account-registration-password"><input id="registerConfirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required><button class="btn" type="button" data-reg-password-toggle="registerConfirmPassword" onclick="toggleRegistrationPassword('registerConfirmPassword',this)" aria-label="Show password">Show password</button></div></div>
+   </div>
+   <div id="teacherRegistrationMessage" class="account-registration-error" role="status" aria-live="polite"></div>
+   <div class="account-registration-actions"><button class="btn primary" type="submit" data-reg-key="continue">Create account</button><button class="btn" type="button" onclick="showTeacherSignIn()" data-reg-key="back">Back to sign in</button></div>
+   <div class="account-registration-note" data-reg-key="freeNote">Free for educators. No invitation required.</div>
+  </form>
+ </div>`;
+}
+
+function initTeacherCountryPicker(){
+ const input=document.getElementById("registerCountrySearch");
+ const selected=document.getElementById("registerCountry");
+ const selectedCode=document.getElementById("registerCountryCode");
+ const list=document.getElementById("registerCountryOptions");
+ if(!input||!selected||!selectedCode||!list)return;
+
+ const countries=Array.isArray(window.TEMMY_COUNTRIES)?window.TEMMY_COUNTRIES:[];
+ let matches=[],active=-1;
+
+ const close=()=>{
+  list.hidden=true;
+  input.setAttribute("aria-expanded","false");
+  input.removeAttribute("aria-activedescendant");
+  active=-1;
+ };
+
+ const choose=country=>{
+  if(!country)return;
+  input.value=country.name;
+  selected.value=country.name;
+  selectedCode.value=country.code;
+  input.setAttribute("aria-invalid","false");
+  close();
+ };
+
+ const paint=()=>{
+  const query=input.value.trim().toLocaleLowerCase();
+  matches=countries.filter(country=>
+   country.name.toLocaleLowerCase().includes(query)||
+   country.code.toLowerCase()===query
+  );
+  list.replaceChildren();
+  active=-1;
+
+  if(!matches.length){
+   const empty=document.createElement("div");
+   empty.className="account-country-empty";
+   empty.textContent=registrationText("noMatchingCountry");
+   list.appendChild(empty);
+  }else{
+   matches.forEach((country,index)=>{
+    const option=document.createElement("div");
+    option.className="account-country-option";
+    option.id="registerCountryOption"+index;
+    option.setAttribute("role","option");
+    option.setAttribute("aria-selected","false");
+    option.textContent=country.name;
+    option.dataset.countryIndex=String(index);
+    list.appendChild(option);
+   });
+  }
+  list.hidden=false;
+  input.setAttribute("aria-expanded","true");
+ };
+
+ const setActive=index=>{
+  if(!matches.length)return;
+  active=Math.max(0,Math.min(index,matches.length-1));
+  list.querySelectorAll('[role="option"]').forEach((option,i)=>{
+   option.setAttribute("aria-selected",String(i===active));
+  });
+  const option=document.getElementById("registerCountryOption"+active);
+  if(option){
+   input.setAttribute("aria-activedescendant",option.id);
+   option.scrollIntoView({block:"nearest"});
+  }
+ };
+
+ input.addEventListener("input",()=>{
+  selected.value="";
+  selectedCode.value="";
+  input.removeAttribute("aria-invalid");
+  paint();
+ });
+
+ input.addEventListener("focus",paint);
+
+ input.addEventListener("keydown",event=>{
+  if(event.key==="ArrowDown"){
+   event.preventDefault();
+   if(list.hidden)paint();
+   setActive(active<0?0:active+1);
+  }else if(event.key==="ArrowUp"){
+   event.preventDefault();
+   if(list.hidden)paint();
+   setActive(active<0?matches.length-1:active-1);
+  }else if(event.key==="Enter"&&!list.hidden&&active>=0){
+   event.preventDefault();
+   choose(matches[active]);
+  }else if(event.key==="Escape"){
+   close();
+  }else if(event.key==="Tab"){
+   close();
+  }
+ });
+
+ list.addEventListener("pointerdown",event=>{
+  if(event.target instanceof Element && event.target.closest('[role="option"]'))event.preventDefault();
+ });
+
+ list.addEventListener("click",event=>{
+  const option=event.target instanceof Element ? event.target.closest('[role="option"]') : null;
+  if(!option)return;
+  const country=matches[Number(option.dataset.countryIndex)];
+  choose(country);
+ });
+
+ if(!window.__temmyCountryOutsideListener){
+  document.addEventListener("pointerdown",event=>{
+   const current=document.getElementById("registerCountrySearch");
+   const picker=event.target instanceof Element && event.target.closest(".account-country-picker");
+   if(current&&!picker){
+    const options=document.getElementById("registerCountryOptions");
+    if(options){
+     options.hidden=true;
+     current.setAttribute("aria-expanded","false");
+     current.removeAttribute("aria-activedescendant");
+    }
+   }
+  });
+  window.__temmyCountryOutsideListener=true;
+ }
+}
+
+function showTeacherRegistration(){
+ const panel=document.getElementById("authPanel");
+ if(!panel||authSession)return;
+ panel.innerHTML=teacherRegistrationHTML();
+ initTeacherCountryPicker();
+ renderRegistrationTranslations();
+}
+
+function showTeacherSignIn(){
+ if(authSession){renderAccount();return;}
+ renderAccount();
+}
+
+function toggleRegistrationPassword(inputId,button){
+ const input=document.getElementById(inputId);
+ if(!input||!button)return;
+ input.type=input.type==="password"?"text":"password";
+ const key=input.type==="text"?"hidePassword":"showPassword";
+ button.textContent=registrationText(key);
+ button.setAttribute("aria-label",registrationText(key));
+}
+
+async function validateTeacherRegistration(event){
+ event?.preventDefault();
+ const form=document.getElementById("teacherRegistrationForm");
+ const message=document.getElementById("teacherRegistrationMessage");
+ if(!form||!message||form.dataset.submitting==="true")return false;
+
+ const first=document.getElementById("registerFirstName");
+ const last=document.getElementById("registerLastName");
+ const email=document.getElementById("registerEmail");
+ const country=document.getElementById("registerCountry");
+ const countryCode=document.getElementById("registerCountryCode");
+ const countrySearch=document.getElementById("registerCountrySearch");
+ const password=document.getElementById("registerPassword");
+ const confirm=document.getElementById("registerConfirmPassword");
+ const submit=form.querySelector('button[type="submit"]');
+
+ const knownCountry=(window.TEMMY_COUNTRIES||[]).some(item=>
+  item.name===country.value&&item.code===countryCode.value
+ );
+
+ const fail=key=>{
+  message.textContent=registrationText(key);
+  message.dataset.regMessageKey=key;
+  message.classList.remove("account-registration-success");
+  return false;
+ };
+
+ message.textContent="";
+ delete message.dataset.regMessageKey;
+ [first,last,email,countrySearch,password,confirm].forEach(input=>
+  input.setAttribute("aria-invalid","false")
+ );
+
+ if(!first.value.trim()||!last.value.trim()||!email.value.trim()||
+    !country.value||!password.value||!confirm.value){
+  return fail("allFieldsRequired");
+ }
+ if(first.value.trim().length>80||last.value.trim().length>80||
+    email.value.trim().length>254){
+  return fail("allFieldsRequired");
+ }
+ if(!email.validity.valid)return fail("invalidEmail");
+ if(!knownCountry){
+  countrySearch.setAttribute("aria-invalid","true");
+  return fail("selectCountry");
+ }
+ if(password.value.length<8||password.value.length>128)
+  return fail("passwordTooShort");
+ if(password.value!==confirm.value)return fail("passwordsMismatch");
+
+ const requestedEmail=email.value.trim();
+ const requestedFirstName=first.value.trim();
+ const requestedLastName=last.value.trim();
+ const requestedCountry=country.value;
+ const requestedCountryCode=countryCode.value;
+
+ form.dataset.submitting="true";
+ if(submit)submit.disabled=true;
+ message.textContent=registrationText("registrationInProgress");
+ message.dataset.regMessageKey="registrationInProgress";
+ message.classList.remove("account-registration-success");
+
+ try{
+  const {data,error}=await supabaseClient.auth.signUp({
+   email:requestedEmail,
+   password:password.value,
+   options:{
+    emailRedirectTo:AUTH_REDIRECT_URL,
+    data:{
+     first_name:requestedFirstName,
+     last_name:requestedLastName,
+     country:requestedCountry,
+     country_code:requestedCountryCode
+    }
+   }
+  });
+
+  if(error){
+   console.error("Teacher registration failed:",error);
+   return fail("registrationFailed");
+  }
+
+  if(data?.session&&data?.user?.email_confirmed_at){
+   const {data:{session:confirmedSession},error:sessionError}=await supabaseClient.auth.getSession();
+   if(sessionError||!confirmedSession||confirmedSession.user?.id!==data.user.id){
+    console.error("Registration session confirmation failed:",sessionError);
+    return fail("registrationSessionPending");
+   }
+   authSession=confirmedSession;
+   await initCloudTeacher();
+   return false;
+  }
+
+  message.textContent=registrationText("verificationEmailSent");
+  message.dataset.regMessageKey="verificationEmailSent";
+  message.classList.add("account-registration-success");
+  form.querySelectorAll('input[type="password"]').forEach(input=>input.value="");
+  return false;
+ }catch(error){
+  console.error("Unexpected teacher registration error:",error);
+  return fail("registrationFailed");
+ }finally{
+  if(document.getElementById("teacherRegistrationForm")===form){
+   form.dataset.submitting="false";
+   if(submit)submit.disabled=false;
+  }
+ }
+}
+
+if(!window.__temmyRegistrationI18nListeners){
+ window.addEventListener("temmy:i18n-ready",renderRegistrationTranslations);
+ window.addEventListener("temmy:language-changed",renderRegistrationTranslations);
+ window.__temmyRegistrationI18nListeners=true;
+}
+
+function authRequiredHTML(){return `<div class="account-auth-layout"><div class="account-welcome"><span class="account-kicker">WELCOME BACK</span><h2>Your classroom, securely connected.</h2><p>Sign in to manage your classes, learners, activities and rewards from one teaching workspace.</p><div class="account-benefits"><span>✦ Manage your classes</span><span>✦ Support learner progress</span><span>✦ Access your cloud workspace</span></div></div><div class="account-login-card"><h2>Teacher sign in</h2><p>Use your registered teacher account.</p><div class="formrow"><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="username" placeholder="Teacher email"></div><div class="formrow"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Password"></div><div class="account-auth-actions"><button class="btn primary" onclick="signInTeacher()">Sign In</button><button class="btn" onclick="sendPasswordRecoveryFromLogin()">Forgot Password?</button></div><div class="account-auth-actions" style="margin-top:12px"><button class="btn gold" type="button" onclick="showTeacherRegistration()">Create Free Teacher Account</button></div><div class="account-security-note">🔒 Your account is protected by secure authentication.</div></div></div>`}
 function renderAccount(){const el=document.getElementById('authPanel');if(!el)return;if(!authSession){el.innerHTML=authRequiredHTML();return}const email=esc(authSession.user.email||'');el.innerHTML=`<div class="account-session-banner"><div><span class="account-kicker">SECURE SESSION ACTIVE</span><strong>${email}</strong><small>${authSession.user.email_confirmed_at?'Email confirmed':'Email confirmation pending'} · Cloud workspace connected</small></div><span class="account-connected">● Connected</span></div><div class="account-stats"><div class="account-stat"><small>Account</small><strong>Teacher</strong></div><div class="account-stat"><small>Registration</small><strong>Free</strong></div><div class="account-stat"><small>Cloud workspace</small><strong>Connected</strong></div></div><div class="account-signed-grid"><div class="account-profile-card"><div class="account-card-heading"><div><span class="account-kicker">YOUR DETAILS</span><h2>Teacher Profile</h2><p>Keep your teaching information up to date.</p></div><span>👩‍🏫</span></div><div class="account-profile-grid"><div><div class="formrow"><label for="profileFirst">First name</label><input id="profileFirst" autocomplete="given-name"></div><div class="formrow"><label for="profileLast">Last name</label><input id="profileLast" autocomplete="family-name"></div><div class="formrow"><label for="profileCountry">Country</label><input id="profileCountry"></div></div><div><div class="formrow"><label for="profileCity">City / Location</label><input id="profileCity"></div><div class="formrow"><label for="profileSchool">School / Institution</label><input id="profileSchool"></div><div class="formrow"><label for="profileSubjects">Subjects</label><input id="profileSubjects"></div></div></div><button class="btn primary" onclick="saveTeacherProfileCloud()">Save Teacher Profile</button><div id="profileMsg" class="small" style="margin-top:8px"></div></div><div class="account-security-card"><div class="account-card-heading"><div><span class="account-kicker">PROTECT YOUR WORKSPACE</span><h2>Security & Account Controls</h2><p>Manage your password and the separate Award Points PIN.</p></div><span>🔐</span></div><div class="account-security-group"><strong>Teacher account password</strong><p>Change your password after confirming your current credentials, or request a secure recovery email.</p><div class="account-security-actions"><button class="btn primary" onclick="changeTeacherPassword()">Change Password</button><button class="btn" onclick="sendPasswordRecovery()">Send Recovery Email</button></div></div><div class="account-security-group"><strong>Award Points PIN</strong><p>${data.awardPin?'A teacher PIN is configured. Award Points is '+(data.awardLocked?'currently locked.':'currently unlocked.'):'No Award Points PIN has been configured yet.'}</p><div class="account-security-actions"><button class="btn primary" onclick="toggleAwardLock()">${data.awardPin?(data.awardLocked?'Unlock Award Points':'Lock Award Points'):'Set Award PIN'}</button><button class="btn" onclick="changeAwardPin()">Change Award PIN</button></div></div><div class="account-security-group account-recovery-group"><strong>Account & PIN recovery</strong><p>Review the recovery steps if you lose access to your teacher account or need to secure your Award Points PIN.</p><button class="btn" onclick="showRecoveryPlan()">View Recovery Guidance</button></div><div class="account-signout"><span>Sign out when you finish using this device.</span><button class="btn danger" onclick="signOutTeacher()">Sign Out</button></div></div></div>`;loadTeacherProfileCloud()}
 async function changeTeacherPassword(){const userId=authSession?.user?.id,email=authSession?.user?.email,revision=authStateRevision;if(!userId||!email)return alert('Please sign in again before changing your password.');openModal('Change Teacher Password',`<div class="notice">For your security, confirm your current password before choosing a new one.</div><div class="formrow"><label>Current password</label><input id="currentTeacherPassword" type="password" autocomplete="current-password"></div><div class="formrow"><label>New password</label><input id="newTeacherPassword" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></div><div class="formrow"><label>Confirm new password</label><input id="confirmTeacherPassword" type="password" minlength="8" autocomplete="new-password"></div>`,async()=>{const current=document.getElementById('currentTeacherPassword')?.value||'',next=document.getElementById('newTeacherPassword')?.value||'',confirm=document.getElementById('confirmTeacherPassword')?.value||'';if(!current)return alert('Enter your current password.');if(next.length<8)return alert('Use at least 8 characters for the new password.');if(next!==confirm)return alert('The new passwords do not match.');if(authSession?.user?.id!==userId||authStateRevision!==revision)return alert('Your teacher session changed. Please sign in again.');const verified=await supabaseClient.auth.signInWithPassword({email,password:current});if(authSession?.user?.id!==userId||authStateRevision!==revision)return alert('Your teacher session changed during verification. Please sign in again.');if(verified.error)return alert('Current password could not be verified: '+verified.error.message);const result=await supabaseClient.auth.updateUser({password:next});if(authSession?.user?.id!==userId||authStateRevision!==revision)return alert('The session changed while the password update was processing. Please verify your account before retrying.');if(result.error)return alert('Could not update password: '+result.error.message);closeModal();alert('Teacher password changed successfully.');},'Update Password')}
 let teacherSignInAttempt=0;
@@ -9522,6 +9914,58 @@ async function signOutTeacher(){
    return alert('Sign-out could not be confirmed: '+error.message+detail);
  }
 }
+async function ensureTeacherProfileCloud(){
+ const requestedUserId=authSession?.user?.id;
+ const requestedAuthRevision=authStateRevision;
+ const isCurrentSession=()=>authSession?.user?.id===requestedUserId&&authStateRevision===requestedAuthRevision;
+ if(!requestedUserId)return false;
+
+ const {data:{user},error:userError}=await supabaseClient.auth.getUser();
+ if(!isCurrentSession())return false;
+ if(userError||!user||user.id!==requestedUserId){
+  showCloudStatus('Your teacher identity could not be verified. Please sign in again.',true);
+  return false;
+ }
+ if(!user.email_confirmed_at&&!user.confirmed_at){
+  showCloudStatus('Please verify your email address before opening your teacher workspace.',true);
+  return false;
+ }
+
+ const {data:existing,error:lookupError}=await supabaseClient
+  .from('teacher_profiles').select('id').eq('id',requestedUserId).maybeSingle();
+ if(!isCurrentSession())return false;
+ if(lookupError){
+  showCloudStatus('Your teacher profile could not be checked: '+lookupError.message,true);
+  return false;
+ }
+ if(existing)return true;
+
+ const metadata=user.user_metadata||{};
+ const payload={
+  id:requestedUserId,
+  first_name:typeof metadata.first_name==='string'?metadata.first_name.trim().slice(0,80):null,
+  last_name:typeof metadata.last_name==='string'?metadata.last_name.trim().slice(0,80):null,
+  email:user.email||null,
+  country:typeof metadata.country==='string'?metadata.country.trim():null
+ };
+
+ const {data:created,error:createError}=await supabaseClient
+  .from('teacher_profiles').insert(payload).select('id').maybeSingle();
+ if(!isCurrentSession())return false;
+ if(!createError&&created?.id===requestedUserId)return true;
+
+ // A concurrent sign-in or profile creation may have inserted the row first.
+ // Re-read rather than upserting or overwriting an existing profile.
+ const {data:afterInsert,error:verifyError}=await supabaseClient
+  .from('teacher_profiles').select('id').eq('id',requestedUserId).maybeSingle();
+ if(!isCurrentSession())return false;
+ if(!verifyError&&afterInsert?.id===requestedUserId)return true;
+
+ const detail=createError?.message||verifyError?.message||'The profile could not be confirmed.';
+ showCloudStatus('Your teacher profile could not be created safely: '+detail,true);
+ return false;
+}
+
 async function loadTeacherProfileCloud(){
  const requestedUserId=authSession?.user?.id;
  const requestedAuthRevision=authStateRevision;
@@ -9555,6 +9999,9 @@ async function initCloudTeacher(){
  if(revisionAtStart!==authStateRevision)return;
  authSession=session;
  if(!session){renderAccount();return;}
+ const profileReady=await ensureTeacherProfileCloud();
+ if(revisionAtStart!==authStateRevision)return;
+ if(!profileReady)return;
  renderAccount();
  await loadCloudClasses();
 }
@@ -9601,7 +10048,9 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
   setTimeout(() => {
     const currentSession = authSession;
     renderAccount();
-    if (currentSession) loadCloudClasses();
+    if (currentSession) initCloudTeacher().catch(error => {
+      console.error('Teacher session initialisation failed:', error);
+    });
   }, 0);
 });
 renderAccount();
