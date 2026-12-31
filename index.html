@@ -796,6 +796,11 @@ html[dir="rtl"] .menu{right:auto;left:0}
     </div>
     <div class="table-scroll"><table><thead><tr><th data-i18n="students.rank">Rank</th><th data-i18n="students.student">Student</th><th data-i18n="students.aggregatePoints">Aggregate Points</th><th data-i18n="students.spendablePoints">Spendable Points</th><th data-i18n="students.status">Status</th></tr></thead><tbody id="studentRows"></tbody></table></div>
   </div>
+  <div class="card" id="inactiveStudentsPanel">
+    <div class="summary-title"><div><h2>Inactive Students</h2><p class="small">Review deactivated students and restore access when appropriate.</p></div><span id="inactiveStudentCount" class="tag">0</span></div>
+    <input id="inactiveStudentSearch" class="search" type="search" placeholder="Search inactive students" oninput="renderInactiveStudents()" aria-label="Search inactive students" style="margin:12px 0">
+    <div id="inactiveStudentRows" class="student-list" aria-live="polite"></div>
+  </div>
   <aside class="students-insights">
     <div class="card summary-card"><h2>🏆 <span data-i18n="students.classSummary">Class Summary</span></h2><div class="grid4">
       <div class="stat"><small data-i18n="students.classAggregatePoints">Class Aggregate Points</small><strong id="classPoints">0</strong></div>
@@ -1915,6 +1920,22 @@ function renderStudents(){
   if(spendableEl)spendableEl.textContent=spendable;
   document.getElementById('studentCount').textContent=cls.students.length;
   document.getElementById('classAverage').textContent=cls.students.length?(total/cls.students.length).toFixed(1):'0';
+  renderInactiveStudents();
+}
+function renderInactiveStudents(){
+  const cls=current();
+  const host=document.getElementById('inactiveStudentRows');
+  const count=document.getElementById('inactiveStudentCount');
+  if(!host||!count)return;
+  const inactive=cls?.inactiveStudents||[];
+  const query=(document.getElementById('inactiveStudentSearch')?.value||'').trim().toLowerCase();
+  const filtered=inactive.filter(student=>student.name.toLowerCase().includes(query));
+  count.textContent=String(inactive.length);
+  host.innerHTML=filtered.length?filtered.map(student=>`
+    <div class="member-row">
+      <div><strong>${esc(student.name)}</strong><div class="small">Inactive student</div></div>
+      <button type="button" class="btn primary" onclick="openStudentReactivation('${esc(student.id)}')">Reactivate</button>
+    </div>`).join(''):`<div class="empty">${inactive.length?'No inactive students match your search.':'No inactive students in this class.'}</div>`;
 }
 window.addEventListener('temmy:language-changed',()=>{if(document.getElementById('students')?.classList.contains('hidden')===false)renderStudents();});
 
@@ -1946,6 +1967,60 @@ async function deactivateStudent(id){
  if(!isCurrentTeacherSession())return alert('Your teacher session changed while deactivating the student. The change may have succeeded; sign in again and verify the active student list before retrying.');
  if(error)return alert('Could not deactivate student: '+error.message);
  await loadCloudClasses();if(!isCurrentTeacherSession())return;showTab('students');
+}
+function openStudentReactivation(id){
+ const cls=current(),student=cls?.inactiveStudents?.find(item=>item.id===id);
+ if(!cls?.id||!student||!authSession?.user?.id)return;
+ openModal('Reactivate Student',`
+  <div class="notice"><strong>${esc(student.name)}</strong><br><br>Choose how the student will regain access. Previous portal sessions will be revoked, and the student must sign in again.</div>
+  <div class="formrow">
+   <label><input type="radio" name="reactivationCredentialAction" value="retain" checked> Retain existing access code (only if it is active, unexpired and recoverable)</label>
+   <label><input type="radio" name="reactivationCredentialAction" value="regenerate"> Generate a new access code (the previous code will stop working)</label>
+  </div>
+  <p class="small">If the existing code cannot safely be retained, the reactivation will not complete. You can then retry using a new code.</p>`,
+  ()=>reactivateStudent(id),
+  'Reactivate');
+}
+async function reactivateStudent(id){
+ const cls=current(),requestedTeacherId=authSession?.user?.id,requestedAuthRevision=authStateRevision;
+ if(!cls?.id||!requestedTeacherId)return;
+ const student=cls.inactiveStudents?.find(item=>item.id===id);
+ if(!student)return;
+ const isCurrentTeacherSession=()=>authSession?.user?.id===requestedTeacherId&&authStateRevision===requestedAuthRevision;
+ const action=document.querySelector('input[name="reactivationCredentialAction"]:checked')?.value;
+ if(!['retain','regenerate'].includes(action))return alert('Choose an access-code option.');
+ const saveButton=document.getElementById('modalSave');
+ if(saveButton)saveButton.disabled=true;
+ const {data:rows,error}=await supabaseClient.rpc('teacher_reactivate_student',{
+  p_student_id:id,
+  p_credential_action:action
+ });
+ if(!isCurrentTeacherSession()){
+  closeModal();
+  return alert('Your teacher session changed during reactivation. Sign in again and verify the student status before retrying.');
+ }
+ if(error){
+  if(saveButton)saveButton.disabled=false;
+  return alert('Student reactivation was not completed: '+error.message);
+ }
+ const result=Array.isArray(rows)?rows[0]:rows;
+ const accessCode=result?.access_code;
+ if(!accessCode){
+  if(saveButton)saveButton.disabled=false;
+  return alert('The server did not return an access code. Verify the student before retrying.');
+ }
+ closeModal();
+ await loadCloudClasses();
+ if(!isCurrentTeacherSession())return;
+ showTab('students');
+ openModal('Student Access Restored',`
+  <div class="notice"><strong>${esc(student.name)}</strong><br><br>The student has been reactivated. All previous portal sessions were revoked. The student must sign in again using the access code below.</div>
+  <div style="margin-top:16px;padding:20px;border:2px dashed #c99700;border-radius:12px;text-align:center;background:#fffaf0">
+   <div class="small">${action==='retain'?'Existing Student Access Code':'New Student Access Code'}</div>
+   <div style="font-size:30px;font-weight:800;letter-spacing:4px;margin-top:8px">${esc(accessCode)}</div>
+  </div>
+  <div class="footer-note" style="margin-top:14px">Share this code privately with the student. Do not post it in a class group.</div>`,
+  closeModal,'Done',true);
 }
 async function showStudentCode(id, copyToClipboard=false){
   const requestedTeacherId=authSession?.user?.id;
@@ -6516,6 +6591,10 @@ async function loadCloudClasses(){
     spendablePoints:accountMap.get(x.id)?.spendablePoints??0,
     points:accountMap.get(x.id)?.aggregatePoints??0,
     cloud:true
+   })),
+   inactiveStudents:(students||[]).filter(x=>x.active===false).map(x=>({
+    id:x.id,
+    name:[x.first_name,x.last_name].filter(Boolean).join(' ').trim()||'Unnamed'
    }))
   });
  }
