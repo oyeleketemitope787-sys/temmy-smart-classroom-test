@@ -177,6 +177,7 @@ html[dir="rtl"] .menu{right:auto;left:0}
 .toolbar-dot{width:8px;height:8px;border-radius:50%;background:#d7ad55;box-shadow:0 0 0 4px rgba(215,173,85,.14)}
 .students-toolbar .controls{margin:0;align-items:center}
 .students-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(290px,.9fr);gap:18px;align-items:start}
+.students-right-stack{display:grid;gap:16px;min-width:0}.students-right-stack>.card{margin:0}
 .leaderboard-card{min-height:390px;margin:0}
 .section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
 .section-heading h2{margin:0 0 5px}
@@ -819,10 +820,13 @@ html[dir="rtl"] .menu{right:auto;left:0}
     </div>
     <div class="table-scroll"><table><thead><tr><th data-i18n="students.rank">Rank</th><th data-i18n="students.student">Student</th><th data-i18n="students.aggregatePoints">Aggregate Points</th><th data-i18n="students.spendablePoints">Spendable Points</th><th data-i18n="students.status">Status</th></tr></thead><tbody id="studentRows"></tbody></table></div>
   </div>
+  <div class="students-right-stack">
   <div class="card" id="inactiveStudentsPanel">
     <div class="summary-title"><div><h2>Inactive Students</h2><p class="small">Review deactivated students and restore access when appropriate.</p></div><span id="inactiveStudentCount" class="tag">0</span></div>
     <input id="inactiveStudentSearch" class="search" type="search" placeholder="Search inactive students" oninput="renderInactiveStudents()" aria-label="Search inactive students" style="margin:12px 0">
     <div id="inactiveStudentRows" class="student-list" aria-live="polite"></div>
+  </div>
+
   </div>
   <aside class="students-insights">
     <div class="card summary-card"><h2>🏆 <span data-i18n="students.classSummary">Class Summary</span></h2><div class="grid4">
