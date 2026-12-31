@@ -9,6 +9,9 @@
 <title>Temmy Smart Classroom — V8.9.2 Teacher Activity Monitoring • Clean Build</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f7fb;color:#172033}button,input,select{font:inherit}button{cursor:pointer}.top{background:linear-gradient(135deg,#153b7a,#2457a6);color:#fff;padding:22px 28px}.top h1{margin:0 0 5px;font-size:30px}.top p{margin:0;opacity:.9}.wrap{max-width:1380px;margin:20px auto;padding:0 18px}.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.nav button{border:1px solid #ccd5e2;background:#fff;padding:11px 17px;border-radius:9px;font-weight:700}.nav button.active{background:#153b7a;color:#fff;border-color:#153b7a}.controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.select,input{border:1px solid #ccd5e2;border-radius:8px;padding:10px 12px;background:#fff}.btn{border:1px solid #ccd5e2;border-radius:8px;padding:9px 13px;background:#fff}.primary{background:#153b7a;color:#fff;border-color:#153b7a}.success{background:#eaf8ee;color:#12602c;border-color:#bfe3c9}.negative{background:#fff0f0;color:#a11;border-color:#e6bcbc}.gold{background:#fff8df;color:#765800;border-color:#ead58a}.card{background:#fff;border-radius:14px;padding:18px;box-shadow:0 4px 16px rgba(21,59,122,.10);margin-bottom:18px}.hidden{display:none!important}.grid2{display:grid;grid-template-columns:1.6fr .8fr;gap:18px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:#f6f8fc;border-radius:12px;padding:14px}.stat small{display:block;color:#637087}.stat strong{display:block;font-size:28px;margin-top:4px}h2,h3{margin-top:0}.small{font-size:13px;color:#68758a}.notice{padding:12px;border-radius:9px;background:#fff8df;border:1px solid #ead58a;margin-bottom:15px}table{width:100%;border-collapse:collapse}th,td{padding:11px;border-bottom:1px solid #edf0f5;text-align:left}th{background:#f8fafc}.points{font-size:20px;font-weight:800}.student-list{max-height:510px;overflow:auto;border:1px solid #e1e6ee;border-radius:10px}.student-row{display:grid;grid-template-columns:38px 1fr 90px 70px;align-items:center;gap:8px;padding:11px 12px;border-bottom:1px solid #edf0f5}.student-row:last-child{border-bottom:0}.student-row:hover{background:#fafcff}.student-name{font-weight:700}.rank{font-weight:800;color:#6a7485}.check{width:18px;height:18px}.scopebar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.scopebar button{padding:8px 12px;border:1px solid #ccd5e2;border-radius:8px;background:#fff;font-weight:700}.scopebar button.active{background:#2457a6;color:#fff;border-color:#2457a6}.selection-info{padding:10px 12px;background:#f6f8fc;border-radius:9px;margin-bottom:12px;font-weight:700}.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.action{padding:12px;border-radius:10px;text-align:left;border:1px solid #ccd5e2;background:#fff}.action strong{display:block}.action span{font-size:12px;opacity:.75}.positive-action{background:#f0faf3;border-color:#c5e4ce}.negative-action{background:#fff4f4;border-color:#ecc4c4}.custom{border-top:1px solid #e8ecf2;margin-top:16px;padding-top:16px}.custom-row{display:grid;grid-template-columns:110px 1fr;gap:8px}.history-scroll{max-height:430px;overflow:auto}.tag{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:700}.tag.plus{background:#eaf8ee;color:#12602c}.tag.minus{background:#fff0f0;color:#a11}.market{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.item{border:1px solid #e1e6ee;border-radius:13px;padding:16px;background:#fff}.item .icon{font-size:36px}.price{font-weight:800;color:#153b7a}.empty{text-align:center;color:#68758a;padding:28px}.class-card{border:1px solid #e1e6ee;border-radius:13px;padding:16px;margin-top:12px}.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}.modalbox{background:#fff;width:min(620px,100%);height:auto;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;border-radius:15px;padding:22px}.modalbox h2{flex:0 0 auto}.modalbox #modalBody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}.modalbox .formactions{flex:0 0 auto;position:sticky;bottom:0;background:#fff;padding-top:12px;margin-top:8px;z-index:1}.formrow{display:grid;gap:7px;margin:12px 0}.formactions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.summary-title{display:flex;justify-content:space-between;align-items:center;gap:10px}.search{width:100%}.reward-table td{vertical-align:top}.danger-link{color:#a11;font-weight:700}.menu-wrap{position:relative;display:inline-block}.menu-btn{min-width:38px;padding:8px 10px;font-weight:800}.menu{position:absolute;right:0;top:calc(100% + 4px);min-width:160px;background:#fff;border:1px solid #ccd5e2;border-radius:10px;box-shadow:0 8px 24px rgba(21,59,122,.16);padding:6px;z-index:15}.menu button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:9px 10px;border-radius:7px}.menu button:hover{background:#f4f7fb}.menu .menu-danger{color:#a11}
+.class-card .menu{min-width:180px;padding:8px;border-radius:12px;box-shadow:0 12px 30px rgba(20,39,67,.2)}
+.class-card .menu button{padding:10px 11px;border-radius:8px;font-size:13px}
+.class-card .menu button.danger{color:#a11;font-weight:750}
 .student-floating-menu{padding:8px;min-width:200px;border:1px solid #d9e1ec;border-radius:13px;box-shadow:0 12px 30px rgba(20,39,67,.2)}
 .student-floating-menu .student-menu-group-label{padding:7px 10px 4px;color:#728096;font-size:10px;font-weight:850;letter-spacing:.07em;text-transform:uppercase}
 .student-floating-menu .student-menu-management-label{margin-top:5px;border-top:1px solid #e9edf3;padding-top:11px}
@@ -6095,6 +6098,34 @@ function renderHistory(){const box=document.getElementById('recentHistory'),list
 function openModal(title,body,fn,buttonText='Save',hideCancel=false){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=body;const saveButton=document.getElementById('modalSave');saveButton.textContent=buttonText;saveButton.onclick=fn;saveButton.disabled=false;saveButton.style.display='';const cancelBtn=document.querySelector('#modal .formactions .btn:not(#modalSave)');if(cancelBtn)cancelBtn.style.display=hideCancel?'none':'';document.getElementById('modal').classList.remove('hidden')}function closeModal(){document.getElementById('modal').classList.add('hidden');document.querySelector('#modal .modalbox')?.classList.remove('assessment-builder-modal');const saveButton=document.getElementById('modalSave');if(saveButton){saveButton.style.display='';saveButton.disabled=false}}
 function closeAllMenus(){document.querySelectorAll('.menu').forEach(m=>m.classList.add('hidden'))}
 function toggleMenu(id){const target=document.getElementById(id);if(!target)return;const wasHidden=target.classList.contains('hidden');closeAllMenus();if(wasHidden)target.classList.remove('hidden')}
+function toggleClassActionMenu(id,button){
+ const target=document.getElementById(id);
+ if(!target||!button)return;
+ const wasOpen=!target.classList.contains('hidden');
+ closeAllMenus();
+ if(wasOpen)return;
+ target.style.position='fixed';
+ target.style.zIndex='1000';
+ target.style.minWidth='180px';
+ target.style.maxWidth='min(250px, calc(100vw - 16px))';
+ target.style.maxHeight='min(70vh, 360px)';
+ target.style.overflowY='auto';
+ target.style.left='8px';
+ target.style.right='auto';
+ target.style.top='8px';
+ target.classList.remove('hidden');
+ const rect=button.getBoundingClientRect();
+ const width=Math.min(250,window.innerWidth-16);
+ const menuHeight=target.getBoundingClientRect().height;
+ const left=Math.max(8,Math.min(rect.right-width,window.innerWidth-width-8));
+ const below=rect.bottom+4;
+ const above=rect.top-menuHeight-4;
+ const top=below+menuHeight<=window.innerHeight-8
+   ?below
+   :above>=8?above:Math.max(8,window.innerHeight-menuHeight-8);
+ target.style.left=left+'px';
+ target.style.top=top+'px';
+}
 window.toggleStudentMenu = function(id,button){
   if(!button||!id)return;
   let menu=document.getElementById('studentFloatingMenu');
@@ -6191,7 +6222,7 @@ function renderClasses(){
    <div class="summary-title" style="margin-top:12px">
     <button class="btn primary" onclick="selectCloudClass('${esc(c.id)}')">Open Class</button>
     <span class="menu-wrap">
-     <button type="button" class="btn menu-btn" aria-label="Class options" onclick="toggleMenu('classMenu-${esc(c.id)}')">⋮</button>
+     <button type="button" class="btn menu-btn" aria-label="Class options" onclick="toggleClassActionMenu('classMenu-${esc(c.id)}',this)">⋮</button>
      <span class="menu hidden" id="classMenu-${esc(c.id)}">
       <button type="button" onclick="closeAllMenus();editCloudClass('${esc(c.id)}')">✏️ Edit</button>
       <button type="button" onclick="closeAllMenus();archiveCloudClass('${esc(c.id)}')">Archive</button>
@@ -6214,7 +6245,7 @@ function renderClasses(){
     </div>
     <div class="summary-title" style="margin-top:12px;justify-content:flex-end">
      <span class="menu-wrap">
-      <button type="button" class="btn menu-btn" aria-label="Archived class options" onclick="toggleMenu('archivedClassMenu-${esc(c.id)}')">⋮</button>
+      <button type="button" class="btn menu-btn" aria-label="Archived class options" onclick="toggleClassActionMenu('archivedClassMenu-${esc(c.id)}',this)">⋮</button>
       <span class="menu hidden" id="archivedClassMenu-${esc(c.id)}">
        <button type="button" onclick="closeAllMenus();restoreCloudClass('${esc(c.id)}')">↩ Restore</button>
        <button type="button" class="danger" onclick="closeAllMenus();permanentlyDeleteCloudClass('${esc(c.id)}')">🗑 Permanently Delete</button>
