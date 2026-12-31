@@ -187,7 +187,7 @@ html[dir="rtl"] .menu{right:auto;left:0}
 .classes-action-copy,.groups-toolbar-copy{display:flex;flex-direction:column;gap:5px}
 .classes-action-copy strong,.groups-toolbar-copy strong,.activities-filter strong{color:#1c3558;font-size:14px;font-weight:800}
 .classes-action-copy span,.groups-toolbar-copy span,.activities-filter small{color:#7b879b;font-size:12px}
-.classes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;align-items:stretch}
+.classes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;align-items:stretch}.classes-grid.is-collapsed>.class-card:nth-child(n+5){display:none}.class-list-toggle{display:flex;justify-content:center;margin-top:14px}.class-list-toggle .btn{min-width:170px}
 .classes-grid:empty{min-height:180px;border:1px dashed #cbd5e3;border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.8),rgba(246,249,253,.7))}
 .groups-heading{background:radial-gradient(circle at 90% 10%,rgba(102,160,201,.16),transparent 28%),linear-gradient(120deg,#fff,#f7faff)}
 .groups-heading .workspace-heading-mark{background:linear-gradient(145deg,#284d79,#397ba0)}
@@ -944,7 +944,8 @@ html[dir="rtl"] .menu{right:auto;left:0}
 <section id="classes" class="hidden workspace-page classes-page">
   <div class="workspace-heading classes-heading"><div class="workspace-heading-copy"><span class="workspace-eyebrow">YOUR TEACHING SPACE</span><h1>🏫 <span data-i18n="classes.classesTitle">My Classes</span></h1><p data-i18n="classes.classesDescription">Create and manage your classes. Your classes and student data are loaded from the connected cloud database.</p></div><div class="workspace-heading-mark" aria-hidden="true">▦</div></div>
   <div class="classes-actionbar"><div class="classes-action-copy"><strong>Classroom management</strong><span>Organise your learning spaces and student communities</span></div><button class="btn primary" onclick="openCreateClass()">➕ <span data-i18n="classes.createNewClass">Create New Class</span></button></div>
-  <div id="classCards" class="classes-grid"></div>
+  <div id="classCards" class="classes-grid is-collapsed"></div>
+  <div class="class-list-toggle"><button id="activeClassesToggle" type="button" class="btn hidden" aria-expanded="false" onclick="toggleClassCardExpansion('classCards','activeClassesToggle')">＋ View All Classes</button></div>
   <div id="archivedClassPanel" class="card premium-content-card" style="margin-top:24px">
     <div class="premium-section-heading">
       <div>
@@ -952,7 +953,8 @@ html[dir="rtl"] .menu{right:auto;left:0}
         <div class="small">Archived classes are hidden from active class management. Restore them whenever needed, or permanently delete them and their related Temmy Smart Classroom records.</div>
       </div>
     </div>
-    <div id="archivedClassCards" class="classes-grid" style="margin-top:14px"></div>
+    <div id="archivedClassCards" class="classes-grid is-collapsed" style="margin-top:14px"></div>
+    <div class="class-list-toggle"><button id="archivedClassesToggle" type="button" class="btn hidden" aria-expanded="false" onclick="toggleClassCardExpansion('archivedClassCards','archivedClassesToggle')">＋ View All Archived Classes</button></div>
   </div>
 </section>
 
@@ -6189,6 +6191,8 @@ function renderClasses(){
    </div>
   </div>`;
  }).join(''):'<div class="empty">No active cloud classes. Create a class or restore one from your archive.</div>';
+  const activeToggle=document.getElementById('activeClassesToggle');
+  if(activeToggle){activeToggle.classList.toggle('hidden',cloudClasses.length<=4);activeToggle.textContent='＋ View All Classes';activeToggle.setAttribute('aria-expanded','false');el.classList.add('is-collapsed');}
 
  if(!archivedEl)return;
  if(cloudArchivedError){
@@ -6213,6 +6217,16 @@ function renderClasses(){
  }else{
   archivedEl.innerHTML='<div class="empty">No archived classes.</div>';
  }
+ const archivedToggle=document.getElementById('archivedClassesToggle');
+ if(archivedToggle){archivedToggle.classList.toggle('hidden',!cloudArchivedError&&cloudArchivedClasses.length<=4);archivedToggle.textContent='＋ View All Archived Classes';archivedToggle.setAttribute('aria-expanded','false');archivedEl.classList.add('is-collapsed');}
+}
+function toggleClassCardExpansion(gridId,buttonId){
+ const grid=document.getElementById(gridId),button=document.getElementById(buttonId);
+ if(!grid||!button)return;
+ const expanded=!grid.classList.contains('is-collapsed');
+ grid.classList.toggle('is-collapsed',expanded);
+ button.setAttribute('aria-expanded',String(!expanded));
+ button.textContent=expanded?(gridId==='classCards'?'＋ View All Classes':'＋ View All Archived Classes'):(gridId==='classCards'?'− Show Less':'− Show Less Archived Classes');
 }
 function selectClass(name){data.currentClass=name;selectedIds=[];renderAll();showTab('students')}
 function selectCloudClass(classId){
