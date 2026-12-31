@@ -228,6 +228,9 @@ html[dir="rtl"] .menu{right:auto;left:0}
 .activities-live-indicator{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid #e4ebf3;border-radius:20px;color:#61718a;font-size:11px;font-weight:750;white-space:nowrap}
 .activities-live-indicator i{width:7px;height:7px;border-radius:50%;background:#39a77b;box-shadow:0 0 0 4px rgba(57,167,123,.12)}
 .activities-list{padding-top:16px}
+.activities-grid.activities-collapsed>.group-card:nth-child(n+5){display:none}
+.activities-expand-wrap{display:flex;justify-content:center;margin-top:16px}
+.activities-expand-btn{display:inline-flex;align-items:center;gap:8px;font-weight:750}
 @media(max-width:850px){.activities-commandbar{align-items:stretch;flex-direction:column}.activities-filter{flex-wrap:wrap}.activities-filter .select{margin-left:0;flex:1 1 180px}.groups-toolbar{align-items:stretch;flex-direction:column}.groups-actions .select{flex:1 1 180px}}
 @media(max-width:600px){.classes-actionbar{align-items:stretch;flex-direction:column}.classes-actionbar .btn{width:100%}.groups-actions,.activities-create-actions{display:grid;grid-template-columns:1fr}.groups-actions .select{width:100%}.activities-filter>div{flex:1 1 100%}.activities-content{padding:15px}.activities-content-heading{align-items:flex-start;flex-direction:column}}
 
@@ -2981,10 +2984,18 @@ function renderActivities(){
    a.classId===classId && a.title!=='Live Assessment Integration'
  );
  if(!rows.length){el.innerHTML='<div class="group-empty"><strong>'+tr('emptyTitle','No activities yet.')+'</strong><br>'+tr('emptyDescription','Create your first Live Task, Live Assignment or Live Quiz.')+'</div>';return;}
- el.innerHTML='<div class="group-grid">'+rows.map(a=>{
+ el.innerHTML='<div class="group-grid activities-grid'+(rows.length>4?' activities-collapsed':'')+'">'+rows.map(a=>{
    const tag=a.status==='live'?'plus':a.status==='closed'?'minus':'';
    return '<div class="group-card"><div class="summary-title"><div><h3>'+activityTypeLabel(a.type)+'</h3><div class="small">'+esc(a.title)+'</div></div><span class="tag '+tag+'">'+activityStatusLabel(a.status)+'</span></div><div class="small" style="margin-top:10px">'+esc(a.instructions||tr('noInstructions','No instructions provided.'))+'</div><div style="margin-top:10px"><strong>'+a.points+' '+(window.TemmyI18n?.t('groups.points')||'points')+'</strong> <span class="small">'+tr('available','available')+'</span></div><div class="group-actions" style="margin-top:14px">'+(a.status==='draft'&&a.type==='structured_assessment'?'<button class="btn primary" onclick="openActivityAssessmentBuilder(\''+esc(a.id)+'\')">✏️ Build Assessment</button>':'')+(a.status==='draft'?'<button class="btn primary" onclick="launchActivity(\''+esc(a.id)+'\')">▶ '+tr('launch','Launch')+'</button>':'')+(a.status==='live'?'<button class="btn negative" onclick="closeActivity(\''+esc(a.id)+'\')">■ '+tr('close','Close')+'</button>':'')+'<button class="btn primary" onclick="monitorActivity(\''+esc(a.id)+'\')">👀 '+tr('monitor','Monitor')+'</button><button class="btn" onclick="viewActivityDetails(\''+esc(a.id)+'\')">'+tr('view','View')+'</button>'+(a.status==='draft'?'<button class="btn danger" onclick="deleteActivity(\''+esc(a.id)+'\')">🗑️ '+tr('delete','Delete')+'</button>':'')+'</div></div>';
- }).join('')+'</div>';
+ }).join('')+'</div>'+(rows.length>4?'<div class="activities-expand-wrap"><button type="button" class="btn activities-expand-btn" aria-expanded="false" onclick="toggleActivitiesExpanded(this)">＋ Expand ('+(rows.length-4)+' more)</button></div>':'');
+}
+function toggleActivitiesExpanded(button){
+ const grid=document.querySelector('#activitiesList .activities-grid');
+ if(!grid||!button)return;
+ const expanded=!grid.classList.contains('activities-collapsed');
+ grid.classList.toggle('activities-collapsed',expanded);
+ button.setAttribute('aria-expanded',String(!expanded));
+ button.textContent=expanded?'＋ Expand':'− Show Less';
 }
 function refreshActivities(){loadCloudActivities()}
 function openGameLauncher(){
