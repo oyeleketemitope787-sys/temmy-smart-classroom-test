@@ -110,7 +110,7 @@ async function selectAcademicPeriod(periodId) {
 async function loadSelectedAcademicPeriodSummary() {
   const el = document.getElementById('academicPeriodDetail');
   if (!el || !selectedAcademicPeriodId || !authSession) return;
-  el.innerHTML = '<div class="notice">Loading period scores and leadership...</div>';
+  el.innerHTML = '<div class="notice">Loading Aggregate Points and leadership...</div>';
   const periodId = selectedAcademicPeriodId;
   const result = await supabaseClient.rpc('teacher_get_period_leadership_summary', { p_period_id: periodId });
   if (periodId !== selectedAcademicPeriodId) return;
@@ -163,7 +163,7 @@ function renderAcademicPeriodDetail() {
       '<div class="summary-title"><div><h3 style="margin:0">' + esc(role.title) + '</h3><div class="small">Role key: ' +
       esc(role.role_key) + '</div></div><span class="tag ' + (holder ? 'plus' : '') + '">' +
       (holder ? 'APPOINTED' : 'VACANT') + '</span></div><div style="margin:10px 0">' +
-      (holder ? '<strong>' + esc(holderName || 'Student') + '</strong><div class="small">Period Aggregate: ' +
+      (holder ? '<strong>' + esc(holderName || 'Student') + '</strong><div class="small">Aggregate Points: ' +
         (Number(holder.aggregate_points) || 0) + '</div>' : '<span class="small">No current holder.</span>') +
       '</div><div class="controls academic-period-role-actions" style="margin:0">' + actions + '</div>' +
       (active && !candidates.length && !holder ? '<div class="small" style="margin-top:8px">No eligible unappointed students are available.</div>' : '') +
@@ -193,9 +193,9 @@ function renderAcademicPeriodDetail() {
       '<div class="controls" style="margin:0"><span class="tag ' + (active ? 'plus' : '') + '">' +
       (active ? 'ACTIVE PERIOD' : 'CLOSED PERIOD') + '</span><button type="button" class="btn" onclick="openAcademicPeriodModal(\'' +
       esc(period.id) + '\')">Edit period</button><button type="button" class="btn" onclick="loadSelectedAcademicPeriodSummary()">Refresh</button></div></div>' +
-      '<div class="notice academic-period-note" style="margin-top:12px">Period Aggregate Points are independent of global Aggregate Points and Spendable Points. Class Champion ranking remains separate from leadership appointments.</div></div>' +
-    '<div class="card academic-period-section academic-period-ranking" style="box-shadow:none;border:1px solid #d9e2ef"><h3>Period Aggregate Points ranking</h3><div class="academic-period-table-wrap">' +
-      '<table class="academic-period-ranking-table"><thead><tr><th>Rank</th><th>Student</th><th>Period Aggregate</th><th>Current leadership role</th></tr></thead><tbody>' +
+      '<div class="notice academic-period-note" style="margin-top:12px">Aggregate Points represent each student's global accumulated points and remain consistent with the Students Dashboard. Academic period dates determine leadership records and appointments, not the global Aggregate Points balance.</div></div>' +
+    '<div class="card academic-period-section academic-period-ranking" style="box-shadow:none;border:1px solid #d9e2ef"><h3>Aggregate Points ranking</h3><div class="academic-period-table-wrap">' +
+      '<table class="academic-period-ranking-table"><thead><tr><th>Rank</th><th>Student</th><th>Aggregate Points</th><th>Current leadership role</th></tr></thead><tbody>' +
       scoreRows + '</tbody></table></div></div>' +
     '<div class="card academic-period-section academic-period-leadership" style="box-shadow:none;border:1px solid #d9e2ef"><h3>Leadership appointments</h3><div class="academic-period-roles-grid">' +
       roleCards + '</div></div>' +
@@ -282,13 +282,13 @@ function openLeadershipAppointmentModal(roleKey) {
     const name = [s.first_name, s.last_name].filter(Boolean).join(' ').trim() || 'Unnamed student';
     const rank = Number(s.period_rank) || '—';
     const points = Number(s.aggregate_points) || 0;
-    const label = '#' + rank + ' — ' + name + ' — ' + points + ' Period Aggregate Points';
+    const label = '#' + rank + ' — ' + name + ' — ' + points + ' Aggregate Points';
     return '<option value="' + esc(s.student_id) + '">' + esc(label) + '</option>';
   }).join('');
   const body =
-    '<div class="notice">Candidates are ordered by Period Aggregate Points (highest first). Equal totals follow the earliest qualifying award timestamp. Spendable Points are not used for leadership ranking. ' +
+    '<div class="notice">Candidates are ordered by global Aggregate Points (highest first). Equal totals follow the existing ranking tie-break rules. Spendable Points are not used for leadership ranking. ' +
     (role.current_holder ? 'The current holder will be ended and preserved in history when the successor is appointed.' : 'Select an eligible student for this leadership position.') + '</div>' +
-    '<div class="formrow"><label>Student (rank and Period Aggregate Points)</label><select id="leadershipCandidate" class="select">' + options + '</select></div>' +
+    '<div class="formrow"><label>Student (rank and Aggregate Points)</label><select id="leadershipCandidate" class="select">' + options + '</select></div>' +
     '<div class="formrow"><label>Appointment / replacement reason</label><textarea id="leadershipAppointmentReason" rows="3" maxlength="1000" placeholder="Enter the reason for this appointment."></textarea></div>';
   openModal(role.current_holder ? 'Replace ' + role.title : 'Appoint ' + role.title, body, async () => {
     const studentId = document.getElementById('leadershipCandidate')?.value || '';
