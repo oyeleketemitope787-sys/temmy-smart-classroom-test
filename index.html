@@ -757,6 +757,7 @@ html[dir="rtl"] .menu{right:auto;left:0}
   width:64px;height:64px;object-fit:cover;border-radius:10px;
 }
 .market-item-media img{display:block;}
+.market.market-collapsed>.item:nth-child(n+6){display:none}.market-expand-wrap{display:flex;justify-content:center;margin-top:16px}.market-expand-btn{display:inline-flex;align-items:center;gap:8px;font-weight:750}
 
 </style>
 
@@ -7384,7 +7385,9 @@ function renderMarket(){
   const selectedClassId=current()?.id;
   if(!selectedClassId){el.innerHTML='<div class="notice">Select a cloud class to view its Marketplace rewards.</div>';return;}
   const visibleRewards=data.rewards.filter(r=>r.classId===selectedClassId);
-  el.innerHTML=visibleRewards.length?visibleRewards.map(r=>{
+  el.innerHTML=visibleRewards.length?'<div class="market-grid-placeholder"></div>':'';
+  if(visibleRewards.length){
+    const cards=visibleRewards.map(r=>{
     const purchased=data.purchases.some(p=>String(p.rewardId)===String(r.id));
     const inactive=r.active===false;
     const rewardId=esc(r.id);
@@ -7417,7 +7420,19 @@ function renderMarket(){
         ${inactive?'':`<button class="btn primary" onclick="buyReward('${rewardId}')">Buy for Student</button>`}
       </div>
     </div>`;
-  }).join(''):'<div class="empty">No marketplace items for this class yet. Create the first reward.</div>';
+  }).join('');
+    el.innerHTML='<div class="market market-collapsed">'+cards+'</div>'+(visibleRewards.length>5?'<div class="market-expand-wrap"><button type="button" class="btn market-expand-btn" aria-expanded="false" onclick="toggleMarketExpanded(this)">＋ Expand ('+(visibleRewards.length-5)+' more)</button></div>':'');
+  }else{
+    el.innerHTML='<div class="empty">No marketplace items for this class yet. Create the first reward.</div>';
+  }
+}
+function toggleMarketExpanded(button){
+  const grid=document.querySelector('#marketItems .market');
+  if(!grid||!button)return;
+  const expanded=!grid.classList.contains('market-collapsed');
+  grid.classList.toggle('market-collapsed',expanded);
+  button.setAttribute('aria-expanded',String(!expanded));
+  button.textContent=expanded?'＋ Expand':'− Show Less';
 }
 
 function openEditReward(id){
