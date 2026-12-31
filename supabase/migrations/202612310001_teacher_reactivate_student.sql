@@ -25,7 +25,7 @@ BEGIN
         RAISE EXCEPTION 'Teacher authentication required';
     END IF;
 
-    IF p_credential_action NOT IN ('retain', 'regenerate') THEN
+    IF p_credential_action IS NULL OR p_credential_action NOT IN ('retain', 'regenerate') THEN
         RAISE EXCEPTION 'Choose whether to retain or regenerate the student access code';
     END IF;
 
