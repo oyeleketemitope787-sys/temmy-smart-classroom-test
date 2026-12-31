@@ -6225,6 +6225,15 @@ window.toggleStudentMenu = function(id,button){
     :above>=8?above:Math.max(8,window.innerHeight-actualHeight-8);
   menu.style.top=top+'px';
 };
+document.addEventListener('pointerdown',e=>{
+ const floating=document.getElementById('sharedFloatingActionMenu');
+ if(!floating)return;
+ const target=e.target instanceof Element?e.target:null;
+ if(!target)return;
+ if(floating.contains(target)||target.closest('.menu-btn'))return;
+ floating.remove();
+ closeAllMenus();
+},true);
 document.addEventListener('click',e=>{if(!e.target.closest('.menu-wrap'))closeAllMenus()});
 window.addEventListener('scroll',closeAllMenus,true);
 window.addEventListener('resize',closeAllMenus);
