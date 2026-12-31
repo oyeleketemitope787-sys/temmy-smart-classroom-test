@@ -1097,8 +1097,7 @@ async function openTeacherConversation(studentId){
 
   if(!isCurrentTeacherMessageSession())return;
   if(error){
-    console.error(
-      'Unable to mark messages as read:',
+    console.error(      'Unable to mark messages as read:',
       error
     );
   }
@@ -2197,8 +2196,7 @@ const studentsHtml=cls.students.map(s=>`
        <label>Game</label>
        <select id="gameSelect" class="select">
          <option value="grade3-temmy-number-challenge">Temmy Number Challenge</option>
-       </select>
-     </div>
+       </select>     </div>
      <div class="small" style="margin:10px 0">
        Select the student(s) who will receive the game session.
      </div>
@@ -2834,7 +2832,7 @@ async function loadCloudMarketplace(){
   const {data:rewardRows,error:rewardError}=await supabaseClient.from('marketplace_rewards').select('*').eq('teacher_id',requestedUserId).eq('active',true).order('created_at',{ascending:true});
   if(!isCurrentSession())return;
   if(rewardError){const el=document.getElementById('marketItems');if(el)el.innerHTML='<div class="notice" style="background:#fff0f0;border-color:#e6bcbc"><strong>Marketplace items could not be loaded.</strong><br>'+esc(rewardError.message)+'</div>';return;}
-  const rewards=(rewardRows||[]).map(r=>({id:r.id,name:r.name,description:r.description||'',price:Number(r.price)||0,icon:r.icon||'🎁',active:r.active!==false,stock:r.stock}));
+  const rewards=(rewardRows||[]).map(r=>({id:r.id,name:r.name,classId:r.class_id||null,description:r.description||'',price:Number(r.price)||0,icon:r.icon||'🎁',active:r.active!==false,stock:r.stock}));
   const {data:purchaseRows,error:purchaseError}=await supabaseClient.from('purchases').select('id,student_id,teacher_id,reward_id,reward_name,points_spent,created_at,point_transaction_id,refunded_at,refund_transaction_id').eq('teacher_id',requestedUserId).order('created_at',{ascending:false});
   if(!isCurrentSession())return;
   let purchases=[];
@@ -2844,26 +2842,35 @@ async function loadCloudMarketplace(){
   data.purchases=purchases;
   renderMarket();renderPurchases();
 }
+function normalizeMarketplaceRewardName(value){return String(value||'').trim().replace(/\\s+/g,' ').toLocaleLowerCase();}
 function openAddReward(){
   if(!authSession)return showTab('account');
-  const requestedTeacherId=authSession.user.id,requestedAuthRevision=authStateRevision;
+  const requestedTeacherId=authSession.user.id,requestedAuthRevision=authStateRevision,requestedClassId=current()?.id;
+  const requestedClassName=data.currentClass||'selected class';
   const isCurrentRewardSession=()=>!!authSession&&authSession.user.id===requestedTeacherId&&authStateRevision===requestedAuthRevision;
-  openModal('Create Marketplace Item',`<div class="formrow"><label>Item name</label><input id="rewardName" placeholder="e.g. Homework Pass"></div><div class="formrow"><label>Point price</label><input id="rewardPrice" type="number" min="1" value="20"></div><div class="formrow"><label>Icon</label><input id="rewardIcon" value="🎁"></div>`,async()=>{
+  if(!requestedClassId)return alert('Please select a cloud class before creating a Marketplace reward.');
+  openModal('Create Marketplace Item',`<div class="notice">This reward will be available to students in <strong>${esc(requestedClassName)}</strong> only. Existing teacher-wide rewards remain available across classes.</div><div class="formrow"><label>Item name</label><input id="rewardName" placeholder="e.g. Homework Pass" maxlength="120"></div><div class="formrow"><label>Point price</label><input id="rewardPrice" type="number" min="1" value="20"></div><div class="formrow"><label>Icon</label><input id="rewardIcon" value="🎁"></div>`,async()=>{
     const name=document.getElementById('rewardName').value.trim(),price=Math.floor(Number(document.getElementById('rewardPrice').value)),icon=document.getElementById('rewardIcon').value.trim()||'🎁';
     if(!name||!Number.isFinite(price)||price<1)return alert('Enter a valid item name and price.');
+    if(current()?.id!==requestedClassId)return alert('The selected class changed. Reopen the form for the intended class.');
+    const normalizedName=normalizeMarketplaceRewardName(name);
+    if(data.rewards.some(r=>r.classId===requestedClassId&&normalizeMarketplaceRewardName(r.name)===normalizedName))return alert('A reward with this name already exists in '+requestedClassName+'. Choose a different name.');
     if(!isCurrentRewardSession())return alert('Your teacher session changed. Sign in again and verify the Marketplace before retrying.');
-    const {error}=await supabaseClient.from('marketplace_rewards').insert({teacher_id:requestedTeacherId,name,description:null,price,icon,active:true,stock:null});
+    const {error}=await supabaseClient.from('marketplace_rewards').insert({teacher_id:requestedTeacherId,class_id:requestedClassId,name,description:null,price,icon,active:true,stock:null});
     if(!isCurrentRewardSession())return alert('The teacher session changed while creating this item. The request may have succeeded. Sign in again and check the Marketplace before trying again.');
-    if(error)return alert('Could not create marketplace item: '+error.message);
+    if(error){if(error.code==='23505')return alert('A reward with this name already exists in '+requestedClassName+'. Choose a different name.');return alert('Could not create marketplace item: '+error.message);}
     closeModal();await loadCloudMarketplace();
     if(!isCurrentRewardSession())return alert('The item may have been created, but your session changed before the refresh finished. Sign in again and verify the Marketplace.');
-    alert('✓ Marketplace item "'+name+'" created successfully.');
+    alert('✓ Marketplace item "'+name+'" created successfully for '+requestedClassName+'.');
   });
 }
 function renderMarket(){
   const el=document.getElementById('marketItems');if(!el)return;
   if(!authSession){el.innerHTML='<div class="notice">Sign in as a teacher to manage marketplace rewards.</div>';return;}
-  el.innerHTML=data.rewards.length?data.rewards.map(r=>`<div class="item"><div class="icon">${esc(r.icon)}</div><h3>${esc(r.name)}</h3><div class="price">${r.price} points</div><div style="margin-top:12px"><button class="btn primary" onclick="buyReward('${esc(r.id)}')">Buy for Student</button> <button class="btn negative" onclick="deleteReward('${esc(r.id)}')">Delete</button></div></div>`).join(''):'<div class="empty">No marketplace items yet. Create your first reward.</div>';
+  const selectedClassId=current()?.id;
+  if(!selectedClassId){el.innerHTML='<div class="notice">Select a cloud class to view its Marketplace rewards.</div>';return;}
+  const visibleRewards=data.rewards.filter(r=>!r.classId||r.classId===selectedClassId);
+  el.innerHTML=visibleRewards.length?visibleRewards.map(r=>`<div class="item"><div class="icon">${esc(r.icon)}</div><h3>${esc(r.name)}</h3>${r.classId?'<div class="small">Class reward</div>':'<div class="small">Teacher-wide legacy reward</div>'}<div class="price">${r.price} points</div><div style="margin-top:12px"><button class="btn primary" onclick="buyReward('${esc(r.id)}')">Buy for Student</button> <button class="btn negative" onclick="deleteReward('${esc(r.id)}')">Delete</button></div></div>`).join(''):'<div class="empty">No marketplace items for this class yet. Create the first reward.</div>';
 }
 async function buyReward(id){
   const r=data.rewards.find(x=>String(x.id)===String(id));
@@ -3298,7 +3305,6 @@ async function loadStudentMessages(options={}){
     p_access_code:session.accessCode
   });
   if(!isCurrentStudentRequest(version,session))return;
-
   if(readError)console.error('Unable to mark teacher messages as read:',readError);
   if(status){
     status.textContent=studentPortalMessages.length
