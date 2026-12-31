@@ -35,10 +35,18 @@ function syncAcademicPeriodClassSelect() {
 async function loadAcademicPeriods() {
   const list = document.getElementById('academicPeriodList');
   const detail = document.getElementById('academicPeriodDetail');
-  // The teacher workspace may still be loading cloud classes immediately after sign-in.
-  // Wait for that initialisation before deciding that no active classes are available.
-  if (cloudLoading && teacherInitializationPromise) {
-    try { await teacherInitializationPromise; } catch (_) {}
+  // The periods tab can open after authSession is set but before teacher initialisation starts.
+  // Ensure the teacher workspace has completed its initial cloud-class load before reading cloudClasses.
+  if (authSession && (!cloudReady || cloudLoading)) {
+    try {
+      if (teacherInitializationPromise) {
+        await teacherInitializationPromise;
+      } else if (typeof initCloudTeacher === 'function') {
+        await initCloudTeacher();
+      }
+    } catch (error) {
+      console.error('[Academic periods] Teacher workspace initialisation failed:', error);
+    }
   }
   if (!authSession) {
     academicPeriodStatus('Sign in as a teacher to manage academic periods and leadership.', true);
