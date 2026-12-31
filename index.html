@@ -369,12 +369,22 @@ html[dir="rtl"] .menu{right:auto;left:0}
 /* Dedicated Student Portal history table */
 .portal-history-wrap{
   width:100%;
+  height:460px;
+  max-height:60vh;
+  overflow-y:auto;
   overflow-x:auto;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+  scrollbar-width:thin;
+  scrollbar-color:#929292 #edf0f5;
   border:1px solid #e3eaf4;
   border-radius:13px;
   background:#fff;
   -webkit-overflow-scrolling:touch;
 }
+.portal-history-wrap::-webkit-scrollbar{width:12px;height:12px}
+.portal-history-wrap::-webkit-scrollbar-track{background:#edf0f5;border-radius:10px}
+.portal-history-wrap::-webkit-scrollbar-thumb{background:#929292;border-radius:10px;border:2px solid #edf0f5}
 .portal-history-table{
   width:100%;
   min-width:1050px;
@@ -383,6 +393,9 @@ html[dir="rtl"] .menu{right:auto;left:0}
   border-spacing:0;
 }
 .portal-history-table th{
+  position:sticky;
+  top:0;
+  z-index:2;
   padding:14px 12px!important;
   background:#f2f6fc!important;
   color:#52647f!important;
