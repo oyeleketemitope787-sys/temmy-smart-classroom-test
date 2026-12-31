@@ -10652,10 +10652,14 @@ initCloudTeacher().catch(error=>{console.error('Teacher session initialization f
 .classroom-rules-toolbar .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .classroom-rules-toolbar .select{min-width:190px}
 .classroom-rules-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;row-gap:12px;margin-top:16px}
-.classroom-rule-card{display:grid;grid-template-columns:1fr;align-content:start;gap:7px;min-width:0;min-height:138px;padding:17px 16px;border:1px solid #edf0f5;border-radius:13px;background:#fff;box-shadow:0 3px 12px rgba(20,39,67,.035)}
-.classroom-rule-icon{display:block;font-size:21px;line-height:1.2;margin-bottom:2px}
-.classroom-rule-card h3{margin:0;color:#182e4d;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
-.classroom-rule-card p{margin:0;color:#697586;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.classroom-rule-card{position:relative;display:grid;grid-template-columns:1fr;align-content:start;gap:9px;min-width:0;min-height:158px;padding:19px 18px;border:1px solid #e5eaf2;border-left:5px solid #2d679f;border-radius:16px;background:linear-gradient(145deg,#fff 0%,#f7faff 100%);box-shadow:0 6px 18px rgba(20,39,67,.07);transition:transform .18s ease,box-shadow .18s ease}
+.classroom-rule-card:nth-child(4n+2){border-left-color:#d49a25;background:linear-gradient(145deg,#fff 0%,#fffaf0 100%)}
+.classroom-rule-card:nth-child(4n+3){border-left-color:#27977d;background:linear-gradient(145deg,#fff 0%,#f1fbf7 100%)}
+.classroom-rule-card:nth-child(4n){border-left-color:#8664b5;background:linear-gradient(145deg,#fff 0%,#f8f5fc 100%)}
+.classroom-rule-card:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(20,39,67,.11)}
+.classroom-rule-icon{display:grid;place-items:center;width:43px;height:43px;border-radius:13px;background:rgba(255,255,255,.88);font-size:25px;line-height:1.2;box-shadow:0 2px 8px rgba(20,39,67,.07)}
+.classroom-rule-card h3{margin:0;color:#18345b;font-size:16px;font-weight:800;line-height:1.4;overflow-wrap:anywhere}
+.classroom-rule-card p{margin:0;color:#526174;font-size:14px;line-height:1.65;overflow-wrap:anywhere}
 .classroom-rules-motto,.student-classroom-rules-footer{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;margin-top:20px;padding:14px 8px 2px;border-top:1px solid #f0e7d2}
 .classroom-rules-motto{color:#b58a1e;font-size:17px;font-weight:800}
 .classroom-rule-editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-height:62vh;overflow:auto;padding:2px 4px 6px}
