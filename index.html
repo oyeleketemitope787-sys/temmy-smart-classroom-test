@@ -7383,8 +7383,9 @@ function renderMarket(){
       : `<span>${esc(r.icon||'🎁')}</span>`;
 
     return `<div class="item" style="${inactive?'opacity:.7;':''}">
-      <div class="summary-title">
-        <div class="market-item-media">${media}</div>
+      <div class="market-item-media">${media}</div>
+      <div style="display:flex;align-items:center;justify-content:flex-start;gap:8px;margin:8px 0">
+        <h3 style="margin:0">${esc(r.name)}</h3>
         <div class="menu-wrap">
           <button type="button" class="btn menu-btn" aria-label="Reward options" onclick="toggleFloatingActionMenu('rewardMenu-${rewardId}',this)">⋮</button>
           <div class="menu hidden" id="rewardMenu-${rewardId}">
@@ -7396,7 +7397,6 @@ function renderMarket(){
           </div>
         </div>
       </div>
-      <h3>${esc(r.name)}</h3>
       <div class="small">${r.classId?'Class reward':'Teacher-wide legacy reward'}</div>
       <div>${esc(r.description||'')}</div>
       <div class="price">${Number(r.price)} points</div>
