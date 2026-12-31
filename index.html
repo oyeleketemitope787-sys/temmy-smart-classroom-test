@@ -6237,6 +6237,8 @@ function selectCloudClass(classId){
 const CLASSROOM_RULES_DEFAULTS=[{"id":"be-kind-and-respectful","icon":"💗","title":"Be Kind and Respectful","description":"Treat everyone with kindness. Use polite words and good manners."},{"id":"listen-carefully","icon":"👂","title":"Listen Carefully","description":"Give your full attention when the teacher or a classmate is speaking."},{"id":"be-prepared","icon":"📚","title":"Be Prepared","description":"Come to class on time with your books, materials and a positive attitude."},{"id":"participate-actively","icon":"🙋","title":"Participate Actively","description":"Ask questions, share your ideas and do your best."},{"id":"think-positively","icon":"💡","title":"Think Positively","description":"Mistakes are part of learning. Keep trying and never give up."},{"id":"keep-classroom-clean","icon":"♻️","title":"Keep Our Classroom Clean","description":"Take care of our classroom and use materials responsibly."},{"id":"work-cooperatively","icon":"🤝","title":"Work Cooperatively","description":"Be a good teammate. Support and encourage your classmates."},{"id":"do-your-best","icon":"🎯","title":"Do Your Best","description":"Set goals, stay focused and always strive to improve."}];
 const CLASSROOM_RULE_ICONS=Object.fromEntries(CLASSROOM_RULES_DEFAULTS.map(rule=>[rule.id,rule.icon]));
 let classroomRulesCurrentClassId='';
+let teacherClassroomRulesExpanded=false;
+let studentClassroomRulesExpanded=false;
 let classroomRulesCurrent=[];
 let classroomRulesCurrentRevision=1;
 let classroomRulesCurrentReminderRevision=0;
@@ -6291,6 +6293,7 @@ async function loadClassroomRules(){
   const classId=syncClassroomRulesClassSelect();
   if(!classId)return;
   classroomRulesCurrentClassId=classId;
+  teacherClassroomRulesExpanded=false;
   classroomRulesLoadStatus='loading';
   classroomRulesCurrent=[];
   if(status)status.textContent='Loading the selected class rules...';
@@ -6318,7 +6321,19 @@ async function loadClassroomRules(){
   classroomRulesLoadStatus='ready';
   const cls=cloudClasses.find(item=>item.id===classId);
   if(status)status.textContent='Eight classroom rules loaded for '+(cls?.name||'the selected class')+'. Students in this class see the same saved rules.';
-  if(list)list.innerHTML=renderClassroomRulesGrid(classroomRulesCurrent);
+  if(list)renderTeacherClassroomRulesContent();
+}
+
+function renderTeacherClassroomRulesContent(){
+  const list=document.getElementById('classroomRulesTeacherList');
+  if(!list)return;
+  if(classroomRulesLoadStatus!=='ready'||!classroomRulesCurrent.length){list.innerHTML='';return;}
+  list.innerHTML=teacherClassroomRulesExpanded ? renderClassroomRulesGrid(classroomRulesCurrent)+'<button type="button" class="btn" onclick="toggleTeacherClassroomRules()">Show Less</button>' : '<button type="button" class="btn primary" onclick="toggleTeacherClassroomRules()">View Classroom Rules</button>';
+}
+function toggleTeacherClassroomRules(){
+  if(classroomRulesLoadStatus!=='ready'||!classroomRulesCurrent.length)return;
+  teacherClassroomRulesExpanded=!teacherClassroomRulesExpanded;
+  renderTeacherClassroomRulesContent();
 }
 
 function openClassroomRulesEditor(){
@@ -8289,6 +8304,12 @@ async function acknowledgeStudentClassroomRules(){
   document.getElementById('studentClassroomRulesLanding')?.classList.add('hidden');
 }
 
+function toggleStudentClassroomRules(){
+  if(studentClassroomRulesLoadStatus!=='ready'||!studentClassroomRules)return;
+  studentClassroomRulesExpanded=!studentClassroomRulesExpanded;
+  renderPortal();
+}
+
 function renderStudentClassroomRules(){
   if(!studentPortalSession)return '';
   if(studentClassroomRulesLoadStatus==='loading'){
@@ -8304,18 +8325,12 @@ function renderStudentClassroomRules(){
         <span aria-hidden="true">📜</span>
       </div>
       <div class="student-classroom-rules-actions">
-        <button type="button" class="btn primary" onclick="openStudentClassroomRulesView()">📜 View Classroom Rules</button>
+        <button type="button" class="btn primary" onclick="toggleStudentClassroomRules()">${studentClassroomRulesExpanded?'Show Less':'📜 View Classroom Rules'}</button>
         <button type="button" class="btn" onclick="loadStudentClassroomRules()">↻ Refresh</button>
       </div>
-      ${renderClassroomRulesGrid(studentClassroomRules)}
-      <div class="student-classroom-rules-footer">
-        <strong>Good Choices, Bright Futures!</strong>
-        <span>Teacher Cares &amp; Wants The Best for YOU.</span>
-        <span>There's no smart classroom without smart rules.</span>
-      </div>
+      ${studentClassroomRulesExpanded?renderClassroomRulesGrid(studentClassroomRules)+'<div class="student-classroom-rules-footer"><strong>Good Choices, Bright Futures!</strong><span>Teacher Cares &amp; Wants The Best for YOU.</span><span>There\'s no smart classroom without smart rules.</span></div>':''}
     </section>`;
 }
-
 
 async function saveStudentAvatarSelection(avatarId){
   const session=studentPortalSession;
