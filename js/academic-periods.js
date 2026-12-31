@@ -193,7 +193,7 @@ function renderAcademicPeriodDetail() {
       '<div class="controls" style="margin:0"><span class="tag ' + (active ? 'plus' : '') + '">' +
       (active ? 'ACTIVE PERIOD' : 'CLOSED PERIOD') + '</span><button type="button" class="btn" onclick="openAcademicPeriodModal(\'' +
       esc(period.id) + '\')">Edit period</button><button type="button" class="btn" onclick="loadSelectedAcademicPeriodSummary()">Refresh</button></div></div>' +
-      '<div class="notice academic-period-note" style="margin-top:12px">Aggregate Points represent each student global accumulated points and remain consistent with the Students Dashboard. Academic period dates determine leadership records and appointments, not the global Aggregate Points balance.</div></div>' +
+      '<div class="notice academic-period-note" style="margin-top:12px">Aggregate Points are the global accumulated points for each student and remain consistent with the Students Dashboard. Academic period dates determine leadership records and appointments, not the global Aggregate Points balance.</div></div>' +
     '<div class="card academic-period-section academic-period-ranking" style="box-shadow:none;border:1px solid #d9e2ef"><h3>Aggregate Points ranking</h3><div class="academic-period-table-wrap">' +
       '<table class="academic-period-ranking-table"><thead><tr><th>Rank</th><th>Student</th><th>Aggregate Points</th><th>Current leadership role</th></tr></thead><tbody>' +
       scoreRows + '</tbody></table></div></div>' +
