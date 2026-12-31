@@ -2877,6 +2877,7 @@ async function buyReward(id){
   if(!r)return alert('Marketplace item not found.');
   if(!authSession)return showTab('account');
   const requestedTeacherId=authSession.user.id,requestedAuthRevision=authStateRevision,requestedClassId=current()?.id;
+  if(r.classId&&r.classId!==requestedClassId)return alert('This reward belongs to a different class. Select its assigned class before purchasing.');
   const isCurrentPurchaseSession=()=>!!authSession&&authSession.user.id===requestedTeacherId&&authStateRevision===requestedAuthRevision;
   if(!requestedClassId)return alert(window.TemmyI18n?.t('groups.cloudClass')||'Please select a cloud class first.');
   // Refresh canonical aggregate and spendable balances before displaying eligibility.
