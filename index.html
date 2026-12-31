@@ -14,6 +14,12 @@
 .class-floating-menu button{display:block;width:100%;padding:10px 11px;border:0;border-radius:8px;background:#fff;text-align:left;font-size:13px}
 .class-floating-menu button:hover{background:#f4f7fb}
 .class-floating-menu button.danger{color:#a11;font-weight:750}
+.shared-floating-action-menu{display:block!important;position:fixed!important;min-width:200px;padding:8px;border:1px solid #d9e1ec;border-radius:13px;background:#fff;box-shadow:0 14px 32px rgba(20,39,67,.22);z-index:1100}
+.shared-floating-action-menu button{display:block;width:100%;padding:10px 11px;border:0;border-radius:8px;background:#fff;text-align:left;font-size:13px}
+.shared-floating-action-menu button:hover{background:#f4f7fb}
+.shared-floating-action-menu .menu-danger{color:#a11;font-weight:750}
+.shared-floating-action-menu .floating-menu-group-label{padding:7px 10px 4px;color:#728096;font-size:10px;font-weight:850;letter-spacing:.07em;text-transform:uppercase}
+.shared-floating-action-menu .floating-menu-secondary-label{margin-top:5px;border-top:1px solid #e9edf3;padding-top:11px}
 .class-card .menu button{padding:10px 11px;border-radius:8px;font-size:13px}
 .class-card .menu button.danger{color:#a11;font-weight:750}
 .student-floating-menu{padding:8px;min-width:200px;border:1px solid #d9e1ec;border-radius:13px;box-shadow:0 12px 30px rgba(20,39,67,.2)}
@@ -6102,6 +6108,40 @@ function renderHistory(){const box=document.getElementById('recentHistory'),list
 function openModal(title,body,fn,buttonText='Save',hideCancel=false){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=body;const saveButton=document.getElementById('modalSave');saveButton.textContent=buttonText;saveButton.onclick=fn;saveButton.disabled=false;saveButton.style.display='';const cancelBtn=document.querySelector('#modal .formactions .btn:not(#modalSave)');if(cancelBtn)cancelBtn.style.display=hideCancel?'none':'';document.getElementById('modal').classList.remove('hidden')}function closeModal(){document.getElementById('modal').classList.add('hidden');document.querySelector('#modal .modalbox')?.classList.remove('assessment-builder-modal');const saveButton=document.getElementById('modalSave');if(saveButton){saveButton.style.display='';saveButton.disabled=false}}
 function closeAllMenus(){document.querySelectorAll('.menu').forEach(m=>m.classList.add('hidden'))}
 function toggleMenu(id){const target=document.getElementById(id);if(!target)return;const wasHidden=target.classList.contains('hidden');closeAllMenus();if(wasHidden)target.classList.remove('hidden')}
+function toggleFloatingActionMenu(id,button){
+ const source=document.getElementById(id);
+ if(!source||!button)return;
+ let floating=document.getElementById('sharedFloatingActionMenu');
+ const sameMenu=floating&&!floating.classList.contains('hidden')&&floating.dataset.sourceId===id;
+ closeAllMenus();
+ if(floating){floating.remove();floating=null;}
+ if(sameMenu)return;
+ floating=document.createElement('div');
+ floating.id='sharedFloatingActionMenu';
+ floating.className='menu shared-floating-action-menu';
+ floating.dataset.sourceId=id;
+ floating.innerHTML=source.innerHTML;
+ floating.style.position='fixed';
+ floating.style.display='block';
+ floating.style.zIndex='1100';
+ floating.style.minWidth='200px';
+ floating.style.maxWidth='min(260px, calc(100vw - 16px))';
+ floating.style.maxHeight='min(70vh, 360px)';
+ floating.style.overflowY='auto';
+ floating.style.left='8px';
+ floating.style.right='auto';
+ floating.style.top='8px';
+ document.body.appendChild(floating);
+ const rect=button.getBoundingClientRect();
+ const width=Math.min(260,window.innerWidth-16);
+ const height=floating.getBoundingClientRect().height;
+ const left=Math.max(8,Math.min(rect.right-width,window.innerWidth-width-8));
+ const below=rect.bottom+4;
+ const above=rect.top-height-4;
+ const top=below+height<=window.innerHeight-8?below:above>=8?above:Math.max(8,window.innerHeight-height-8);
+ floating.style.left=left+'px';
+ floating.style.top=top+'px';
+}
 function toggleClassActionMenu(id,button){
  const source=document.getElementById(id);
  if(!source||!button)return;
@@ -7345,10 +7385,12 @@ function renderMarket(){
       <div class="summary-title">
         <div class="market-item-media">${media}</div>
         <div class="menu-wrap">
-          <button type="button" class="btn menu-btn" aria-label="Reward options" onclick="toggleMenu('rewardMenu-${rewardId}')">⋮</button>
+          <button type="button" class="btn menu-btn" aria-label="Reward options" onclick="toggleFloatingActionMenu('rewardMenu-${rewardId}',this)">⋮</button>
           <div class="menu hidden" id="rewardMenu-${rewardId}">
+            <div class="floating-menu-group-label">Reward management</div>
             <button type="button" onclick="closeAllMenus();openEditReward('${rewardId}')">Edit</button>
-            <button type="button" onclick="closeAllMenus();setRewardActive('${rewardId}',${inactive?'true':'false'})">${inactive?'Reactivate':'Deactivate'}</button>
+            <button type="button" class="menu-danger" onclick="closeAllMenus();setRewardActive('${rewardId}',${inactive?'true':'false'})">${inactive?'Reactivate':'Deactivate'}</button>
+            <div class="floating-menu-group-label floating-menu-secondary-label">Purchase records</div>
             <button type="button" onclick="closeAllMenus();viewRewardPurchaseHistory('${rewardId}')">View purchase history</button>
           </div>
         </div>
