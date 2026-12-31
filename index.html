@@ -6603,7 +6603,7 @@ async function loadCloudClasses(){
  syncCloudPointHistory(txRows,mapped);
  cloudClasses=mapped;
  data.classes={};
- mapped.forEach(c=>{data.classes[c.name]={id:c.id,students:c.students};});
+ mapped.forEach(c=>{data.classes[c.name]={id:c.id,students:c.students,inactiveStudents:c.inactiveStudents||[]};});
  if(!mapped.length)data.currentClass='';
  else if(!data.classes[data.currentClass])data.currentClass=mapped[0].name;
 
