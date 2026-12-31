@@ -110,6 +110,7 @@ body{background:var(--temmy-canvas);color:var(--temmy-ink);font-family:Inter,"Se
 .nav button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;text-align:start;padding:10px 13px;border:1px solid transparent;border-radius:11px;background:transparent;color:#455571;font-size:13px;font-weight:650;transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease}
 .nav button:hover{background:#f3f6fb;color:var(--temmy-blue);border-color:#e8edf5;transform:translateX(2px)}
 .nav button.active{background:linear-gradient(115deg,#143663,#205493);color:#fff;border-color:#214f88;box-shadow:0 5px 14px rgba(21,59,104,.16)}
+.nav button:focus-visible{outline:3px solid #b7791f;outline-offset:3px;position:relative;z-index:2}
 .app-main{min-width:0}
 .app-main>section{min-width:0;animation:temmyFade .22s ease}
 @keyframes temmyFade{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
@@ -1553,6 +1554,26 @@ if(tab==='messages'){
 }else{
   stopTeacherMessageAutoRefresh();
 }
+}
+const teacherFeatureNav=document.querySelector('.app-sidebar .nav');
+if(teacherFeatureNav&&!teacherFeatureNav.dataset.keyboardNavigationBound){
+ teacherFeatureNav.dataset.keyboardNavigationBound='true';
+ teacherFeatureNav.addEventListener('keydown',event=>{
+  const current=event.target.closest('button');
+  if(!current||!teacherFeatureNav.contains(current))return;
+  const buttons=Array.from(teacherFeatureNav.querySelectorAll('button:not(:disabled):not([hidden])'));
+  const index=buttons.indexOf(current);
+  if(index<0)return;
+  let nextIndex=null;
+  if(event.key==='ArrowDown')nextIndex=Math.min(index+1,buttons.length-1);
+  else if(event.key==='ArrowUp')nextIndex=Math.max(index-1,0);
+  else if(event.key==='Home')nextIndex=0;
+  else if(event.key==='End')nextIndex=buttons.length-1;
+  if(nextIndex!==null){
+   event.preventDefault();
+   buttons[nextIndex].focus();
+  }
+ });
 }
 let teacherMessageRows=[];
 let selectedTeacherStudentId='';
