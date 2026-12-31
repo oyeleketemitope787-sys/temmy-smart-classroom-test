@@ -35,6 +35,11 @@ function syncAcademicPeriodClassSelect() {
 async function loadAcademicPeriods() {
   const list = document.getElementById('academicPeriodList');
   const detail = document.getElementById('academicPeriodDetail');
+  // The teacher workspace may still be loading cloud classes immediately after sign-in.
+  // Wait for that initialisation before deciding that no active classes are available.
+  if (cloudLoading && teacherInitializationPromise) {
+    try { await teacherInitializationPromise; } catch (_) {}
+  }
   if (!authSession) {
     academicPeriodStatus('Sign in as a teacher to manage academic periods and leadership.', true);
     if (list) list.innerHTML = '<div class="empty">Teacher sign-in required.</div>';
