@@ -1438,13 +1438,16 @@ function createEmptyWorkspaceData(){
 let data=createEmptyWorkspaceData();
 awardLocked=false;
 const TEACHER_PREF_KEY_PREFIX='temmySmartClassroomTeacherPrefsV1:';
+let preferredSelectedClassId='';
 function save(){
  const userId=authSession?.user?.id;
  if(!userId)return;
  try{
+  const selectedClassId=cloudClasses.find(cls=>cls.name===data.currentClass)?.id||data.classes[data.currentClass]?.id||'';
   localStorage.setItem(TEACHER_PREF_KEY_PREFIX+userId,JSON.stringify({
    awardPin:data.awardPin||'',
-   awardLocked:!!data.awardLocked
+   awardLocked:!!data.awardLocked,
+   selectedClassId
   }));
  }catch(e){}
 }
@@ -1452,11 +1455,13 @@ function loadTeacherPreferences(userId){
  data.awardPin='';
  data.awardLocked=false;
  awardLocked=false;
+ preferredSelectedClassId='';
  if(!userId)return;
  try{
   const prefs=JSON.parse(localStorage.getItem(TEACHER_PREF_KEY_PREFIX+userId)||'{}')||{};
   data.awardPin=typeof prefs.awardPin==='string'?prefs.awardPin:'';
   data.awardLocked=!!prefs.awardLocked;
+  preferredSelectedClassId=typeof prefs.selectedClassId==='string'?prefs.selectedClassId:'';
   awardLocked=data.awardLocked;
  }catch(e){
   console.warn('Teacher preferences could not be read.',e);
@@ -6804,7 +6809,11 @@ async function loadCloudClasses(){
  data.classes={};
  mapped.forEach(c=>{data.classes[c.name]={id:c.id,students:c.students,inactiveStudents:c.inactiveStudents||[]};});
  if(!mapped.length)data.currentClass='';
- else if(!data.classes[data.currentClass])data.currentClass=mapped[0].name;
+ else{
+  const preferredClass=mapped.find(c=>c.id===preferredSelectedClassId);
+  if(preferredClass)data.currentClass=preferredClass.name;
+  else if(!data.classes[data.currentClass])data.currentClass=mapped[0].name;
+ }
 
  cloudLoading=false;
  cloudReady=true;
