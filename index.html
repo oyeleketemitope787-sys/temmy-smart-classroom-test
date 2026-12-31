@@ -1005,7 +1005,7 @@ html[dir="rtl"] .menu{right:auto;left:0}
 
 <section id="market" class="hidden workspace-page premium-page market-page">
   <div class="workspace-heading"><div class="workspace-heading-copy"><span class="workspace-eyebrow">CLASS REWARDS</span><h1>🛒 Marketplace</h1><p>Build a motivating rewards experience where students can exchange their earned points for classroom rewards.</p></div><div class="workspace-heading-mark" aria-hidden="true">◇</div></div>
-  <div class="classes-actionbar"><div class="classes-action-copy"><strong>Reward catalogue</strong><span>Manage the items available to students in the selected class</span></div><button class="btn primary" onclick="openAddReward()">➕ Create Marketplace Item</button></div>
+  <div class="classes-actionbar"><div class="classes-action-copy"><strong>Reward catalogue</strong><span>Manage rewards for one selected class</span></div><div class="controls" style="margin:0;align-items:center"><label for="marketClassSelect" class="small">Class</label><select id="marketClassSelect" class="select" aria-label="Select Marketplace class"></select><button class="btn primary" onclick="openAddReward()">➕ Create Marketplace Item</button></div></div>
   <div class="card premium-content-card"><div class="premium-section-heading"><div><h2>Available Rewards</h2><div class="small">Students spend points earned in the selected class.</div></div></div><div id="marketItems" class="market" style="margin-top:16px"></div></div>
 </section>
 
@@ -1909,7 +1909,7 @@ function renderAll(){
  renderMarket();renderPurchases();renderReports();syncHistorySelectors();
  syncPortalSelectors();save();
 }
-function renderClassSelects(){const opts=Object.keys(data.classes).map(c=>`<option value="${esc(c)}" ${c===data.currentClass?'selected':''}>${esc(c)}</option>`).join('');const a=document.getElementById('classSelect');a.innerHTML=opts;a.onchange=()=>{data.currentClass=a.value;selectedIds=[];renderAll()};const b=document.getElementById('awardClassSelect');b.innerHTML=opts;b.value=data.currentClass;b.onchange=()=>{data.currentClass=b.value;selectedIds=[];renderAll()};const r=document.getElementById('reportClass');r.innerHTML=opts;r.value=data.currentClass;const h=document.getElementById('historyClass');if(h){h.innerHTML=opts;h.value=data.currentClass;h.onchange=()=>syncHistorySelectors()};const pc=document.getElementById('portalClass');if(pc){pc.innerHTML=opts;pc.value=data.currentClass;pc.onchange=()=>syncPortalSelectors()}}
+function renderClassSelects(){const opts=Object.keys(data.classes).map(c=>`<option value="${esc(c)}" ${c===data.currentClass?'selected':''}>${esc(c)}</option>`).join('');const a=document.getElementById('classSelect');a.innerHTML=opts;a.onchange=()=>{data.currentClass=a.value;selectedIds=[];renderAll()};const b=document.getElementById('awardClassSelect');b.innerHTML=opts;b.value=data.currentClass;b.onchange=()=>{data.currentClass=b.value;selectedIds=[];renderAll()};const m=document.getElementById('marketClassSelect');if(m){m.innerHTML=opts;m.value=data.currentClass;m.onchange=()=>{data.currentClass=m.value;selectedIds=[];renderAll()}}const r=document.getElementById('reportClass');r.innerHTML=opts;r.value=data.currentClass;const h=document.getElementById('historyClass');if(h){h.innerHTML=opts;h.value=data.currentClass;h.onchange=()=>syncHistorySelectors()};const pc=document.getElementById('portalClass');if(pc){pc.innerHTML=opts;pc.value=data.currentClass;pc.onchange=()=>syncPortalSelectors()}}
 function renderStudents(){
   const cls=current();
   if(!cls)return;
@@ -7284,7 +7284,7 @@ function openAddReward(){
   if(!requestedClassId)return alert('Please select a cloud class before creating a Marketplace reward.');
 
   openModal('Create Marketplace Item',`
-    <div class="notice">This reward will be available to students in <strong>${esc(requestedClassName)}</strong> only. Existing teacher-wide rewards remain available across classes.</div>
+    <div class="notice">This reward will be available only to students in <strong>${esc(requestedClassName)}</strong>. Unassigned legacy rewards are hidden from class catalogues.</div>
     <div class="formrow"><label>Item name</label><input id="rewardName" placeholder="e.g. Homework Pass" maxlength="120"></div>
     <div class="formrow"><label>Point price</label><input id="rewardPrice" type="number" min="1" value="20"></div>
     <div class="formrow"><label>Choose a built-in icon</label>${marketplaceRewardIconPicker('reward','🎁')}</div>
@@ -7362,7 +7362,7 @@ function renderMarket(){
 
   const selectedClassId=current()?.id;
   if(!selectedClassId){el.innerHTML='<div class="notice">Select a cloud class to view its Marketplace rewards.</div>';return;}
-  const visibleRewards=data.rewards.filter(r=>!r.classId||r.classId===selectedClassId);
+  const visibleRewards=data.rewards.filter(r=>r.classId===selectedClassId);
   el.innerHTML=visibleRewards.length?visibleRewards.map(r=>{
     const purchased=data.purchases.some(p=>String(p.rewardId)===String(r.id));
     const inactive=r.active===false;
