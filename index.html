@@ -1991,10 +1991,21 @@ async function reactivateStudent(id){
  if(!['retain','regenerate'].includes(action))return alert('Choose an access-code option.');
  const saveButton=document.getElementById('modalSave');
  if(saveButton)saveButton.disabled=true;
- const {data:rows,error}=await supabaseClient.rpc('teacher_reactivate_student',{
-  p_student_id:id,
-  p_credential_action:action
- });
+ let response;
+ try{
+  response=await supabaseClient.rpc('teacher_reactivate_student',{
+   p_student_id:id,
+   p_credential_action:action
+  });
+ }catch(requestError){
+  if(!isCurrentTeacherSession()){
+   closeModal();
+   return alert('Your teacher session changed during reactivation. Sign in again and verify the student status before retrying.');
+  }
+  if(saveButton)saveButton.disabled=false;
+  return alert('The reactivation request did not return a confirmed result. The student status may have changed. Refresh the class and check the active and inactive student lists before attempting reactivation again. Details: '+(requestError?.message||String(requestError)));
+ }
+ const {data:rows,error}=response||{};
  if(!isCurrentTeacherSession()){
   closeModal();
   return alert('Your teacher session changed during reactivation. Sign in again and verify the student status before retrying.');
