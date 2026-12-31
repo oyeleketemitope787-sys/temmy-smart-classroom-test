@@ -2842,7 +2842,7 @@ async function loadCloudMarketplace(){
   data.purchases=purchases;
   renderMarket();renderPurchases();
 }
-function normalizeMarketplaceRewardName(value){return String(value||'').trim().replace(/\\s+/g,' ').toLocaleLowerCase();}
+function normalizeMarketplaceRewardName(value){return String(value||'').trim().replace(/\s+/g,' ').toLocaleLowerCase();}
 function openAddReward(){
   if(!authSession)return showTab('account');
   const requestedTeacherId=authSession.user.id,requestedAuthRevision=authStateRevision,requestedClassId=current()?.id;
