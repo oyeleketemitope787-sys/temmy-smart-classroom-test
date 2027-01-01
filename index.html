@@ -397,16 +397,14 @@ html[dir="rtl"] .menu{right:auto;left:0}
   width:100%;
   height:460px;
   max-height:60vh;
-  overflow-y:auto;
   overflow-x:auto;
+  overflow-y:hidden;
   overscroll-behavior:contain;
-  scrollbar-gutter:stable;
   scrollbar-width:thin;
   scrollbar-color:#929292 #edf0f5;
   border:1px solid #e3eaf4;
   border-radius:13px;
   background:#fff;
-  -webkit-overflow-scrolling:touch;
 }
 .portal-history-wrap::-webkit-scrollbar{width:12px;height:12px}
 .portal-history-wrap::-webkit-scrollbar-track{background:#edf0f5;border-radius:10px}
@@ -418,10 +416,25 @@ html[dir="rtl"] .menu{right:auto;left:0}
   border-collapse:separate;
   border-spacing:0;
 }
+.portal-history-head{width:1050px;}
+.portal-history-rows{
+  width:1062px;
+  height:calc(100% - 44px);
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+  scrollbar-width:thin;
+  scrollbar-color:#929292 #edf0f5;
+  -webkit-overflow-scrolling:touch;
+}
+.portal-history-rows::-webkit-scrollbar{width:12px}
+.portal-history-rows::-webkit-scrollbar-track{background:#edf0f5;border-radius:10px}
+.portal-history-rows::-webkit-scrollbar-thumb{background:#929292;border-radius:10px;border:2px solid #edf0f5}
 .portal-history-table th{
-  position:sticky;
-  top:0;
-  z-index:2;
+  position:static;
+  top:auto;
+  z-index:auto;
   padding:14px 12px!important;
   background:#f2f6fc!important;
   color:#52647f!important;
@@ -8983,7 +8996,7 @@ function renderStudentPortalHistory(){
     </div>
     ${entries.length?`
       <div class="portal-history-wrap">
-        <table class="data-table portal-history-table">
+        <table class="data-table portal-history-table portal-history-head">
           <thead>
             <tr>
               <th>Date & Time</th>
@@ -8995,8 +9008,11 @@ function renderStudentPortalHistory(){
               <th>Spendable Balance</th>
             </tr>
           </thead>
-          <tbody>
-            ${entries.map(e=>{
+        </table>
+        <div class="portal-history-rows">
+          <table class="data-table portal-history-table portal-history-body">
+            <tbody>
+              ${entries.map(e=>{
               const typeLabel=e.type==='marketplace_purchase'?'🛒 Marketplace Purchase':
                 e.type==='activity_score'?'📘 Activity Score':
                 e.type==='undo'?'↩️ Undo':
@@ -9015,9 +9031,10 @@ function renderStudentPortalHistory(){
                 <td>${e.aggregateAfter}</td>
                 <td>${e.spendableAfter}</td>
               </tr>`;
-            }).join('')}
-          </tbody>
-        </table>
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
       </div>
       <div class="small" style="margin-top:8px">
         ${entries.length} transaction${entries.length===1?'':'s'} loaded.
